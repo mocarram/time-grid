@@ -4,10 +4,12 @@
 import "@/design-system/tokens.css";
 import "@/design-system/components/bundle.css";
 import "./globals.css";
+
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+
 import { Providers } from "./providers";
-import { Analytics } from "@vercel/analytics/next";
 
 // next/font self-hosts Inter under a generated family name; --font-inter carries
 // it so the design system's --font-sans can point at it (see globals.css).
