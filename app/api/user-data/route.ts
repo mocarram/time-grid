@@ -1,3 +1,4 @@
+import { authConfigured } from "@infra/auth/config";
 import { isSameOrigin, rateLimit, readJson } from "@infra/http/guard";
 import { logger } from "@infra/logger/index";
 import { getRedis } from "@infra/redis/client";
@@ -19,6 +20,7 @@ const json = (body: unknown, status = 200, headers?: HeadersInit) =>
 
 async function guard(request: Request, method: keyof typeof LIMITS): Promise<{ ok: true; userId: string } | { ok: false; response: Response }> {
   if (method !== "GET" && !isSameOrigin(request)) return { ok: false, response: json({ error: "forbidden" }, 403) };
+  if (!authConfigured()) return { ok: false, response: json({ error: "sync_unavailable" }, 503) };
   const { getUser, isAuthenticated } = getKindeServerSession();
   if (!(await isAuthenticated())) return { ok: false, response: json({ error: "unauthorized" }, 401) };
   const user = await getUser();

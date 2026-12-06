@@ -1,3 +1,4 @@
+import { authConfigured } from "@infra/auth/config";
 import { Footer } from "@ui/features/footer";
 import { Header } from "@ui/features/header";
 import { WorldClockSkeleton } from "@ui/features/skeleton";
@@ -19,7 +20,8 @@ export default function Page() {
           <Header />
           {/* useSearchParams (share links) needs a Suspense boundary. */}
           <Suspense fallback={<WorldClockSkeleton />}>
-            <WorldClock />
+            {/* Read at build time: this page is static. */}
+            <WorldClock signIn={authConfigured()} />
           </Suspense>
         </div>
       </main>

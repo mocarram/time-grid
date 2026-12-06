@@ -9,8 +9,12 @@ npm install
 npm run dev
 ```
 
-The app boots without any environment variables. To enable cloud sync, copy
-`.env.local.example` to `.env.local` and fill in Kinde + Redis credentials.
+The app builds and runs without any environment variables; sign-in and cloud
+sync are then left out. To turn them on, copy `.env.local.example` to
+`.env.local` (or set the same variables on your host) and fill in Kinde and
+Redis credentials before building: the home page reads them at build time.
+Kinde needs `KINDE_ISSUER_URL`, `KINDE_CLIENT_ID`, `KINDE_CLIENT_SECRET` and
+`KINDE_SITE_URL`.
 
 ## Scripts
 

@@ -50,7 +50,7 @@ const TimezoneDetailsDialog = dynamic(
  * page shell around it (background, header, footer) is rendered on the server
  * in app/page.tsx, so it paints before this hydrates.
  */
-export function WorldClock() {
+export function WorldClock({ signIn }: { signIn: boolean }) {
   const workspaceStore = useWorkspaceStore();
   const activeWorkspace = useActiveWorkspace();
   const workspaces = workspaceStore(s => s.workspaces);
@@ -174,9 +174,11 @@ export function WorldClock() {
               }
             />
           </div>
-          <div className="md:shrink-0">
-            <Account />
-          </div>
+          {signIn && (
+            <div className="md:shrink-0">
+              <Account />
+            </div>
+          )}
         </div>
       </div>
 
