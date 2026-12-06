@@ -89,7 +89,8 @@ Each phase lists what ships and how we know it is done.
 
 ### Phase 1: Design system in code
 
-- Generate `app/tokens.css` from `design-system/tokens.json`; map Tailwind theme keys and shadcn variables to the tokens.
+- Done: the design system is wired in. `tokens.css` is generated from `design-system/tokens.json` before every dev and build, `tokens.css` and `bundle.css` are imported in `app/layout.tsx`, Tailwind loads `design-system/tailwind-preset.ts`, and `npm run ds:check` lints the app as well as the system. The home page renders pixel-identical to before.
+- Map the shadcn variables onto the tokens.
 - Build the components in `design-system/components/` with `cva` variants, one shared `tone` prop for meaning (rendered as `data-tone`) and the shared hover, pressed, focus, disabled and touch states: Button, IconButton, Pill, Tabs, GlassSurface, TimezoneCard, TimeScrubber, SearchField, ResultRow, WorkspaceSwitcher, AccountButton, Dialog, Toast, Fab, EmptyState, Skeleton, BrandHeader.
 - Self-host Inter with `next/font`.
 - Fix the items in the design system README's "Changes from the current app": contrast, hover-only colours, abbreviation orange, FAB safe areas, reduced motion.

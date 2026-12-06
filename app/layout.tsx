@@ -1,10 +1,17 @@
+// Design system first (tokens, then component styles), then the app's Tailwind
+// layer, so utilities can still adjust a component. tokens.css is generated
+// from design-system/tokens.json by `npm run ds:tokens` (runs before dev/build).
+import "@/design-system/tokens.css";
+import "@/design-system/components/bundle.css";
 import "./globals.css";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Providers } from "./providers";
 import { Analytics } from "@vercel/analytics/next";
 
-const inter = Inter({ subsets: ["latin"] });
+// next/font self-hosts Inter under a generated family name; --font-inter carries
+// it so the design system's --font-sans can point at it (see globals.css).
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "TimeGrid - Track Time Across Timezones",
@@ -26,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="midnight" className={inter.variable}>
       <body className={inter.className}>
         <Providers>{children}</Providers>
         <Analytics />

@@ -1,6 +1,8 @@
 import type { Config } from "tailwindcss";
+import designSystem from "./design-system/tailwind-preset";
 
 const config = {
+  presets: [designSystem],
   darkMode: ["class"],
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -70,8 +72,8 @@ const config = {
           foreground: "hsl(var(--muted-foreground))",
         },
         accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
+          DEFAULT: "hsl(var(--ui-accent))",
+          foreground: "hsl(var(--ui-accent-foreground))",
         },
         destructive: {
           DEFAULT: "hsl(var(--destructive))",

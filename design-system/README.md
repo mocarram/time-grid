@@ -12,7 +12,10 @@ Everything here is drawn from the app as it is on `main` (commit `9e2e688`). Whe
 | `components/bundle.css` | Component styles. Uses only token variables plus the type and motion variables it declares at the top. |
 | `components/<Name>/preview.html` | A static example of each component, in the scenario below. |
 | `components/<Name>/README.md` | When to use it, its parts, what it needs, accessibility, do and don't, and where it lives in the code. |
-| `scripts/build-tokens-css.mjs` | Compiles `tokens.json` into CSS variables (`tokens.css`, generated, not committed). |
+| `tailwind-preset.ts` | Turns every token into a Tailwind theme key under a `tg` prefix (`bg-tg-surface-card`, `rounded-tg-control`, `text-tg-label`). Loaded by the app's `tailwind.config.ts`. |
+| `index.ts` | The TypeScript handle: `Tone`, `WorkspaceHue` and `Theme` types for components to use (`import type { Tone } from "@/design-system"`). |
+| `tokens.css` | Generated from `tokens.json` before every `dev` and `build`. Not committed. |
+| `scripts/build-tokens-css.mjs` | Compiles `tokens.json` into `tokens.css`. |
 | `scripts/check-contrast.mjs` | Checks the text and surface pairs the system depends on, in both themes. Exits 1 on a failure, so CI can run it. |
 | `scripts/lint-css.mjs` | Fails on raw colours, font sizes, radii, durations or spacing in `bundle.css`, on `--type-*` values that drift from `tokens.json`, on undefined variables, and on preview classes or tones that do not exist. |
 | `scripts/gen-previews.mjs` | Rebuilds every `preview.html`. Needs `npm ci` first (it reads Lucide icon shapes from `node_modules`). |
@@ -182,12 +185,44 @@ Under `prefers-reduced-motion: reduce`, the base and slow durations become 0, sc
 
 ## Using it in the app
 
-1. `tokens.json` stays the source. `build-tokens-css.mjs` writes the variables into a CSS file imported by `app/layout.tsx`.
-2. `tailwind.config.ts` maps theme keys to the variables (`colors.surface.card: 'var(--surface-card)'`, `colors.accent.text`, `spacing`, `borderRadius`, `blur`), and the shadcn variables (`--background`, `--primary`, `--ring` and so on) are set from the same tokens, so shadcn components inherit them.
-3. Component variants are written once with `cva` and reused, instead of long class strings per call site. Every component that can carry meaning takes the same `tone` prop (`accent`, `success`, `warning`, `danger`, `abbr`), rendered as `data-tone`. Workspace icons take `accent` (the eight hues) instead.
-4. Hover, pressed, focus, disabled and touch sizing come from one shared rule set (see Interaction states), not from each component.
-5. A lint rule bans raw palette classes (`bg-slate-*`, `text-lime-*`, `border-white/20` and friends) outside `components/ui`. The Tailwind safelist for workspace colours goes away.
-6. CI runs `check-contrast.mjs`, `lint-css.mjs`, the unit tests, and a Playwright screenshot of the home page, so a broken stylesheet cannot pass on green unit tests (this happened on the refactor branch).
+This folder lives at the root of the app's repository and **is** the app's design system: the app reads it directly, so a change here is a change in the product. It also mirrors the published design-system page file for file (`tokens.json`, `README.md`, `components/…`, `assets/…`), so republishing the page is a copy, not a translation. The repository is the source; the page is the mirror.
+
+### How the app consumes it
+
+| Layer | Where | How |
+| --- | --- | --- |
+| Tokens | `design-system/tokens.json` → `design-system/tokens.css` | `npm run ds:tokens`, run automatically by `predev` and `prebuild`. |
+| Component styles | `design-system/components/bundle.css` | Imported in `app/layout.tsx` after `tokens.css` and before `globals.css`, so Tailwind utilities can still adjust a component. |
+| Tailwind | `design-system/tailwind-preset.ts` | `presets: [designSystem]` in `tailwind.config.ts`. Utilities use the `tg` prefix; spacing stays Tailwind's own numbers, which equal the space tokens (1, 1.5, 2, 3, 4, 6, 8, 12). |
+| Types | `design-system/index.ts` | `import type { Tone } from "@/design-system"` in components. |
+| Font | `app/layout.tsx`, `app/globals.css` | `next/font` self-hosts Inter and exposes it as `--font-inter`; `globals.css` points `--font-sans` at it. |
+| Theme | `<html data-theme="midnight">` | Switching themes is changing that attribute. |
+
+### Commands
+
+```bash
+npm run ds:check
+```
+
+```bash
+npm run ds:previews
+```
+
+`ds:check` runs the lint and the contrast check. `ds:previews` rebuilds the preview pages after a component change.
+
+### Rules for code in the app
+
+1. **Change a value in `tokens.json`, never in CSS or a component.** The lint fails on raw colours, font sizes, radii, durations or spacing in `bundle.css`.
+2. **No app stylesheet may redefine a token's custom property.** shadcn's `--accent` used to collide with the token `--accent` and was renamed `--ui-accent`; the lint now fails on any such clash.
+3. **Components render the `tg-*` classes and take a `tone` prop** rendered as `data-tone`. The lint checks every `tg-*` class used under `app/`, `components/`, `hooks/`, `lib/` and `src/` exists, and that tones are known.
+4. **React primitives go next to the app's UI code in a `ds` folder:** `components/ds/` on `main`, `src/ui/ds/` on the refactor branch. They stay separate from `components/ui/`, which the shadcn CLI owns and may overwrite.
+5. **Utilities for layout and one-offs use the `tg` keys** (`gap-6`, `text-tg-text-muted`, `rounded-tg-card`), never raw palette classes. A lint rule for raw palette classes (`bg-slate-*`, `text-lime-*`) comes with the component migration, once nothing uses them.
+6. **CI runs `npm run ds:check`**, the unit tests and a Playwright screenshot of the home page, so a broken stylesheet cannot pass on green unit tests (this happened on the refactor branch).
+
+### Still to do (Phase 1 of the plan)
+
+- Map the remaining shadcn variables (`--background`, `--primary`, `--ring` and so on) onto tokens, so dialogs, menus and the calendar follow the system.
+- Build the primitives (Button, IconButton, Pill, Tabs, TimezoneCard, …) and move each feature onto them, removing raw palette classes and the Tailwind safelist as they go.
 
 ## Changes from the current app
 

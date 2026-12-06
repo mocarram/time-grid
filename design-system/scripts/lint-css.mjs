@@ -8,6 +8,9 @@
 // and the --type-* shorthands identical to the type styles in tokens.json.
 // Previews: every tg-* class exists, tones and accents are known values,
 // no raw colours.
+// The app: no CSS redefines a token's custom property (shadcn's --accent once
+// did), every tg-* class used in code exists, and design-system/index.ts lists
+// the same tones and hues as bundle.css.
 
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -73,8 +76,9 @@ const compDir = join(root, "components");
 const comps = readdirSync(compDir).filter((d) => existsSync(join(compDir, d, "preview.html")));
 const cssClasses = new Set([...cssRaw.matchAll(/\.(tg-[a-z0-9_-]+)/g)].map((m) => m[1]));
 const typeClasses = new Set(styles.map((s) => s.name));
-const TONES = new Set(["accent", "success", "warning", "danger", "abbr"]);
-const HUES = new Set(["blue", "green", "purple", "orange", "pink", "cyan", "yellow", "red"]);
+// Tones and hues are whatever bundle.css styles.
+const TONES = new Set([...cssRaw.matchAll(/\[data-tone="([a-z]+)"\]\s*\{/g)].map((m) => m[1]));
+const HUES = new Set([...cssRaw.matchAll(/\[data-accent="([a-z]+)"\]\s*\{/g)].map((m) => m[1]));
 let previewText = "";
 for (const c of comps) {
   const html = readFileSync(join(compDir, c, "preview.html"), "utf8");
@@ -92,6 +96,33 @@ for (const c of comps) {
   if (/data-intent=/.test(body)) perr("data-intent is retired: use data-tone");
 }
 
+// The app.
+const repo = join(root, "..");
+const APP_DIRS = ["app", "components", "hooks", "lib", "src"].map((d) => join(repo, d)).filter((d) => existsSync(d));
+const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+  e.isDirectory() ? (e.name === "node_modules" || e.name.startsWith(".") ? [] : walk(join(dir, e.name))) : [join(dir, e.name)]);
+const appFiles = APP_DIRS.flatMap(walk);
+const rel = (f) => f.slice(repo.length + 1);
+for (const f of appFiles.filter((f) => f.endsWith(".css"))) {
+  const text = readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+  for (const m of text.matchAll(/(?<![\w-])--([a-z0-9-]+)\s*:/g))
+    if (tokenNames.has(m[1]) && m[1] !== "font-sans") errors.push(`${rel(f)}:${text.slice(0, m.index).split("\n").length}  redefines --${m[1]}, a design-system token: rename it`);
+}
+for (const f of appFiles.filter((f) => /\.(tsx|ts|jsx|js)$/.test(f))) {
+  const text = readFileSync(f, "utf8");
+  for (const m of text.matchAll(/(?<![\w-])(tg-[a-z0-9]+(?:(?:-|__|--)[a-z0-9]+)*)/g))
+    if (!cssClasses.has(m[1])) errors.push(`${rel(f)}:${text.slice(0, m.index).split("\n").length}  class "${m[1]}" is not in bundle.css`);
+  for (const m of text.matchAll(/data-tone=["{]+["']?([a-z]+)/g)) if (!TONES.has(m[1])) errors.push(`${rel(f)}  unknown tone "${m[1]}"`);
+}
+const indexTs = join(root, "index.ts");
+if (existsSync(indexTs)) {
+  const src = readFileSync(indexTs, "utf8");
+  const list = (name) => new Set((new RegExp(`${name}\\s*=\\s*\\[([^\\]]*)\\]`).exec(src)?.[1] ?? "").match(/[a-z]+/g) ?? []);
+  const same = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
+  if (!same(list("TONES"), TONES)) errors.push(`index.ts  TONES [${[...list("TONES")]}] differ from bundle.css [${[...TONES]}]`);
+  if (!same(list("WORKSPACE_HUES"), HUES)) errors.push(`index.ts  WORKSPACE_HUES [${[...list("WORKSPACE_HUES")]}] differ from bundle.css [${[...HUES]}]`);
+}
+
 // Tokens nothing uses (the app may still need some: listed, not failed).
 const APP_ONLY = new Set(["size-container", "z-content", "z-overlay"]);
 const usedAnywhere = cssRaw + previewText;
@@ -102,5 +133,5 @@ for (const n of tokenNames) if (!APP_ONLY.has(n) && !usedAnywhere.includes(`--${
 
 for (const w of warnings) console.log(`warn   ${w}`);
 for (const e of errors) console.log(`error  ${e}`);
-console.log(errors.length ? `\n${errors.length} error(s).` : `\nNo errors${warnings.length ? `, ${warnings.length} warning(s)` : ""}. ${comps.length} previews checked.`);
+console.log(errors.length ? `\n${errors.length} error(s).` : `\nNo errors${warnings.length ? `, ${warnings.length} warning(s)` : ""}. ${comps.length} previews and ${appFiles.length} app files checked.`);
 process.exit(errors.length ? 1 : 0);
