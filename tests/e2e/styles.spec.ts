@@ -11,20 +11,26 @@ test.describe("styles are applied", () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-10-23T08:00:00Z"));
     await page.goto("/");
-    await expect(page.getByRole("region")).toBeVisible();
+    await expect(page.getByRole("region", { name: /reference/ })).toBeVisible();
   });
 
   test("the reference card is frosted glass", async ({ page }) => {
-    const card = page.getByRole("region");
-    const filter = await card.evaluate((el) => getComputedStyle(el).backdropFilter);
+    const card = page.getByRole("region", { name: /reference/ });
+    const filter = await card.evaluate(
+      el => getComputedStyle(el).backdropFilter
+    );
     expect(filter).toContain("blur");
-    const radius = await card.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+    const radius = await card.evaluate(el =>
+      parseFloat(getComputedStyle(el).borderTopLeftRadius)
+    );
     expect(radius).toBeGreaterThanOrEqual(12);
   });
 
-  test("the Add button wears the design-system CTA colour", async ({ page }) => {
+  test("the Add button wears the design-system CTA colour", async ({
+    page,
+  }) => {
     const add = page.getByRole("button", { name: "Add timezone" });
-    const [bg, cta] = await add.evaluate((el) => {
+    const [bg, cta] = await add.evaluate(el => {
       const probe = document.createElement("span");
       probe.style.color = "var(--cta)";
       document.body.append(probe);
@@ -37,12 +43,20 @@ test.describe("styles are applied", () => {
   });
 
   test("text uses Inter, not a fallback", async ({ page }) => {
-    const family = await page.locator("h1").evaluate((el) => getComputedStyle(el).fontFamily);
+    const family = await page
+      .locator("h1")
+      .evaluate(el => getComputedStyle(el).fontFamily);
     expect(family.toLowerCase()).toContain("inter");
   });
 
-  test("the page ground is dark navy, not the browser default", async ({ page }) => {
-    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundImage + getComputedStyle(document.body).backgroundColor);
+  test("the page ground is dark navy, not the browser default", async ({
+    page,
+  }) => {
+    const bg = await page.evaluate(
+      () =>
+        getComputedStyle(document.body).backgroundImage +
+        getComputedStyle(document.body).backgroundColor
+    );
     expect(bg).not.toBe("nonergba(0, 0, 0, 0)");
   });
 });

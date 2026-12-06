@@ -24,5 +24,5 @@ Items as `{ icon, label, onSelect }`. Open state.
 - Don't nest a second menu inside the dial.
 
 ## Source
-- App: not built yet (Phase 4 of `docs/REVAMP_PLAN.md`)
+- App: `SpeedDial` in `src/ui/ds/speed-dial.tsx` (Radix DropdownMenu); actions in `src/ui/features/app-menu.tsx`
 - Preview: static markup styled by `bundle.css`

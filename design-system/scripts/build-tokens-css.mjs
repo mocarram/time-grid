@@ -31,7 +31,9 @@ const valueFor = (token, theme) =>
 const themed = [...tokens.color.tokens, ...(tokens.shadow?.tokens ?? [])];
 const lines = [`/* ${tokens.name}. Generated from tokens.json. Do not edit by hand. */`, ""];
 
+const scheme = (id) => tokens.color.themes.find((t) => t.id === id)?.colorScheme;
 lines.push(`:root, [data-theme="${first}"] {`);
+if (scheme(first)) lines.push(`  color-scheme: ${scheme(first)};`);
 for (const t of themed) {
   const v = valueFor(t, first);
   if (v) lines.push(`  ${cssName(t.name)}: ${resolve(v)};`);
@@ -40,6 +42,7 @@ lines.push("}", "");
 
 for (const theme of rest) {
   lines.push(`[data-theme="${theme}"] {`);
+  if (scheme(theme)) lines.push(`  color-scheme: ${scheme(theme)};`);
   for (const t of themed) {
     const v = valueFor(t, theme);
     if (v && v !== valueFor(t, first)) lines.push(`  ${cssName(t.name)}: ${resolve(v)};`);

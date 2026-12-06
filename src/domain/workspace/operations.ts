@@ -146,6 +146,19 @@ export function addTimezoneToWorkspace(
   });
 }
 
+/**
+ * Put a zone back at a position (Undo after removing it). Same checks as
+ * adding; the index is clamped to the list.
+ */
+export function insertTimezoneAt(workspace: Workspace, timezone: TimezoneData, index: number): Result<Workspace> {
+  const added = addTimezoneToWorkspace(workspace, timezone);
+  if (!added.ok) return added;
+  const at = Number.isInteger(index) ? Math.min(Math.max(index, 0), workspace.timezones.length) : workspace.timezones.length;
+  const timezones = [...workspace.timezones];
+  timezones.splice(at, 0, timezone);
+  return ok({ ...added.value, timezones });
+}
+
 export function removeTimezoneFromWorkspace(
   workspace: Workspace,
   timezoneId: string,

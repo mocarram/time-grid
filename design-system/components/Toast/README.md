@@ -21,5 +21,5 @@ Title, optional description, tone (success, warning, danger, or none for neutral
 - Don't toast every keystroke or every successful background sync.
 
 ## Source
-- App: not built yet (Phase 4 of `docs/REVAMP_PLAN.md`)
+- App: `notify()` and `Toaster` in `src/ui/ds/toast.tsx`
 - Preview: static markup styled by `bundle.css`

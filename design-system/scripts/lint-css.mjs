@@ -31,7 +31,7 @@ const tokenNames = new Set();
 for (const fam of Object.values(tokens)) if (fam && Array.isArray(fam.tokens)) fam.tokens.forEach((t) => tokenNames.add(t.name));
 const families = Object.keys(tokens.type.families).map((k) => `font-${k}`);
 const declared = new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1].slice(2)));
-const PRIVATE = /^(type|duration|ease|tone|tile)-|^stage-max$/;
+const PRIVATE = /^(type|duration|ease|tone|tile)-|^stage-max$|^dial-index$/;
 
 // 1. Raw colours.
 for (const m of css.matchAll(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/g)) err(m.index, `raw colour "${m[0]}": use a colour token`);

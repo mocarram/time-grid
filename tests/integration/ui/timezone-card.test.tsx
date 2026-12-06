@@ -1,5 +1,5 @@
 import { buildTimezoneData } from "@domain/workspace/operations";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TimezoneCard } from "@ui/features/timezone-card";
 import { describe, expect, it, vi } from "vitest";
@@ -55,20 +55,12 @@ describe("TimezoneCard", () => {
     expect(onRemove).not.toHaveBeenCalled();
   });
 
-  it("opens a confirmation dialog before removing", async () => {
+  it("removes at once when the remove button is pressed (Undo is offered by a toast)", async () => {
     const onRemove = vi.fn();
-    render(
-      <TimezoneCard
-        timezone={tokyo}
-        instantUtc="2025-07-04T16:00:00.000Z"
-        onRemove={onRemove}
-      />,
-    );
+    render(<TimezoneCard timezone={tokyo} instantUtc="2025-07-04T16:00:00.000Z" onRemove={onRemove} />);
     await userEvent.click(screen.getByRole("button", { name: /Remove Tokyo/i }));
-    const dialog = await screen.findByRole("alertdialog");
-    expect(within(dialog).getByText(/Tokyo, Japan/)).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole("button", { name: /^Remove$/ }));
     expect(onRemove).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("shows the abbreviation TZ pill for abbreviation kind", () => {

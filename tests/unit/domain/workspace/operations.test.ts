@@ -7,6 +7,7 @@ import {
   createWorkspace,
   deleteWorkspaceFromState,
   ensureValidActiveWorkspace,
+  insertTimezoneAt,
   removeTimezoneFromWorkspace,
   reorderTimezones,
   setActiveWorkspaceInState,
@@ -325,5 +326,43 @@ describe("buildTimezoneData", () => {
       timezone: "Asia/Tokyo",
     });
     expect(td.id).toBe("fixed-id");
+  });
+});
+
+describe("insertTimezoneAt (undo a removal)", () => {
+  const ws = () => {
+    let w = createDefaultWorkspace();
+    for (const [id, city, zone] of [
+      ["a", "London", "Europe/London"],
+      ["b", "Tokyo", "Asia/Tokyo"],
+      ["c", "Lima", "America/Lima"],
+    ] as const) {
+      const r = addTimezoneToWorkspace(w, buildTimezoneData({ id, city, country: "X", timezone: zone }));
+      if (r.ok) w = r.value;
+    }
+    return w;
+  };
+
+  it("puts the zone back at its old position", () => {
+    const w = ws();
+    const tokyo = w.timezones[1]!;
+    const removed = removeTimezoneFromWorkspace(w, tokyo.id);
+    expect(removed.ok).toBe(true);
+    if (!removed.ok) return;
+    const back = insertTimezoneAt(removed.value, tokyo, 1);
+    expect(back.ok && back.value.timezones.map((t) => t.city)).toEqual(["London", "Tokyo", "Lima"]);
+  });
+
+  it("clamps an out-of-range index to the end (edge)", () => {
+    const w = ws();
+    const extra = buildTimezoneData({ city: "Oslo", country: "Norway", timezone: "Europe/Oslo" });
+    const r = insertTimezoneAt(w, extra, 99);
+    expect(r.ok && r.value.timezones.at(-1)?.city).toBe("Oslo");
+  });
+
+  it("rejects a duplicate like adding does (duplicate)", () => {
+    const w = ws();
+    const r = insertTimezoneAt(w, w.timezones[0]!, 0);
+    expect(r).toMatchObject({ ok: false, error: "duplicate" });
   });
 });

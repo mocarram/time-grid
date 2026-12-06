@@ -1,6 +1,7 @@
 // globals.css brings in Tailwind and the design system in cascade-layer order.
 import "./globals.css";
 
+import { THEME_SCRIPT } from "@ui/theme/theme";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
@@ -44,7 +45,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" data-theme="midnight" className={inter.variable}>
+    // The theme script may change data-theme before React hydrates.
+    <html lang="en" data-theme="midnight" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="tg-page">
         <Providers>{children}</Providers>
         <Analytics />

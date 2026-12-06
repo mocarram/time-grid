@@ -8,4 +8,6 @@ export * from "./display";
 export * from "./field";
 export * from "./menu";
 export * from "./popover";
+export * from "./speed-dial";
 export * from "./tabs";
+export * from "./toast";

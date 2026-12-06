@@ -10,22 +10,21 @@ export interface ChoiceGroupProps<T extends string> {
   value: T;
   options: readonly T[];
   onChange: (value: T) => void;
-  /** Accessible name of one option (the options show only a swatch or icon). */
+  /** Name of one option: its accessible name for tiles, its text when segmented. */
   optionLabel: (value: T) => string;
-  renderOption: (value: T, selected: boolean) => ReactNode;
+  /** Visible content of an option; defaults to its label. */
+  renderOption?: (value: T, selected: boolean) => ReactNode;
+  /** Text options in a segmented control (tg-tabs) instead of tiles. */
+  segmented?: boolean;
   className?: string;
 }
 
-const NEXT: Record<string, number> = {
-  ArrowRight: 1,
-  ArrowDown: 1,
-  ArrowLeft: -1,
-  ArrowUp: -1,
-};
+const NEXT: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 /**
- * A radio group of swatches or icons (design-system TextField, .tg-choice).
- * One tab stop; arrow keys, Home and End move the choice, as for native radios.
+ * A radio group of swatches, icons or short labels (design-system TextField
+ * .tg-choice, or Tabs as a segmented control). One tab stop; arrow keys, Home
+ * and End move the choice, as for native radios.
  */
 export function ChoiceGroup<T extends string>({
   label,
@@ -34,6 +33,7 @@ export function ChoiceGroup<T extends string>({
   onChange,
   optionLabel,
   renderOption,
+  segmented = false,
   className,
 }: ChoiceGroupProps<T>) {
   const labelId = useId();
@@ -41,16 +41,13 @@ export function ChoiceGroup<T extends string>({
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const current = Math.max(0, options.indexOf(value));
     let next: number | null = null;
-    if (e.key in NEXT)
-      next = (current + NEXT[e.key]! + options.length) % options.length;
+    if (e.key in NEXT) next = (current + NEXT[e.key]! + options.length) % options.length;
     else if (e.key === "Home") next = 0;
     else if (e.key === "End") next = options.length - 1;
     if (next === null) return;
     e.preventDefault();
     onChange(options[next]!);
-    e.currentTarget
-      .querySelectorAll<HTMLElement>('[role="radio"]')
-      [next]?.focus();
+    e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
   };
 
   return (
@@ -61,10 +58,10 @@ export function ChoiceGroup<T extends string>({
       <div
         role="radiogroup"
         aria-labelledby={labelId}
-        className={cn("flex flex-wrap gap-2", className)}
+        className={cn(segmented ? "tg-tabs" : "flex flex-wrap gap-2", className)}
         onKeyDown={onKeyDown}
       >
-        {options.map(option => {
+        {options.map((option) => {
           const selected = option === value;
           return (
             <button
@@ -72,13 +69,13 @@ export function ChoiceGroup<T extends string>({
               type="button"
               role="radio"
               aria-checked={selected}
-              aria-label={optionLabel(option)}
-              title={optionLabel(option)}
+              aria-label={segmented ? undefined : optionLabel(option)}
+              title={segmented ? undefined : optionLabel(option)}
               tabIndex={selected ? 0 : -1}
-              className="tg-choice"
+              className={segmented ? "tg-tab" : "tg-choice"}
               onClick={() => onChange(option)}
             >
-              {renderOption(option, selected)}
+              {renderOption ? renderOption(option, selected) : optionLabel(option)}
             </button>
           );
         })}

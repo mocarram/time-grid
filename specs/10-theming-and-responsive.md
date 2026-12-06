@@ -2,8 +2,9 @@
 
 ## Purpose
 
-Dark theme is the default and only theme for v1. The app adapts cleanly from
-360px to 1440px+.
+Dark (Midnight) is the default theme; Light (Daylight) and System are
+offered in Settings and the actions menu. The app adapts cleanly from 360px
+to 1440px+.
 
 ## Acceptance scenarios
 
@@ -35,10 +36,21 @@ Scenario: Touch device — drag uses long-press, not tap
   Then a tap on the drag handle does NOT initiate drag
   And a long-press DOES
 
-Scenario: System dark/light preference respected
-  Given the OS is in light mode
-  Then v1 still renders in dark theme (single theme by design)
-  But all colors meet AA contrast against the dark background
+Scenario: Theme follows the user's choice
+  Given the user picks Light
+  Then <html data-theme="daylight"> and the browser theme colour is #f1f5f9
+  And on reload the theme is set before the first paint (inline script), with no flash of the dark theme
+
+Scenario: System theme follows the OS (edge)
+  Given the user picks System and the OS switches to light mode
+  Then the app switches to Light without a reload
+
+Scenario: Both themes meet AA contrast
+  Then npm run ds:contrast passes for every text and control pair in Midnight and Daylight
+
+Scenario: A corrupt saved theme falls back to Dark (corrupt)
+  Given localStorage holds an unknown theme value
+  Then the app renders in Midnight
 
 Scenario: Print stylesheet
   When the user prints

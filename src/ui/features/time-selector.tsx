@@ -30,9 +30,6 @@ export const preloadCalendar = () => void loadCalendar();
 const DAY_MINUTES = 1440;
 const MAX_MINUTE = DAY_MINUTES - 1;
 const STEP = 15;
-/** The working-hours band on the track until per-zone hours exist (Phase 5). */
-const WORK_START = 9 * 60;
-const WORK_END = 17 * 60;
 
 const pct = (minutes: number) => `${(minutes / MAX_MINUTE) * 100}%`;
 
@@ -44,6 +41,11 @@ interface TimeSelectorProps {
   /** City name, for the slider's accessible name. */
   city: string;
   hour12?: boolean;
+  /** Working hours shaded on the track, minutes after midnight. */
+  workStart?: number;
+  workEnd?: number;
+  /** First column of the calendar: 0 Sunday, 1 Monday, 6 Saturday. */
+  weekStartsOn?: 0 | 1 | 6;
   onChange: (instantUtc: string) => void;
 }
 
@@ -53,6 +55,9 @@ export function TimeSelector({
   zone,
   city,
   hour12 = true,
+  workStart = 9 * 60,
+  workEnd = 17 * 60,
+  weekStartsOn = 1,
   onChange,
 }: TimeSelectorProps) {
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -116,6 +121,7 @@ export function TimeSelector({
               // Date objects in the browser's zone.
               selected={new Date(wc.year, wc.month - 1, wc.day)}
               defaultMonth={new Date(wc.year, wc.month - 1, 1)}
+              weekStartsOn={weekStartsOn}
               onSelect={handleDate}
               autoFocus
             />
@@ -133,17 +139,23 @@ export function TimeSelector({
         max={MAX_MINUTE}
         step={STEP}
         // Page Up and Page Down move an hour (Radix would move ten steps).
-        onKeyDown={(e) => {
+        onKeyDown={e => {
           if (e.key !== "PageUp" && e.key !== "PageDown") return;
           e.preventDefault();
-          const next = Math.min(MAX_MINUTE, Math.max(0, minutes + (e.key === "PageUp" ? 60 : -60)));
+          const next = Math.min(
+            MAX_MINUTE,
+            Math.max(0, minutes + (e.key === "PageUp" ? 60 : -60))
+          );
           onChange(minutesToInstantInZone(instantUtc, zone, next));
         }}
       >
         <SliderPrimitive.Track className="tg-scrubber__track">
           <span
             className="tg-scrubber__band"
-            style={{ left: pct(WORK_START), width: pct(WORK_END - WORK_START) }}
+            style={{
+              left: pct(workStart),
+              width: pct(Math.min(workEnd, MAX_MINUTE) - workStart),
+            }}
             aria-hidden="true"
           />
           <SliderPrimitive.Range className="tg-scrubber__range" />

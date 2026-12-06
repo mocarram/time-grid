@@ -1,5 +1,6 @@
 "use client";
 
+import { createSettingsStore, type SettingsStore } from "@app/stores/settings-store";
 import {
   createTimeStateStore,
   type TimeStateStore,
@@ -13,26 +14,33 @@ import {
   type UserDataClient,
 } from "@infra/api/user-data";
 import { createStorageAdapter } from "@infra/storage/local";
-import { createContext, type ReactNode, useContext, useMemo } from "react";
+import { createContext, type ReactNode, useContext, useState } from "react";
 import type { StoreApi, UseBoundStore } from "zustand";
 
 interface StoresContextValue {
   workspaceStore: UseBoundStore<StoreApi<WorkspaceStoreState>>;
   timeStateStore: UseBoundStore<StoreApi<TimeStateStore>>;
+  settingsStore: UseBoundStore<StoreApi<SettingsStore>>;
   userDataClient: UserDataClient;
 }
 
 const StoresContext = createContext<StoresContextValue | null>(null);
 
-export function StoresProvider({ children }: { children: ReactNode }) {
-  const value = useMemo<StoresContextValue>(() => {
-    const adapter = createStorageAdapter();
-    return {
-      workspaceStore: createWorkspaceStore({ storage: adapter }),
-      timeStateStore: createTimeStateStore(),
-      userDataClient: createUserDataClient(),
-    };
-  }, []);
+export function StoresProvider({
+  children,
+  onError,
+}: {
+  children: ReactNode;
+  /** Store failures (duplicate zone, storage full) for the UI to report. */
+  onError?: (error: string, message?: string) => void;
+}) {
+  // Created once for the page's life: a later onError is not picked up.
+  const [value] = useState<StoresContextValue>(() => ({
+    workspaceStore: createWorkspaceStore({ storage: createStorageAdapter(), onError }),
+    timeStateStore: createTimeStateStore(),
+    settingsStore: createSettingsStore(),
+    userDataClient: createUserDataClient(),
+  }));
   return (
     <StoresContext.Provider value={value}>{children}</StoresContext.Provider>
   );

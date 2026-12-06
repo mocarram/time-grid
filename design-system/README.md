@@ -181,7 +181,7 @@ Under `prefers-reduced-motion: reduce`, the base and slow durations become 0, sc
 
 ## Themes
 
-`midnight` is the default and the app as it is today. `daylight` is a **draft** light theme. It keeps the same roles, passes the same contrast checks, and separates its glass levels with navy wells rather than whiter whites. The wordmark has no glow on daylight. It has not been tested on real devices. Switch with `data-theme` on `<html>`. Do not ship daylight until it has been checked on a phone and a laptop in daylight.
+`midnight` is the default. `daylight` is the light theme: it keeps the same roles, passes the same contrast checks, and separates its glass levels with navy wells rather than whiter whites; the wordmark has no glow on it. Users choose Dark, Light or System in Settings (`src/ui/theme/theme.ts`); an inline script in `app/layout.tsx` sets `data-theme` on `<html>` before the first paint. Each theme also sets `color-scheme`, so native controls and scrollbars match. It has been checked in a desktop browser at phone and laptop sizes, not yet on physical devices outdoors.
 
 ## Using it in the app
 

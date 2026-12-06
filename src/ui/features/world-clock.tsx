@@ -10,10 +10,10 @@ import {
 import { useStores } from "@app/stores/store-context";
 import { buildTimezoneData } from "@domain/workspace/operations";
 import type { TimezoneData } from "@schemas/timezone";
-import { Button, EmptyState, FabCluster } from "@ui/ds";
+import { Button, EmptyState, FabCluster, notify } from "@ui/ds";
 import { Account } from "@ui/features/account";
 import { AddTimezoneDialog } from "@ui/features/add-timezone-dialog";
-import { ShareButton } from "@ui/features/share-button";
+import { AppMenu } from "@ui/features/app-menu";
 import { WorldClockSkeleton } from "@ui/features/skeleton";
 import { TimeSelector } from "@ui/features/time-selector";
 import { TimezoneCard } from "@ui/features/timezone-card";
@@ -22,9 +22,7 @@ import { WorkspaceSelector } from "@ui/features/workspace-selector";
 import { Globe, RotateCcw } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useDeferredValue, useEffect, useMemo } from "react";
-
-/** 12-hour clock until the settings store lands (Phase 4). */
-const HOUR12 = true;
+import { useShallow } from "zustand/react/shallow";
 
 /**
  * The interactive app: workspaces, cards, scrubber and floating actions. The
@@ -36,7 +34,15 @@ export function WorldClock() {
   const activeWorkspace = useActiveWorkspace();
   const workspaces = workspaceStore(s => s.workspaces);
   const hydrated = workspaceStore(s => s.hydrated);
-  const { timeStateStore } = useStores();
+  const { timeStateStore, settingsStore } = useStores();
+  const settings = settingsStore(
+    useShallow(s => ({
+      hour12: s.hour12,
+      workStart: s.workStart,
+      workEnd: s.workEnd,
+      weekStartsOn: s.weekStartsOn,
+    }))
+  );
   const instantUtc = timeStateStore(s => s.instantUtc);
   const isModified = timeStateStore(s => s.isModified);
   const deviceZone = useDeviceTimezone();
@@ -61,8 +67,25 @@ export function WorldClock() {
       workspaceStore.getState().reorderTimezones(from, to),
     [workspaceStore]
   );
+  // Removing is instant and undoable, not confirmed.
   const handleRemove = useCallback(
-    (id: string) => workspaceStore.getState().removeTimezone(id),
+    (id: string) => {
+      const store = workspaceStore.getState();
+      const list =
+        store.workspaces.find(w => w.id === store.activeWorkspaceId)
+          ?.timezones ?? [];
+      const index = list.findIndex(t => t.id === id);
+      const removed = list[index];
+      if (!removed || !store.removeTimezone(id)) return;
+      notify({
+        title: `Removed ${removed.city}`,
+        action: {
+          label: "Undo",
+          onSelect: () =>
+            workspaceStore.getState().restoreTimezone(removed, index),
+        },
+      });
+    },
     [workspaceStore]
   );
   const handleSetReference = useCallback(
@@ -124,14 +147,17 @@ export function WorldClock() {
           <TimezoneCard
             timezone={reference}
             instantUtc={instantUtc}
-            hour12={HOUR12}
+            hour12={settings.hour12}
             isReference
           >
             <TimeSelector
               instantUtc={instantUtc}
               zone={reference.timezone}
               city={reference.city}
-              hour12={HOUR12}
+              hour12={settings.hour12}
+              workStart={settings.workStart}
+              workEnd={settings.workEnd}
+              weekStartsOn={settings.weekStartsOn}
               onChange={handleTimeChange}
             />
             {isModified && (
@@ -162,7 +188,7 @@ export function WorldClock() {
           timezones={timezones}
           instantUtc={gridInstantUtc}
           reference={reference}
-          hour12={HOUR12}
+          hour12={settings.hour12}
           onReorder={handleReorder}
           onRemove={handleRemove}
           onSetReference={handleSetReference}
@@ -170,7 +196,7 @@ export function WorldClock() {
       )}
 
       <FabCluster>
-        <ShareButton onShare={() => generate(activeWorkspace)?.url ?? null} />
+        <AppMenu onShare={() => generate(activeWorkspace)?.url ?? null} />
         <AddTimezoneDialog
           defaultOpen={openAddOnStart}
           existingTimezones={reference ? [reference, ...timezones] : timezones}

@@ -14,14 +14,13 @@ import {
   nextOffsetChange,
 } from "@domain/timezone/transitions";
 import type { TimezoneData } from "@schemas/timezone";
-import { ConfirmDialog, IconButton, IconTile, Pill } from "@ui/ds";
+import { IconButton, IconTile, Pill } from "@ui/ds";
 import {
   AlertTriangle,
   Clock,
   GripVertical,
   House,
   MapPin,
-  Trash2,
   X,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -133,30 +132,14 @@ export function TimezoneCard({
                 </IconButton>
               )}
               {onRemove && (
-                <ConfirmDialog
-                  trigger={
-                    <IconButton
-                      label={`Remove ${timezone.city}`}
-                      size="sm"
-                      tone="danger"
-                    >
-                      <X className="tg-icon" aria-hidden="true" />
-                    </IconButton>
-                  }
-                  icon={<Trash2 className="tg-icon" aria-hidden="true" />}
-                  title="Remove Timezone"
-                  description={
-                    <>
-                      Remove{" "}
-                      <strong>
-                        {timezone.city}, {timezone.country}
-                      </strong>
-                      ? You can add it back from search.
-                    </>
-                  }
-                  confirmLabel="Remove"
-                  onConfirm={onRemove}
-                />
+                <IconButton
+                  label={`Remove ${timezone.city}`}
+                  size="sm"
+                  tone="danger"
+                  onClick={onRemove}
+                >
+                  <X className="tg-icon" aria-hidden="true" />
+                </IconButton>
               )}
             </>
           )}

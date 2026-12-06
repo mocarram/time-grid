@@ -41,10 +41,13 @@ Scenario: Add a city to the active workspace
   Then the workspace has exactly one timezone "Tokyo"
   And the grid shows the current Tokyo time
 
-Scenario: Remove a timezone
+Scenario: Remove a timezone, with Undo
   Given a workspace with "Tokyo" and "London"
   When the user removes "London"
-  Then only "Tokyo" remains
+  Then only "Tokyo" remains, with no confirmation step
+  And a toast "Removed London" offers Undo for at least 6 seconds
+  When the user chooses Undo
+  Then "London" is back in its old position
 
 Scenario: Reorder timezones via drag
   Given a workspace with ["A", "B", "C"]

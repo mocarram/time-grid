@@ -3,6 +3,7 @@
 import { useServiceWorker } from "@app/hooks/use-service-worker";
 import { StoresProvider } from "@app/stores/store-context";
 import { preloadAddPanel } from "@ui/features/add-timezone-dialog";
+import { AppChrome, reportStoreError } from "@ui/features/app-chrome";
 import { preloadCalendar } from "@ui/features/time-selector";
 import type { ReactNode } from "react";
 
@@ -15,5 +16,10 @@ const warmOfflineCode = () => {
 
 export function Providers({ children }: { children: ReactNode }) {
   useServiceWorker(warmOfflineCode);
-  return <StoresProvider>{children}</StoresProvider>;
+  return (
+    <StoresProvider onError={reportStoreError}>
+      {children}
+      <AppChrome />
+    </StoresProvider>
+  );
 }

@@ -9,6 +9,7 @@ import {
   createWorkspace,
   deleteWorkspaceFromState,
   ensureValidActiveWorkspace,
+  insertTimezoneAt as insertTimezoneOp,
   removeTimezoneFromWorkspace as removeTimezoneOp,
   reorderTimezones as reorderTimezonesOp,
   setActiveWorkspaceInState,
@@ -41,6 +42,8 @@ export interface WorkspaceStoreState extends WorkspaceState {
   // Timezone ops within active workspace
   addTimezone: (timezone: TimezoneData) => boolean;
   removeTimezone: (timezoneId: string) => boolean;
+  /** Undo a removal: the zone goes back where it was. */
+  restoreTimezone: (timezone: TimezoneData, index: number) => boolean;
   reorderTimezones: (fromIndex: number, toIndex: number) => boolean;
   setReferenceTimezone: (timezone: TimezoneData) => boolean;
   // Bulk ops
@@ -141,6 +144,9 @@ export function createWorkspaceStore(opts: CreateWorkspaceStoreOptions) {
           updateActive(get, set, persist, onError, "removeTimezone", (ws) =>
             removeTimezoneOp(ws, timezoneId),
           ),
+
+        restoreTimezone: (timezone, index) =>
+          updateActive(get, set, persist, onError, "restoreTimezone", (ws) => insertTimezoneOp(ws, timezone, index)),
 
         reorderTimezones: (fromIndex, toIndex) =>
           updateActive(get, set, persist, onError, "reorderTimezones", (ws) =>

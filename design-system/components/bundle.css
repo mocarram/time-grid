@@ -251,6 +251,13 @@
    while open (they were hover-only on feat-theme, which hides them on touch). */
 .tg-speed-dial { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-3); }
 .tg-speed-dial__item { display: flex; align-items: center; gap: var(--space-3); }
+/* In the app each item is one menu item: the label and the mini FAB look
+   are a single target, highlighted together. */
+.tg-speed-dial__item { cursor: pointer; outline: none; animation: tg-dial-in var(--duration-base) var(--ease-out) both; animation-delay: calc(var(--duration-quick) * 0.25 * var(--dial-index, 0)); }
+.tg-speed-dial__item[data-highlighted] .tg-fab { background-image: linear-gradient(var(--state-hover), var(--state-hover)); }
+.tg-speed-dial__item:focus-visible .tg-fab { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.tg-speed-dial__item[data-tone] .tg-fab { color: var(--tone-text); }
+@keyframes tg-dial-in { from { opacity: 0; transform: translateY(var(--space-2)) scale(0.96); } }
 .tg-speed-dial__label {
   padding: var(--space-1-5) var(--space-3);
   border: 1px solid var(--border-raised);
@@ -596,6 +603,18 @@ select.tg-input { appearance: none; padding-right: var(--space-8); cursor: point
 .tg-toast__text { display: flex; flex-direction: column; flex: 1; min-width: 0; padding-top: 2px; }
 .tg-toast__title { color: var(--text); font: var(--type-label); }
 .tg-toast__desc { color: var(--text-muted); font: var(--type-body-sm); }
+/* Where toasts stack: bottom left, clear of the FAB cluster (above it on phones). */
+.tg-toaster {
+  position: fixed; z-index: var(--z-overlay);
+  left: calc(var(--space-4) + env(safe-area-inset-left, 0px)); right: var(--space-4);
+  bottom: calc(var(--space-8) + var(--size-fab) + var(--space-4) + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
+  pointer-events: none;
+}
+.tg-toaster > * { pointer-events: auto; }
+@media (min-width: 640px) {
+  .tg-toaster { left: calc(var(--space-8) + env(safe-area-inset-left, 0px)); right: auto; bottom: calc(var(--space-8) + env(safe-area-inset-bottom, 0px)); }
+}
 
 /* ---------- Empty state and skeleton ---------------------------------- */
 
