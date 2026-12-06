@@ -379,8 +379,8 @@
   transition: background-color var(--duration-quick) var(--ease-out), color var(--duration-quick) var(--ease-out);
 }
 .tg-tab:not([disabled]):hover { color: var(--text); }
-.tg-tab[aria-selected="true"], .tg-tab[aria-checked="true"] { background-color: var(--accent-tint); border-color: var(--accent-tint-border); color: var(--accent-text-strong); }
-.tg-tab[data-tone]:is([aria-selected="true"], [aria-checked="true"]) { background-color: var(--tone-tint); border-color: var(--tone-border); color: var(--tone-text); }
+.tg-tab[aria-selected="true"], .tg-tab[aria-checked="true"], .tg-tab[aria-pressed="true"] { background-color: var(--accent-tint); border-color: var(--accent-tint-border); color: var(--accent-text-strong); }
+.tg-tab[data-tone]:is([aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]) { background-color: var(--tone-tint); border-color: var(--tone-border); color: var(--tone-text); }
 
 /* ---------- Time scrubber --------------------------------------------- */
 
@@ -471,6 +471,8 @@
 .tg-hours { display: grid; grid-template-columns: 148px repeat(24, minmax(0, 1fr)); column-gap: 2px; row-gap: var(--space-2); position: relative; align-items: center; }
 .tg-hours__hourhead { color: var(--text-muted); font: var(--type-micro); text-align: center; font-variant-numeric: tabular-nums; }
 .tg-hours__who { display: flex; flex-direction: column; min-width: 0; padding-right: var(--space-3); }
+/* When the grid scrolls sideways (phones), names stay in view. */
+.tg-hours__who, .tg-hours__corner { position: sticky; left: 0; z-index: 3; align-self: stretch; justify-content: center; background: linear-gradient(var(--surface-overlay), var(--surface-overlay)), var(--bg); }
 .tg-hours__city { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font: var(--type-label); }
 .tg-hours__local { color: var(--text-muted); font: var(--type-caption); font-variant-numeric: tabular-nums; }
 .tg-hours__cell {

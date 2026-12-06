@@ -30,6 +30,8 @@ interface TimezoneGridProps {
   onReorder: (from: number, to: number) => void;
   onRemove: (id: string) => void;
   onSetReference: (timezone: TimezoneData) => void;
+  onEdit: (timezone: TimezoneData) => void;
+  defaultHours: { workStart: number; workEnd: number };
 }
 
 /**
@@ -48,11 +50,15 @@ export const TimezoneGrid = memo(function TimezoneGrid({
   onReorder,
   onRemove,
   onSetReference,
+  onEdit,
+  defaultHours,
 }: TimezoneGridProps) {
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
     // Touch: a long press on the handle starts a drag, so a tap never does.
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 5 },
+    }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
@@ -107,6 +113,8 @@ export const TimezoneGrid = memo(function TimezoneGrid({
               hour12={hour12}
               onRemove={() => onRemove(tz.id)}
               onSetAsReference={() => onSetReference(tz)}
+              onEdit={() => onEdit(tz)}
+              defaultHours={defaultHours}
             />
           ))}
         </div>

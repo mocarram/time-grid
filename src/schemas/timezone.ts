@@ -17,6 +17,30 @@ export const IanaZoneSchema = z
 
 export const TimezoneKindSchema = z.enum(["city", "abbreviation"]);
 
+/** Bidirectional overrides and control characters could make a name lie about itself. */
+ 
+const UNSAFE_TEXT = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/;
+
+/**
+ * Who sits in this zone and when they work (meeting planner). All optional:
+ * without them the app uses the default working hours from Settings.
+ */
+export const TimezoneDetailsSchema = z
+  .object({
+    label: z
+      .string()
+      .transform((s) => s.trim())
+      .refine((s) => s.length <= 40, { message: "name too long" })
+      .refine((s) => !UNSAFE_TEXT.test(s), { message: "name has invisible characters" })
+      .optional(),
+    workStart: z.number().int().min(0).max(23 * 60).optional(),
+    workEnd: z.number().int().min(60).max(24 * 60).optional(),
+    workDays: z.array(z.number().int().min(0).max(6)).max(7).optional(),
+  })
+  .strict();
+
+export type TimezoneDetails = z.infer<typeof TimezoneDetailsSchema>;
+
 export const TimezoneDataSchema = z
   .object({
     id: z.string().min(1),
@@ -31,6 +55,7 @@ export const TimezoneDataSchema = z
     kind: TimezoneKindSchema.default("city"),
     abbreviation: z.string().max(8).optional(),
     region: z.string().max(80).optional(),
+    ...TimezoneDetailsSchema.shape,
   })
   .strict();
 
@@ -46,6 +71,7 @@ export const ImportableTimezoneSchema = z
     kind: TimezoneKindSchema.default("city"),
     abbreviation: z.string().max(8).optional(),
     region: z.string().max(80).optional(),
+    ...TimezoneDetailsSchema.shape,
   })
   .strict();
 

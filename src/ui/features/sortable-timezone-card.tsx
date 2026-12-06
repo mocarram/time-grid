@@ -13,6 +13,8 @@ interface SortableTimezoneCardProps {
   hour12: boolean;
   onRemove: () => void;
   onSetAsReference: () => void;
+  onEdit: () => void;
+  defaultHours: { workStart: number; workEnd: number };
 }
 
 export function SortableTimezoneCard({
@@ -22,6 +24,8 @@ export function SortableTimezoneCard({
   hour12,
   onRemove,
   onSetAsReference,
+  onEdit,
+  defaultHours,
 }: SortableTimezoneCardProps) {
   const {
     attributes,
@@ -52,6 +56,8 @@ export function SortableTimezoneCard({
         isDragging={isDragging}
         onRemove={onRemove}
         onSetAsReference={onSetAsReference}
+        onEdit={onEdit}
+        defaultHours={defaultHours}
         // The handle, not the whole card, is the keyboard and pointer control.
         dragHandleProps={{ ...attributes, ...listeners }}
       />

@@ -14,10 +14,11 @@ import {
   reorderTimezones as reorderTimezonesOp,
   setActiveWorkspaceInState,
   setReferenceTimezone as setReferenceOp,
+  updateTimezoneDetails as updateDetailsOp,
   updateWorkspaceInState,
 } from "@domain/workspace/operations";
 import type { StorageAdapter } from "@infra/storage/local";
-import type { TimezoneData } from "@schemas/timezone";
+import type { TimezoneData, TimezoneDetails } from "@schemas/timezone";
 import type {
   Workspace,
   WorkspaceCreateInput,
@@ -42,6 +43,8 @@ export interface WorkspaceStoreState extends WorkspaceState {
   // Timezone ops within active workspace
   addTimezone: (timezone: TimezoneData) => boolean;
   removeTimezone: (timezoneId: string) => boolean;
+  /** Name, working hours and days of a zone in the active workspace. */
+  updateTimezoneDetails: (timezoneId: string, details: TimezoneDetails) => boolean;
   /** Undo a removal: the zone goes back where it was. */
   restoreTimezone: (timezone: TimezoneData, index: number) => boolean;
   reorderTimezones: (fromIndex: number, toIndex: number) => boolean;
@@ -144,6 +147,9 @@ export function createWorkspaceStore(opts: CreateWorkspaceStoreOptions) {
           updateActive(get, set, persist, onError, "removeTimezone", (ws) =>
             removeTimezoneOp(ws, timezoneId),
           ),
+
+        updateTimezoneDetails: (timezoneId, details) =>
+          updateActive(get, set, persist, onError, "updateTimezoneDetails", (ws) => updateDetailsOp(ws, timezoneId, details)),
 
         restoreTimezone: (timezone, index) =>
           updateActive(get, set, persist, onError, "restoreTimezone", (ws) => insertTimezoneOp(ws, timezone, index)),

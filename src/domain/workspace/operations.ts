@@ -5,7 +5,7 @@
 import { LIMITS } from "@config/index";
 import { isValidIanaZone } from "@domain/timezone/iana";
 import { offsetMinutesAt } from "@domain/timezone/offset";
-import type { TimezoneData } from "@schemas/timezone";
+import { type TimezoneData, type TimezoneDetails, TimezoneDetailsSchema } from "@schemas/timezone";
 import type {
   Workspace,
   WorkspaceCreateInput,
@@ -238,7 +238,7 @@ export function buildTimezoneData(input: {
   kind?: "city" | "abbreviation";
   abbreviation?: string;
   region?: string;
-}): TimezoneData {
+} & TimezoneDetails): TimezoneData {
   const id = input.id ?? newId();
   return {
     id,
@@ -249,7 +249,39 @@ export function buildTimezoneData(input: {
     kind: input.kind ?? "city",
     abbreviation: input.abbreviation,
     region: input.region,
+    ...(input.label ? { label: input.label } : {}),
+    ...(input.workStart !== undefined ? { workStart: input.workStart } : {}),
+    ...(input.workEnd !== undefined ? { workEnd: input.workEnd } : {}),
+    ...(input.workDays ? { workDays: input.workDays } : {}),
   };
+}
+
+/**
+ * Set who is in a zone and when they work (reference or secondary). An empty
+ * label clears it; hours must span at least an hour; days are 0-6, unique.
+ */
+export function updateTimezoneDetails(workspace: Workspace, timezoneId: string, details: TimezoneDetails): Result<Workspace> {
+  const parsed = TimezoneDetailsSchema.safeParse(details);
+  if (!parsed.success) return err("invalid_details", parsed.error.issues[0]?.message);
+  const d = parsed.data;
+  if (d.workStart !== undefined && d.workEnd !== undefined && d.workEnd - d.workStart < 60) {
+    return err("invalid_details", "working hours must span at least an hour");
+  }
+  const apply = (t: TimezoneData): TimezoneData => {
+    const next: TimezoneData = { ...t, ...d };
+    if (!next.label) delete next.label;
+    if (d.workDays) next.workDays = [...new Set(d.workDays)].sort((a, b) => a - b);
+    return next;
+  };
+  if (workspace.referenceTimezone?.id === timezoneId) {
+    return ok({ ...workspace, referenceTimezone: apply(workspace.referenceTimezone), updatedAt: nowIso() });
+  }
+  if (!workspace.timezones.some((t) => t.id === timezoneId)) return err("not_found", timezoneId);
+  return ok({
+    ...workspace,
+    timezones: workspace.timezones.map((t) => (t.id === timezoneId ? apply(t) : t)),
+    updatedAt: nowIso(),
+  });
 }
 
 export function isSameLocation(a: TimezoneData, b: TimezoneData): boolean {

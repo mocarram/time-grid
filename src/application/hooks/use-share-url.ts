@@ -9,13 +9,15 @@ import {
 import type { ShareSnapshotV2 } from "@schemas/share";
 import type { Workspace } from "@schemas/workspace";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export function useShareUrl() {
   const { workspaceStore, timeStateStore } = useStores();
   const router = useRouter();
   const searchParams = useSearchParams();
   const importedRef = useRef(false);
+  /** A meeting time someone shared: shown to the viewer in their own zone. */
+  const [sharedMeetingAt, setSharedMeetingAt] = useState<string | null>(null);
 
   // One-shot import on initial load.
   useEffect(() => {
@@ -26,6 +28,9 @@ export function useShareUrl() {
     if (!snapshot) return;
     importedRef.current = true;
     importSnapshot(snapshot);
+    // One-time result of reading the URL, not derived state.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (snapshot.isModified) setSharedMeetingAt(snapshot.instantUtc);
     router.replace(window.location.pathname, { scroll: false });
     function importSnapshot(snap: ShareSnapshotV2) {
       const ws = workspaceStore.getState();
@@ -48,9 +53,10 @@ export function useShareUrl() {
   }, [workspaceStore, timeStateStore, searchParams, router]);
 
   const generate = useCallback(
-    (workspace: Workspace | null): { url: string; truncated: number } | null => {
+    (workspace: Workspace | null, at?: string): { url: string; truncated: number } | null => {
       if (!workspace?.referenceTimezone) return null;
-      const time = timeStateStore.getState();
+      // A chosen meeting time, or what the page shows now.
+      const time = at ? { instantUtc: at, isModified: true } : timeStateStore.getState();
       const snapshot: ShareSnapshotV2 = {
         v: 2,
         ref: {
@@ -84,5 +90,5 @@ export function useShareUrl() {
     [timeStateStore],
   );
 
-  return { generate };
+  return { generate, sharedMeetingAt, dismissSharedMeeting: () => setSharedMeetingAt(null) };
 }

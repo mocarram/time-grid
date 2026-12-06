@@ -25,6 +25,10 @@ const toImportable = (t: TimezoneData): ImportableTimezone => ({
   kind: t.kind,
   ...(t.abbreviation ? { abbreviation: t.abbreviation } : {}),
   ...(t.region ? { region: t.region } : {}),
+  ...(t.label ? { label: t.label } : {}),
+  ...(t.workStart !== undefined ? { workStart: t.workStart } : {}),
+  ...(t.workEnd !== undefined ? { workEnd: t.workEnd } : {}),
+  ...(t.workDays ? { workDays: t.workDays } : {}),
 });
 
 export function exportBackup(

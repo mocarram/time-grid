@@ -1,5 +1,6 @@
 "use client";
 
+import { kindAt, toParticipant } from "@domain/planner/planner";
 import { zoneDisplay } from "@domain/timezone/abbreviation";
 import { formatCardLabels } from "@domain/timezone/format";
 import { formatOffsetGmt, offsetMinutesAt } from "@domain/timezone/offset";
@@ -18,9 +19,13 @@ import { IconButton, IconTile, Pill } from "@ui/ds";
 import {
   AlertTriangle,
   Clock,
+  Coffee,
   GripVertical,
   House,
   MapPin,
+  Moon,
+  Pencil,
+  UserRound,
   X,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -38,6 +43,10 @@ interface TimezoneCardProps {
   hour12?: boolean;
   onRemove?: () => void;
   onSetAsReference?: () => void;
+  /** Edit the person and working hours for this city. */
+  onEdit?: () => void;
+  /** Default working hours (Settings), for cards without their own. */
+  defaultHours?: { workStart: number; workEnd: number };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   dragHandleProps?: Record<string, any>;
   children?: ReactNode;
@@ -53,6 +62,8 @@ export function TimezoneCard({
   hour12 = true,
   onRemove,
   onSetAsReference,
+  onEdit,
+  defaultHours,
   dragHandleProps,
   children,
 }: TimezoneCardProps) {
@@ -95,11 +106,21 @@ export function TimezoneCard({
               instant={instant}
               labels={labels}
               showDate
+              defaultHours={defaultHours}
             />
           )}
         </div>
 
         <div className="tg-tz-card__actions">
+          {onEdit && (
+            <IconButton
+              label={`Edit ${timezone.city}: person and hours`}
+              size="sm"
+              onClick={onEdit}
+            >
+              <Pencil className="tg-icon" aria-hidden="true" />
+            </IconButton>
+          )}
           {isReference ? (
             <IconTile
               tone="accent"
@@ -154,6 +175,7 @@ export function TimezoneCard({
           instant={instant}
           labels={labels}
           reference={reference}
+          defaultHours={defaultHours}
         />
       )}
 
@@ -168,13 +190,18 @@ function Meta({
   labels,
   reference,
   showDate = false,
+  defaultHours,
 }: {
   timezone: TimezoneData;
   instant: Date;
   labels: { date: string; day: string };
   reference?: TimezoneData | null;
   showDate?: boolean;
+  defaultHours?: { workStart: number; workEnd: number };
 }) {
+  const hours = defaultHours
+    ? kindAt(toParticipant(timezone, defaultHours), instant)
+    : "work";
   const zone = timezone.timezone;
   const display = zoneDisplay(zone, instant);
   const gmt = formatOffsetGmt(offsetMinutesAt(zone, instant));
@@ -187,6 +214,28 @@ function Meta({
 
   return (
     <div className="tg-tz-card__meta">
+      {timezone.label && (
+        <Pill>
+          <UserRound className="tg-icon" aria-hidden="true" />
+          {timezone.label}
+        </Pill>
+      )}
+      {hours !== "work" && (
+        <Pill
+          title={
+            hours === "night"
+              ? "Between 10 PM and 7 AM there"
+              : "Outside working hours there"
+          }
+        >
+          {hours === "night" ? (
+            <Moon className="tg-icon" aria-hidden="true" />
+          ) : (
+            <Coffee className="tg-icon" aria-hidden="true" />
+          )}
+          {hours === "night" ? "Night" : "Off hours"}
+        </Pill>
+      )}
       {reference && diff !== null && (
         <Pill tone="accent" className="tg-tabular">
           <span aria-hidden="true">{formatOffsetDifference(diff)}</span>

@@ -14,14 +14,27 @@ import { Button, EmptyState, FabCluster, notify } from "@ui/ds";
 import { Account } from "@ui/features/account";
 import { AddTimezoneDialog } from "@ui/features/add-timezone-dialog";
 import { AppMenu } from "@ui/features/app-menu";
+import { MeetingBanner } from "@ui/features/meeting-banner";
+import {
+  PlannerDialog,
+  preloadPlanner,
+} from "@ui/features/planner/planner-dialog";
+import { copyShareLink } from "@ui/features/share";
 import { WorldClockSkeleton } from "@ui/features/skeleton";
 import { TimeSelector } from "@ui/features/time-selector";
 import { TimezoneCard } from "@ui/features/timezone-card";
+import { TimezoneDetailsDialog } from "@ui/features/timezone-details-dialog";
 import { TimezoneGrid } from "@ui/features/timezone-grid";
 import { WorkspaceSelector } from "@ui/features/workspace-selector";
-import { Globe, RotateCcw } from "lucide-react";
+import { CalendarClock, Globe, RotateCcw } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useDeferredValue, useEffect, useMemo } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { useShallow } from "zustand/react/shallow";
 
 /**
@@ -53,7 +66,14 @@ export function WorldClock() {
     if (openAddOnStart && hydrated)
       router.replace(window.location.pathname, { scroll: false });
   }, [openAddOnStart, hydrated, router]);
-  const { generate } = useShareUrl();
+  const { generate, sharedMeetingAt, dismissSharedMeeting } = useShareUrl();
+  const [editing, setEditing] = useState<TimezoneData | null>(null);
+  const [plannerOpen, setPlannerOpen] = useState(false);
+  // Stable for the memoised grid: changes only with the settings.
+  const defaultHours = useMemo(
+    () => ({ workStart: settings.workStart, workEnd: settings.workEnd }),
+    [settings.workStart, settings.workEnd]
+  );
   useLiveTick();
 
   // The slider and the reference card follow instantUtc at once; the grid of
@@ -142,12 +162,24 @@ export function WorldClock() {
         </div>
       </div>
 
+      {sharedMeetingAt && deviceZone && (
+        <MeetingBanner
+          at={sharedMeetingAt}
+          zone={deviceZone.timezone}
+          city={deviceZone.city}
+          hour12={settings.hour12}
+          onDismiss={dismissSharedMeeting}
+        />
+      )}
+
       {reference && (
         <div className="mb-8">
           <TimezoneCard
             timezone={reference}
             instantUtc={instantUtc}
             hour12={settings.hour12}
+            defaultHours={defaultHours}
+            onEdit={() => setEditing(reference)}
             isReference
           >
             <TimeSelector
@@ -160,8 +192,21 @@ export function WorldClock() {
               weekStartsOn={settings.weekStartsOn}
               onChange={handleTimeChange}
             />
-            {isModified && (
-              <div className="flex justify-center">
+            <div className="flex flex-wrap justify-center gap-2">
+              {timezones.length > 0 && (
+                <Button
+                  variant="tinted"
+                  tone="accent"
+                  size="sm"
+                  onPointerEnter={preloadPlanner}
+                  onFocus={preloadPlanner}
+                  onClick={() => setPlannerOpen(true)}
+                >
+                  <CalendarClock className="tg-icon" aria-hidden="true" />
+                  Find a meeting time
+                </Button>
+              )}
+              {isModified && (
                 <Button
                   variant="glass"
                   size="sm"
@@ -170,8 +215,8 @@ export function WorldClock() {
                   <RotateCcw className="tg-icon" aria-hidden="true" />
                   Reset to current time
                 </Button>
-              </div>
-            )}
+              )}
+            </div>
           </TimezoneCard>
         </div>
       )}
@@ -192,6 +237,33 @@ export function WorldClock() {
           onReorder={handleReorder}
           onRemove={handleRemove}
           onSetReference={handleSetReference}
+          onEdit={setEditing}
+          defaultHours={defaultHours}
+        />
+      )}
+
+      <TimezoneDetailsDialog
+        timezone={editing}
+        defaults={defaultHours}
+        hour12={settings.hour12}
+        onSave={(id, details) =>
+          workspaceStore.getState().updateTimezoneDetails(id, details)
+        }
+        onClose={() => setEditing(null)}
+      />
+      {reference && (
+        <PlannerDialog
+          open={plannerOpen}
+          onOpenChange={setPlannerOpen}
+          reference={reference}
+          timezones={timezones}
+          instantUtc={instantUtc}
+          hour12={settings.hour12}
+          defaults={defaultHours}
+          onPick={at => timeStateStore.getState().setInstantUtc(at, true)}
+          onCopyLink={at =>
+            void copyShareLink(generate(activeWorkspace, at)?.url ?? null)
+          }
         />
       )}
 

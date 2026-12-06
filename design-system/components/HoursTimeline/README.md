@@ -21,5 +21,5 @@ A grid of 24 hours per person, coloured by working, awake and night hours, with 
 - Don't hard-code 9 to 5. Working hours are per person.
 
 ## Source
-- App: not built yet (meeting planner, Phase 5 of `docs/REVAMP_PLAN.md`)
+- App: `src/ui/features/planner/planner-panel.tsx`, on `src/domain/planner/planner.ts`
 - Preview: static markup styled by `bundle.css`

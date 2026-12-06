@@ -12,6 +12,7 @@ import {
   reorderTimezones,
   setActiveWorkspaceInState,
   setReferenceTimezone,
+  updateTimezoneDetails,
   updateWorkspaceInState,
 } from "@domain/workspace/operations";
 import type { Workspace, WorkspaceState } from "@schemas/workspace";
@@ -364,5 +365,35 @@ describe("insertTimezoneAt (undo a removal)", () => {
     const w = ws();
     const r = insertTimezoneAt(w, w.timezones[0]!, 0);
     expect(r).toMatchObject({ ok: false, error: "duplicate" });
+  });
+});
+
+describe("updateTimezoneDetails", () => {
+  const base = () => {
+    let w = createDefaultWorkspace();
+    const r = addTimezoneToWorkspace(w, buildTimezoneData({ id: "a", city: "London", country: "UK", timezone: "Europe/London" }));
+    if (r.ok) w = r.value;
+    const ref = setReferenceTimezone(w, buildTimezoneData({ id: "ref", city: "Dhaka", country: "BD", timezone: "Asia/Dhaka" }));
+    return ref.ok ? ref.value : w;
+  };
+
+  it("sets a name, hours and days on a card or the reference", () => {
+    const r = updateTimezoneDetails(base(), "a", { label: "  Priya ", workStart: 600, workEnd: 1080, workDays: [5, 1, 1, 2] });
+    expect(r.ok && r.value.timezones[0]).toMatchObject({ label: "Priya", workStart: 600, workEnd: 1080, workDays: [1, 2, 5] });
+    const ref = updateTimezoneDetails(base(), "ref", { label: "Me" });
+    expect(ref.ok && ref.value.referenceTimezone?.label).toBe("Me");
+  });
+
+  it("clears an empty name", () => {
+    const named = updateTimezoneDetails(base(), "a", { label: "Priya" });
+    const cleared = named.ok ? updateTimezoneDetails(named.value, "a", { label: "" }) : named;
+    expect(cleared.ok && "label" in cleared.value.timezones[0]!).toBe(false);
+  });
+
+  it("rejects hours under an hour, bad days and spoofing characters (invalid)", () => {
+    expect(updateTimezoneDetails(base(), "a", { workStart: 600, workEnd: 630 })).toMatchObject({ ok: false, error: "invalid_details" });
+    expect(updateTimezoneDetails(base(), "a", { workDays: [7] })).toMatchObject({ ok: false });
+    expect(updateTimezoneDetails(base(), "a", { label: "Bob‮evil" })).toMatchObject({ ok: false });
+    expect(updateTimezoneDetails(base(), "missing", { label: "x" })).toMatchObject({ ok: false, error: "not_found" });
   });
 });
