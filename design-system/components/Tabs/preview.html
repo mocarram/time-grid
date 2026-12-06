@@ -1,0 +1,26 @@
+<!-- @dsCard group="Inputs" height=200 subtitle="Tabs and segmented controls" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tabs · preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;700&display=swap">
+<style>html, body { margin: 0; min-height: 100%; } body { background: var(--bg-deep); }</style>
+</head>
+<body>
+<div class="tg-stage tg-stack" style="--stage-max:480px">
+  <div class="tg-tabs" role="tablist" aria-label="Search by">
+    <button class="tg-tab" role="tab" aria-selected="true"><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Cities</button>
+    <button class="tg-tab" role="tab" aria-selected="false" data-tone="abbr"><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Abbreviations</button>
+  </div>
+  <div class="tg-tabs" role="tablist" aria-label="Search by">
+    <button class="tg-tab" role="tab" aria-selected="false"><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Cities</button>
+    <button class="tg-tab" role="tab" aria-selected="true" data-tone="abbr"><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Abbreviations</button>
+  </div>
+  <div class="tg-tabs" role="radiogroup" aria-label="Clock format" style="max-width:200px">
+    <button class="tg-tab" role="radio" aria-checked="true" aria-selected="true">12h</button>
+    <button class="tg-tab" role="radio" aria-checked="false" aria-selected="false">24h</button>
+  </div>
+</div>
+</body>
+</html>

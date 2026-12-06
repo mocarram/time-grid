@@ -1,0 +1,186 @@
+# TimeGrid revamp plan
+
+**The job:** a remote worker opens TimeGrid and, in a few seconds, sees what time it is for everyone they work with, and picks a meeting time that lands inside everyone's working hours, correctly across daylight saving time, on a laptop or on their phone.
+
+This plan builds on `docs/ASSESSMENT.md` and the design system in `design-system/`. It is phased so each phase ships something usable and leaves the app better than before. No phase rewrites the app from scratch.
+
+## Decisions for you
+
+These change what gets built. My recommendation is first in each.
+
+1. **Base branch.** Build on `claude/refactor-app-testing-jdXc8` and bring main's lime commit across (recommended): it already has DST-correct domain code, the layered structure, 168 tests, CI, and migration of existing `localStorage` data. The alternative is to fix `main` in place, which means redoing most of that work.
+2. **Accounts and sync.** Keep Kinde sign-in and Redis sync as optional (recommended): the app works fully signed out, and sign-in only adds sync across devices. The alternative is to drop accounts and rely on export/import and share links, which removes a server, a database and a privacy surface.
+3. **"Reference" or "Home".** The base zone is called "reference" in the code and tooltips but drawn with a house icon. Pick one word for the UI. I lean towards **Home**, as in "the zone everything is compared against", but either works if used everywhere.
+4. **Light theme.** `daylight` exists as a draft in the tokens. Ship it after a design pass (recommended), or drop it and stay dark only.
+5. **Working hours.** Default 09:00 to 17:00, Monday to Friday, editable per person (recommended), or a single team-wide setting.
+
+## Target architecture
+
+Keep the refactor branch's layers (`ARCHITECTURE.md` there):
+
+```
+src/domain/          pure functions: time maths, overlap, workspace ops, share codec
+src/infrastructure/  I/O behind typed clients: storage, sync API, places data
+src/application/     Zustand stores and hooks: the only place with state
+src/ui/              components: presentational, styled only by design-system tokens
+src/schemas/         Zod schemas shared by every boundary
+```
+
+### Data model
+
+```ts
+Place     = { id, kind: "city" | "abbreviation", name, region?, country, zone /* IANA */, geonameId? }
+Person    = { id, name, placeId, workHours: { start: "09:00", end: "17:00" }, workDays: [1,2,3,4,5] }   // Phase 5
+Workspace = { id, name, icon, accent, homePlaceId, placeIds: [], people: [] }
+TimeState = { instantUtc }   // the one moment everything is shown at
+```
+
+**No offsets are stored anywhere.** Every offset, abbreviation and "tomorrow" label is computed from `zone` at `instantUtc` when it is shown. Data saved by `main` (`offset`) and the refactor branch (`offsetMinutes`) is read and the field ignored.
+
+### Time rules
+
+- All time maths lives in `src/domain/timezone` and `src/domain/time-state`. UI code never adds minutes to a date.
+- Tests cover known transitions in zones that tend to break naive code:
+  - `America/New_York` and `Europe/London` (they change on different dates in March and October/November);
+  - `Asia/Kolkata` (+5:30);
+  - `Asia/Kathmandu` (+5:45);
+  - `Australia/Lord_Howe` (a 30-minute DST shift);
+  - `Pacific/Chatham` (+12:45, +13:45 in summer);
+  - `America/Sao_Paulo` (Brazil stopped observing DST in 2019).
+- Add a property test that converting to a zone and back is stable outside skipped hours.
+- The browser's timezone data comes from its own ICU copy, so a country that changes its rules is only correct once users' browsers update. Note this in Help; nothing in the app can fix it.
+
+## APIs after the revamp
+
+| Route | Purpose | Rules |
+| --- | --- | --- |
+| `/api/auth/[kindeAuth]` | Sign-in (Kinde) | Unchanged. |
+| `/api/user-data` | Read and write synced workspaces | Await `isAuthenticated()`; Zod-validate both ways; cap the payload using the existing `LIMITS` (50 workspaces, 50 zones each); revision number with 409 on conflict (already on the refactor branch); per-user rate limit with a Redis counter; no personal data in logs. |
+| ~~`/api/cities`~~, ~~`/api/timezone`~~, ~~`/api/location`~~, ~~`/api/ip-timezone`~~ | Removed | Replaced by local data and the browser (below). |
+
+Across all server code: validate environment variables with Zod at startup, connect to Redis lazily on first use, give every outbound client a timeout and a typed `Result`, and make no outbound calls except Kinde and Redis.
+
+### Your own timezone
+
+`Intl.DateTimeFormat().resolvedOptions().timeZone` on the client: instant, private, offline, and it follows the device setting. Pick a display city by matching the zone to the largest place in the bundled data, and let the person change it. If a server-side hint is ever needed (for example, server-rendered share previews), Vercel's `x-vercel-ip-timezone` header is available to functions on all plans, according to Vercel's 2022 changelog. It is not set in local development.
+
+### Place search
+
+- A build script (`scripts/build-places.mjs`) reads GeoNames `cities15000` (about 25,000 places, IANA timezone column) and writes a compact file: name, ASCII name, region, country, zone and population. The existing abbreviation list becomes data alongside it.
+- The client loads it when the Add dialog first opens and the service worker caches it, so search is instant, works offline and has no rate limit.
+- Matching is accent-insensitive across city, region, country, IANA zone and abbreviation, ranked by population. The region is shown so two Springfields are distinguishable.
+- **Size is not measured yet.** If the file is too heavy for phones, split it into shards by first letter, or serve the same search from a server route over the same file.
+- **Attribution:** "Place data from GeoNames, CC BY 4.0" in the footer and in Help. Licence per the GeoNames export page; check it before shipping.
+
+## Phases
+
+Each phase lists what ships and how we know it is done.
+
+### Phase 0: Stabilise on the refactor branch
+
+- Bring `main`'s lime Add button commit (`9e2e688`) across, or redo it with tokens in Phase 1.
+- Add `./src/**/*` to Tailwind `content`.
+- Detect the local zone on the client with `Intl`; stop depending on the unused `x-timezone` header.
+- Compute the GMT label at the instant; remove `offsetMinutes` from the schema, keeping migration of old data.
+- Replace JavaScript truncation with CSS ellipsis.
+- CI: keep typecheck, lint, specs, unit, build and e2e; add Playwright screenshot comparison of the home page on desktop and phone, and `design-system/scripts/check-contrast.mjs`.
+
+**Done when:** a production build looks like today's app (screenshot comparison passes), and the DST test table passes.
+
+### Phase 1: Design system in code
+
+- Generate `app/tokens.css` from `design-system/tokens.json`; map Tailwind theme keys and shadcn variables to the tokens.
+- Build the components in `design-system/components/` with `cva` variants: Button, IconButton, Pill, Tabs, GlassSurface, TimezoneCard, TimeScrubber, SearchField, ResultRow, WorkspaceSwitcher, AccountButton, Dialog, Toast, Fab, EmptyState, Skeleton, BrandHeader.
+- Self-host Inter with `next/font`.
+- Fix the items in the design system README's "Changes from the current app": contrast, hover-only colours, abbreviation orange, FAB safe areas, reduced motion.
+- Add a lint rule that bans raw palette classes outside `components/ui`, and remove the Tailwind safelist.
+
+**Done when:** no raw palette classes remain in feature code, the contrast check runs in CI, and screenshots of each component match the design-system previews.
+
+### Phase 2: Places and the end of third-party lookups
+
+- Bundled GeoNames places and abbreviation data, client-side search, attribution.
+- Delete `/api/cities`, `/api/timezone`, `/api/location`, `/api/ip-timezone` and their hooks.
+
+**Done when:** the app makes no outbound requests except Kinde and Redis, search works with the network off, and abbreviations (PST, CET, IST) and zone names (`Europe/Berlin`) both find results.
+
+### Phase 3: Installable app (PWA)
+
+- `app/manifest.ts` covering:
+  - name and short name;
+  - `start_url: "/"`, `display: "standalone"`;
+  - `background_color` and `theme_color` set to the `bg` token (`#0f172a`), so there is no white flash;
+  - PNG icons at 192 and 512, plus a 512 maskable icon;
+  - a shortcut to "Add Timezone".
+- Redraw the app icon in the system's colours (see `design-system/assets/Logos/README.md`). Add a 180 px `apple-touch-icon.png`, `appleWebApp` metadata and `viewport-fit=cover`, so the safe-area insets work.
+- Service worker:
+  - Precache the app shell and the places file.
+  - Cache fonts.
+  - Never cache `/api/user-data`.
+  - Show an offline toast.
+  - Serwist is the usual choice for Next.js; check its Next 15 support at the time, or write a small worker by hand.
+- Install prompts:
+  - **Chromium:** keep `beforeinstallprompt` and offer "Install App" in the speed dial.
+  - **iOS Safari:** there is no prompt, so show a one-time hint ("Share, then Add to Home Screen").
+- Offline: all clock and planner features run offline, and sync waits until the connection returns.
+
+**Done when:** it installs and opens full-screen on a real Android phone and a real iPhone, it works in airplane mode, and Chrome DevTools' Application panel shows no manifest errors.
+
+### Phase 4: The `feat-theme` features, finished
+
+- **Speed dial** with always-visible labels, keyboard support and five real actions.
+- **Toasts** through one `notify()` helper; removing a zone shows Undo instead of a confirm dialog.
+- **Settings:**
+  - 12h or 24h clock;
+  - first day of the week;
+  - default working hours;
+  - which zone is Home on start (device zone or last used).
+- **Theme:** Midnight, Daylight (after its design pass) and System.
+- **Export and import** of workspaces as a versioned JSON file, validated with Zod on import, alongside share links.
+- **Help:** how Home works, what the DST warning means, keyboard shortcuts, data attribution.
+
+**Done when:** nothing in the app says "coming soon".
+
+### Phase 5: Meeting planner
+
+The feature that makes TimeGrid more than a world clock.
+
+- **People:** a name, a place, working hours and working days. A workspace can hold places, people or both.
+- **Hours timeline** (`design-system/components/HoursTimeline`): one row per person across the Home day, toned working, awake and night, with the shared working hours outlined and the scrubber time marked.
+- **Overlap in the domain layer:** evaluate the chosen day in 15-minute slots at real instants, so DST days are right. Rank slots by:
+  1. everyone in working hours;
+  2. then the fewest people outside them;
+  3. never anyone's night when avoidable.
+- **DST warnings:**
+  - A pill on any card whose zone changes offset within 7 days of the selected date.
+  - In the planner, a warning when a weekly meeting will move for some attendees and not others. Example: the US changes on the second Sunday in March, the EU on the last Sunday, so for a few weeks the gap between New York and Berlin shrinks by an hour.
+- **Meeting links:** a share URL holding the instant and the places. Whoever opens it sees the meeting in their own zone first.
+- **Calendar file:** export a `.ics` event (RFC 5545), generated on the device.
+
+**Done when:** for a four-zone team, the shared window is correct on both the March and October/November transition days (tests), and a meeting link opened in another zone shows the right local time.
+
+### Later
+
+- Free/busy from Google Calendar or Microsoft 365. This needs OAuth and a privacy review.
+- Public holidays per country. The data source and its licence are still to be chosen.
+- Reminders ("stand-up in 15 minutes, your time") through the service worker. This needs push notifications set up.
+
+## Testing
+
+| Level | What | Tools |
+| --- | --- | --- |
+| Domain | DST transition table, odd offsets, overlap maths, share codec round-trips | Vitest, fast-check |
+| Infrastructure | Sync API contract, conflict handling, storage migration from `main` | Vitest, MSW, ioredis-mock |
+| End to end | Add, search, scrub, share, planner, offline | Playwright |
+| Visual | Home and each component, both themes, desktop and phone | Playwright screenshot comparison |
+| Accessibility | Each page | axe (already on the refactor branch), plus a keyboard-only pass |
+| Contrast | Token pairs | `design-system/scripts/check-contrast.mjs` |
+| Devices | Install and offline | A real iPhone and Android phone, by hand, once per release |
+
+## Risks and unknowns
+
+- **Places file size:** not measured yet. It decides between client-side and server-side search.
+- **Browser timezone data:** it lags rule changes until browsers update.
+- **Serwist and Next 15:** compatibility needs checking at the time of Phase 3.
+- **API terms:** the policy notes in the assessment come from search summaries, not the providers' pages. They stop mattering once Phase 2 removes those services.
+- **Sync conflicts:** the refactor branch's last-writer-wins-with-409 model is fine for one person on several devices. Shared team workspaces would need a different design and are not planned here.

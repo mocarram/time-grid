@@ -1,0 +1,27 @@
+<!-- @dsCard group="Navigation" height=150 subtitle="Signed out, signed in with sync state" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Account button · preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;700&display=swap">
+<style>html, body { margin: 0; min-height: 100%; } body { background: var(--bg-deep); }</style>
+</head>
+<body>
+<div class="tg-stage tg-row" style="align-items:flex-start">
+  <a class="tg-glass-control tg-trigger" href="#sign-in" style="text-decoration:none">
+    <span class="tg-icon-tile" data-accent="blue"><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+    <span class="tg-trigger__text"><span class="tg-trigger__title">Sign In</span><span class="tg-trigger__sub">Sync across devices</span></span>
+    <svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+  </a>
+  <div class="tg-row" style="gap:var(--space-2)">
+    <div class="tg-glass-control tg-trigger" style="cursor:default">
+      <span class="tg-icon-tile" data-accent="green"><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg></span>
+      <span class="tg-trigger__text"><span class="tg-trigger__title">Alex Rivera</span><span class="tg-trigger__sub">Synced 2 minutes ago</span></span>
+    </div>
+    <button class="tg-icon-btn tg-icon-btn--lg" aria-label="Sync now · all changes saved" style="position:relative;color:var(--success)"><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span class="tg-status-dot" aria-hidden="true"></span></button>
+    <button class="tg-icon-btn tg-icon-btn--lg" data-intent="danger" aria-label="Sign out"><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></button>
+  </div>
+</div>
+</body>
+</html>
