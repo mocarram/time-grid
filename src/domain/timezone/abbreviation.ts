@@ -2,7 +2,7 @@
 // We rely on Intl.DateTimeFormat with timeZoneName: "short". Some zones return
 // GMT-offset strings ("GMT+5") which we keep as-is.
 
-import { formatOffsetGmt,offsetMinutesAt } from "./offset";
+import { formatOffsetGmt, offsetMinutesAt } from "./offset";
 
 export interface ZoneDisplay {
   abbreviation: string;
@@ -79,7 +79,8 @@ const CANONICAL_ABBREVIATIONS: Record<string, string> = {
 function describe(abbr: string, zone: string): string {
   // Disambiguate a few collisions where the abbreviation is reused.
   if (abbr === "CST") {
-    if (zone.startsWith("America/") || zone.startsWith("US/")) return "Central Standard Time";
+    if (zone.startsWith("America/") || zone.startsWith("US/"))
+      return "Central Standard Time";
     if (zone.startsWith("Asia/")) return "China Standard Time";
   }
   if (abbr === "IST") {
@@ -90,15 +91,30 @@ function describe(abbr: string, zone: string): string {
   return DESCRIPTIONS[abbr] ?? "Local Time";
 }
 
-export function zoneDisplay(zone: string, instant: Date = new Date()): ZoneDisplay {
-  let abbreviation = "";
-  try {
-    const fmt = new Intl.DateTimeFormat("en-US", {
+// Building an Intl.DateTimeFormat is expensive; every card calls this on every
+// render (each scrubber step), so keep one formatter per zone.
+const SHORT_NAME_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
+
+function shortNameFormatter(zone: string): Intl.DateTimeFormat {
+  let fmt = SHORT_NAME_FORMATTERS.get(zone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat("en-US", {
       timeZone: zone,
       timeZoneName: "short",
     });
-    const parts = fmt.formatToParts(instant);
-    abbreviation = parts.find((p) => p.type === "timeZoneName")?.value ?? "";
+    SHORT_NAME_FORMATTERS.set(zone, fmt);
+  }
+  return fmt;
+}
+
+export function zoneDisplay(
+  zone: string,
+  instant: Date = new Date()
+): ZoneDisplay {
+  let abbreviation = "";
+  try {
+    const parts = shortNameFormatter(zone).formatToParts(instant);
+    abbreviation = parts.find(p => p.type === "timeZoneName")?.value ?? "";
   } catch {
     abbreviation = "";
   }

@@ -8,16 +8,27 @@ import {
 import { formatDateInZone } from "@domain/timezone/format";
 import { wallClockInZone } from "@domain/timezone/offset";
 import { Calendar as CalendarIcon, ChevronDown, Clock } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
+
+// The date picker (react-day-picker and date-fns, about 30 KB gzipped) is only
+// needed once the popover opens, so it loads then. Hovering or focusing the
+// date button starts the download early (see preloadCalendar).
+const loadCalendar = () =>
+  import("@/components/ui/calendar").then(m => m.Calendar);
+const Calendar = dynamic(loadCalendar, {
+  ssr: false,
+  loading: () => <div className="h-[296px] w-[252px]" aria-busy="true" />,
+});
+const preloadCalendar = () => void loadCalendar();
 
 interface TimeSelectorProps {
   /** UTC instant currently shown. */
@@ -74,6 +85,8 @@ export function TimeSelector({
               className="glass-button group h-7 px-3 text-xs font-medium hover:border-blue-400/30 hover:bg-blue-500/20"
               title="Change date"
               aria-label={`Date ${dateLabel}, click to change`}
+              onPointerEnter={preloadCalendar}
+              onFocus={preloadCalendar}
             >
               <CalendarIcon
                 className="mr-1.5 h-3 w-3 text-blue-400"
