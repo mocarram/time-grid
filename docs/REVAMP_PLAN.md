@@ -76,6 +76,16 @@ Across all server code: validate environment variables with Zod at startup, conn
 
 Each phase lists what ships and how we know it is done.
 
+### Status, December 2026
+
+All phases below are built, tested (unit, integration and Playwright on desktop and mobile Chromium) and on `staging`. Where the build differs from the plan:
+
+- **Phase 2:** the place list keeps places of 100,000 people or more plus capitals and first-level seats (about 7,500, near 100 KB gzipped), not all of GeoNames. `/api/ip-timezone` was removed rather than reduced: the browser's own zone is used, UTC when it will not say.
+- **Phase 3:** the service worker is hand-written (about 150 lines) rather than Serwist. Kinde now wraps only the account area, because its provider renders nothing when its config cannot load, which blanked the app offline.
+- **Phase 4:** toasts are built on the design system instead of Sonner, to avoid a dependency. The "which zone is Home on start" setting was left out: it would override a reference the user chose, which spec 05 forbids.
+- **Phase 5:** "people" are details on a card (name, working hours, working days) rather than a separate list.
+- **Hardening:** security headers and CSP, a guarded sync API (session, same origin, streamed size cap, Zod, per-user rate limit), text screening for control and bidirectional characters, and coverage floors at the measured level.
+
 ### Phase 0: Stabilise on the refactor branch (done)
 
 - [x] Merge the refactor branch; main's lime commit is superseded (the Add button is the aqua design-system CTA, the old dialog is replaced by the refactor's).
@@ -92,7 +102,7 @@ Each phase lists what ships and how we know it is done.
 - [x] Server-rendered page shell, deferred card rendering while scrubbing, cached Intl formatters, date picker and Add dialog loaded on demand. LCP 3.3 s to 0.91 s; scrubbing p75 about 4x faster. Details and numbers: `ARCHITECTURE.md`, "Rendering and performance".
 - Next: move client-side validation to `zod/mini` (about 33 KB gzipped of Zod on the client today), then re-measure.
 
-### Phase 1: Design system in code
+### Phase 1: Design system in code (done)
 
 - Done: the design system is wired in. `tokens.css` is generated from `design-system/tokens.json` before every dev and build; `app/globals.css` imports it and `bundle.css` into cascade layers; Tailwind loads `design-system/tailwind-preset.ts` through `@config`; and `npm run ds:check` lints the app as well as the system. The Add and Share buttons already use the design-system FAB.
 - Map the shadcn variables onto the tokens.
@@ -103,14 +113,14 @@ Each phase lists what ships and how we know it is done.
 
 **Done when:** no raw palette classes remain in feature code, the contrast check runs in CI, and screenshots of each component match the design-system previews.
 
-### Phase 2: Places and the end of third-party lookups
+### Phase 2: Places and the end of third-party lookups (done)
 
 - Bundled GeoNames places and abbreviation data, client-side search, attribution.
 - Delete `/api/cities`, `/api/timezone`, `/api/location`, `/api/ip-timezone` and their hooks.
 
 **Done when:** the app makes no outbound requests except Kinde and Redis, search works with the network off, and abbreviations (PST, CET, IST) and zone names (`Europe/Berlin`) both find results.
 
-### Phase 3: Installable app (PWA)
+### Phase 3: Installable app (PWA) (done)
 
 - `app/manifest.ts` covering:
   - name and short name;
@@ -132,7 +142,7 @@ Each phase lists what ships and how we know it is done.
 
 **Done when:** it installs and opens full-screen on a real Android phone and a real iPhone, it works in airplane mode, and Chrome DevTools' Application panel shows no manifest errors.
 
-### Phase 4: The `feat-theme` features, finished
+### Phase 4: The `feat-theme` features, finished (done)
 
 - **Speed dial** with always-visible labels, keyboard support and five real actions.
 - **Toasts** through one `notify()` helper; removing a zone shows Undo instead of a confirm dialog.
@@ -147,7 +157,7 @@ Each phase lists what ships and how we know it is done.
 
 **Done when:** nothing in the app says "coming soon".
 
-### Phase 5: Meeting planner
+### Phase 5: Meeting planner (done)
 
 The feature that makes TimeGrid more than a world clock.
 

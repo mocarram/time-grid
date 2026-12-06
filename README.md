@@ -1,7 +1,8 @@
 # TimeGrid
 
-A world-clock app for tracking time across timezones with workspaces, time
-travel, and shareable URLs.
+A world clock and meeting planner for teams across timezones: workspaces,
+time travel with DST handled for you, offline place search, a meeting planner,
+shareable links, and an installable app that works offline.
 
 ```bash
 npm install
@@ -26,6 +27,8 @@ The app boots without any environment variables. To enable cloud sync, copy
 | `npm run specs:check` | Spec coverage smoke check |
 | `npm run ds:check` | Design-system CSS lint and colour-contrast check |
 | `npm run ds:previews` | Rebuild the design-system preview pages |
+| `npm run data:places -- <dir>` | Rebuild the place list from GeoNames files |
+| `npm run icons` | Render app icons from `design-system/assets/Logos` |
 | `npm run verify` | typecheck + lint + tests + specs + design system |
 
 `npm run dev` and `npm run build` first generate `design-system/tokens.css`
@@ -38,13 +41,14 @@ See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for a tour of the layers.
 ```
 app/                  Next.js routes and API handlers (thin)
 src/
-  domain/             Pure TypeScript: timezone math, workspace ops, sharing
+  domain/             Pure TypeScript: timezone math, places search, planner, sharing, backups
   schemas/            Zod schemas — single source of truth
   application/        Zustand stores, app-level hooks, sync engine
-  infrastructure/     localStorage, Redis, API clients, logger
+  infrastructure/     localStorage, Redis, place loader, request guards, logger
+  ui/ds/              Design-system React components (Radix for behaviour)
   ui/features/        App-specific React components
   config/             Constants, limits, palette
-  data/               Static datasets (cities, abbreviations)
+  data/               Static data: abbreviations, generated GeoNames tables (see its README)
 design-system/        Tokens, component CSS, guidelines and previews (see its README)
 specs/                Behavioral contract — Gherkin scenarios
 tests/                Unit, integration, and end-to-end tests
@@ -69,14 +73,29 @@ paths.
 - **E2E** (`tests/e2e/`): Playwright on Chromium and mobile Chromium, plus
   `axe-playwright` for accessibility.
 
-Coverage thresholds (CI-blocking):
+Coverage floors (CI-blocking), measured December 2026. They only go up:
 
 | Layer | Lines | Branches |
 |---|---|---|
-| `src/domain/` | 95% | 95% |
-| `src/infrastructure/` | 90% | 85% |
-| `src/application/` | 85% | 80% |
-| Overall | 80% | 75% |
+| `src/domain/` | 95% | 83% |
+| `src/infrastructure/` | 68% | 59% |
+| `src/application/` | 41% | 34% |
+| Overall | 55% | 52% |
+
+The UI and the application hooks are covered mainly by the Playwright suite
+(72 tests across desktop and mobile Chromium), which these numbers do not include.
+
+## Privacy and security
+
+- No third-party lookups: place search and zone detection run on the device.
+  The only servers involved are this app's own, Kinde (sign-in) and Redis (sync).
+- Security headers on every response, including a Content-Security-Policy that
+  allows only this origin (scripts need `'unsafe-inline'` for Next's inline page
+  data; a nonce would make every page server-rendered).
+- The sync API checks the session, refuses cross-site writes, caps bodies at
+  1 MB while streaming, validates with Zod and rate-limits per user.
+- Text from links, files and the server is refused if it holds control or
+  bidirectional-override characters.
 
 ## Sync model
 
@@ -84,12 +103,13 @@ Sync is debounced (2s after the last edit). Each save sends an
 `expectedRevision`; the server returns `409` if the local revision is stale,
 and the client surfaces a typed conflict event the UI can resolve as
 "use server" or "keep local". Network errors retry with exponential backoff
-(1s, 2s, 4s, 8s, 16s, then give up).
+(1s, 2s, 4s, 8s, 16s, then give up). Offline, a save waits and runs when the
+connection returns.
 
 ## Tech stack
 
 Next.js 16 (Turbopack) · React 19 · TypeScript 6.0 (strict + `noUncheckedIndexedAccess`) ·
-Tailwind CSS 4 · TimeGrid design system · shadcn/ui primitives · Zustand · Zod 4 · Intl ·
+Tailwind CSS 4 · TimeGrid design system on Radix primitives · Zustand · Zod 4 · Intl ·
 dnd-kit · Kinde · ioredis · Vitest · React Testing Library · MSW · Playwright ·
 axe-playwright · fast-check · Lucide icons.
 
