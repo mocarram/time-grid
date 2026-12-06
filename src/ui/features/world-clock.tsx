@@ -23,10 +23,10 @@ import { copyShareLink } from "@ui/features/share";
 import { WorldClockSkeleton } from "@ui/features/skeleton";
 import { TimeSelector } from "@ui/features/time-selector";
 import { TimezoneCard } from "@ui/features/timezone-card";
-import { TimezoneDetailsDialog } from "@ui/features/timezone-details-dialog";
 import { TimezoneGrid } from "@ui/features/timezone-grid";
 import { WorkspaceSelector } from "@ui/features/workspace-selector";
 import { CalendarClock, Globe, RotateCcw } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   useCallback,
@@ -36,6 +36,14 @@ import {
   useState,
 } from "react";
 import { useShallow } from "zustand/react/shallow";
+
+const TimezoneDetailsDialog = dynamic(
+  () =>
+    import("@ui/features/timezone-details-dialog").then(
+      m => m.TimezoneDetailsDialog
+    ),
+  { ssr: false }
+);
 
 /**
  * The interactive app: workspaces, cards, scrubber and floating actions. The
@@ -68,6 +76,12 @@ export function WorldClock() {
   }, [openAddOnStart, hydrated, router]);
   const { generate, sharedMeetingAt, dismissSharedMeeting } = useShareUrl();
   const [editing, setEditing] = useState<TimezoneData | null>(null);
+  // Loaded on first edit, then kept mounted (see app-menu.tsx for why).
+  const [editorLoaded, setEditorLoaded] = useState(false);
+  const edit = useCallback((tz: TimezoneData) => {
+    setEditorLoaded(true);
+    setEditing(tz);
+  }, []);
   const [plannerOpen, setPlannerOpen] = useState(false);
   // Stable for the memoised grid: changes only with the settings.
   const defaultHours = useMemo(
@@ -129,7 +143,11 @@ export function WorldClock() {
     [activeWorkspace]
   );
 
-  if (!hydrated) return <WorldClockSkeleton />;
+  // A first visit waits for the device zone, so the page renders once with its
+  // reference card instead of an empty state that then jumps.
+  // (The effect above sets the reference as soon as the zone is known.)
+  if (!hydrated || (activeWorkspace && !activeWorkspace.referenceTimezone))
+    return <WorldClockSkeleton />;
 
   const handleAdd = (tz: TimezoneData) =>
     workspaceStore.getState().addTimezone(tz);
@@ -179,7 +197,7 @@ export function WorldClock() {
             instantUtc={instantUtc}
             hour12={settings.hour12}
             defaultHours={defaultHours}
-            onEdit={() => setEditing(reference)}
+            onEdit={() => edit(reference)}
             isReference
           >
             <TimeSelector
@@ -237,20 +255,22 @@ export function WorldClock() {
           onReorder={handleReorder}
           onRemove={handleRemove}
           onSetReference={handleSetReference}
-          onEdit={setEditing}
+          onEdit={edit}
           defaultHours={defaultHours}
         />
       )}
 
-      <TimezoneDetailsDialog
-        timezone={editing}
-        defaults={defaultHours}
-        hour12={settings.hour12}
-        onSave={(id, details) =>
-          workspaceStore.getState().updateTimezoneDetails(id, details)
-        }
-        onClose={() => setEditing(null)}
-      />
+      {editorLoaded && (
+        <TimezoneDetailsDialog
+          timezone={editing}
+          defaults={defaultHours}
+          hour12={settings.hour12}
+          onSave={(id, details) =>
+            workspaceStore.getState().updateTimezoneDetails(id, details)
+          }
+          onClose={() => setEditing(null)}
+        />
+      )}
       {reference && (
         <PlannerDialog
           open={plannerOpen}

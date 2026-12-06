@@ -2,11 +2,6 @@
 
 import { useInstallPrompt } from "@app/hooks/use-install-prompt";
 import { useStores } from "@app/stores/store-context";
-import {
-  backupFileName,
-  exportBackup,
-  importBackup,
-} from "@domain/backup/backup";
 import { BACKUP_MAX_BYTES } from "@schemas/backup";
 import { notify, SpeedDial, type SpeedDialAction } from "@ui/ds";
 import { resolveTheme } from "@ui/theme/theme";
@@ -20,12 +15,25 @@ import {
   Sun,
   Upload,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 
-import { HelpDialog } from "./help-dialog";
-import { InstallDialog } from "./install-dialog";
-import { SettingsDialog } from "./settings-dialog";
 import { copyShareLink } from "./share";
+
+// Each dialog loads the first time it opens.
+const SettingsDialog = dynamic(
+  () => import("./settings-dialog").then(m => m.SettingsDialog),
+  { ssr: false }
+);
+const HelpDialog = dynamic(
+  () => import("./help-dialog").then(m => m.HelpDialog),
+  { ssr: false }
+);
+const InstallDialog = dynamic(
+  () => import("./install-dialog").then(m => m.InstallDialog),
+  { ssr: false }
+);
+const loadBackup = () => import("@domain/backup/backup");
 
 const icon = (Icon: typeof Share2) => (
   <Icon className="tg-icon" aria-hidden="true" />
@@ -39,11 +47,20 @@ export function AppMenu({ onShare }: { onShare: () => string | null }) {
   const [dialog, setDialog] = useState<"settings" | "help" | "install" | null>(
     null
   );
+  // Dialogs load on first use and then stay mounted: unmounting a dialog as it
+  // closes can leave the page unclickable (Radix restores pointer events on
+  // its own close, not on unmount).
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const open = (key: "settings" | "help" | "install") => {
+    setOpened(o => (o.has(key) ? o : new Set(o).add(key)));
+    setDialog(key);
+  };
   const fileInput = useRef<HTMLInputElement>(null);
 
   const isLight = resolveTheme(theme) === "daylight";
 
-  const exportWorkspaces = () => {
+  const exportWorkspaces = async () => {
+    const { exportBackup, backupFileName } = await loadBackup();
     const { workspaces, activeWorkspaceId } = workspaceStore.getState();
     const blob = new Blob(
       [
@@ -83,6 +100,7 @@ export function AppMenu({ onShare }: { onShare: () => string | null }) {
     } catch {
       return invalid("It isn't valid JSON.");
     }
+    const { importBackup } = await loadBackup();
     const { workspaces, activeWorkspaceId, replaceState } =
       workspaceStore.getState();
     const result = importBackup({ workspaces, activeWorkspaceId }, data);
@@ -116,7 +134,7 @@ export function AppMenu({ onShare }: { onShare: () => string | null }) {
       id: "settings",
       label: "Settings",
       icon: icon(Settings),
-      onSelect: () => setDialog("settings"),
+      onSelect: () => open("settings"),
     },
     {
       id: "theme",
@@ -131,7 +149,7 @@ export function AppMenu({ onShare }: { onShare: () => string | null }) {
       id: "export",
       label: "Export workspaces",
       icon: icon(Download),
-      onSelect: exportWorkspaces,
+      onSelect: () => void exportWorkspaces(),
     },
     {
       id: "import",
@@ -143,7 +161,7 @@ export function AppMenu({ onShare }: { onShare: () => string | null }) {
       id: "help",
       label: "Help",
       icon: icon(CircleHelp),
-      onSelect: () => setDialog("help"),
+      onSelect: () => open("help"),
     },
     ...(install.kind === "none"
       ? []
@@ -156,7 +174,7 @@ export function AppMenu({ onShare }: { onShare: () => string | null }) {
             onSelect: () =>
               install.kind === "prompt"
                 ? void install.install()
-                : setDialog("install"),
+                : open("install"),
           },
         ]),
   ];
@@ -177,18 +195,24 @@ export function AppMenu({ onShare }: { onShare: () => string | null }) {
           if (file) void importWorkspaces(file);
         }}
       />
-      <SettingsDialog
-        open={dialog === "settings"}
-        onOpenChange={o => setDialog(o ? "settings" : null)}
-      />
-      <HelpDialog
-        open={dialog === "help"}
-        onOpenChange={o => setDialog(o ? "help" : null)}
-      />
-      <InstallDialog
-        open={dialog === "install"}
-        onOpenChange={o => setDialog(o ? "install" : null)}
-      />
+      {opened.has("settings") && (
+        <SettingsDialog
+          open={dialog === "settings"}
+          onOpenChange={o => setDialog(o ? "settings" : null)}
+        />
+      )}
+      {opened.has("help") && (
+        <HelpDialog
+          open={dialog === "help"}
+          onOpenChange={o => setDialog(o ? "help" : null)}
+        />
+      )}
+      {opened.has("install") && (
+        <InstallDialog
+          open={dialog === "install"}
+          onOpenChange={o => setDialog(o ? "install" : null)}
+        />
+      )}
     </>
   );
 }

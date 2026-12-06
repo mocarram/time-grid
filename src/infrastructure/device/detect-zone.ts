@@ -1,6 +1,7 @@
 // The device's own zone, from the browser. No request leaves the device: the
 // IP lookups this replaces sent the user's address to third parties.
 
+import { ZONE_COUNTRY } from "@data/zone-country";
 import { zoneCity } from "@domain/places/search";
 import { currentZoneName } from "@domain/timezone/aliases";
 import { isValidIanaZone } from "@domain/timezone/iana";
@@ -36,8 +37,6 @@ export async function detectDeviceZone(
   )
     return UTC;
   const name = currentZoneName(raw);
-  // The zone-to-country table is only needed here, so it loads on its own.
-  const { ZONE_COUNTRY } = await import("@data/zone-country");
   return {
     city: zoneCity(name),
     country: ZONE_COUNTRY[name] ?? name.split("/")[0] ?? "Local",

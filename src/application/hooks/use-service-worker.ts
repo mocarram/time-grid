@@ -3,6 +3,8 @@
 import { PLACES_URL } from "@data/places-file";
 import { useEffect } from "react";
 
+const WARM_DELAY_MS = 10_000;
+
 const idle = (fn: () => void): void => {
   if (typeof window.requestIdleCallback === "function")
     window.requestIdleCallback(fn, { timeout: 5000 });
@@ -32,6 +34,9 @@ export function useServiceWorker(warm?: () => void): void {
           updateViaCache: "none",
         });
         const registration = await navigator.serviceWorker.ready;
+        if (cancelled) return;
+        // Offline readiness is not urgent: wait until the page has settled.
+        await new Promise(resolve => setTimeout(resolve, WARM_DELAY_MS));
         if (cancelled) return;
         idle(() => {
           warm?.();

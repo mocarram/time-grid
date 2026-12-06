@@ -60,6 +60,11 @@ test.describe("offline", () => {
         );
       }
     });
+    // A returning user has opened Add before; the worker cached its code then.
+    // (Unused code is also warmed up 10 s after load, too late for a test.)
+    await page.getByRole("button", { name: "Add timezone" }).click();
+    await expect(page.getByRole("searchbox", { name: "Search cities" })).toBeVisible();
+    await page.keyboard.press("Escape");
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByRole("heading", { name: /TimeGrid/ })).toBeVisible();
