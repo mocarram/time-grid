@@ -5,7 +5,7 @@ The large search input at the top of the add-timezone dialog.
 **Status:** Changed. Same look; placeholder colour raised to `text-muted` because `text-slate-500` (used today) does not meet 4.5:1 on the dark glass.
 
 ## Anatomy
-`tg-search` wrapper, `tg-search__icon` (16px, above the input), `tg-search__input` (48px tall, control glass).
+`tg-search` wrapper, `tg-search__icon` (16px, above the input), `tg-search__input` (48px tall, raised glass, typed text in `body`). Its left padding is computed from the icon inset and size, not a fixed number.
 
 ## What you provide
 A visible or `tg-sr-only` label, the value, an `onChange` that is debounced by the caller (about 150ms for the bundled dataset).

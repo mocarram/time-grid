@@ -9,15 +9,20 @@ Everything here is drawn from the app as it is on `main` (commit `9e2e688`). Whe
 | Path | What it is |
 | --- | --- |
 | `tokens.json` | The single source of colours, type, spacing, radii, shadows, blur, sizes and layers, with a value for each theme. |
-| `components/bundle.css` | Component styles. Uses only token variables, never raw colours. |
+| `components/bundle.css` | Component styles. Uses only token variables plus the type and motion variables it declares at the top. |
 | `components/<Name>/preview.html` | A static example of each component, in the scenario below. |
 | `components/<Name>/README.md` | When to use it, its parts, what it needs, accessibility, do and don't, and where it lives in the code. |
 | `scripts/build-tokens-css.mjs` | Compiles `tokens.json` into CSS variables (`tokens.css`, generated, not committed). |
 | `scripts/check-contrast.mjs` | Checks the text and surface pairs the system depends on, in both themes. Exits 1 on a failure, so CI can run it. |
+| `scripts/lint-css.mjs` | Fails on raw colours, font sizes, radii, durations or spacing in `bundle.css`, on `--type-*` values that drift from `tokens.json`, on undefined variables, and on preview classes or tones that do not exist. |
 | `scripts/gen-previews.mjs` | Rebuilds every `preview.html`. Needs `npm ci` first (it reads Lucide icon shapes from `node_modules`). |
 
 ```bash
 node design-system/scripts/check-contrast.mjs
+```
+
+```bash
+node design-system/scripts/lint-css.mjs
 ```
 
 ```bash
@@ -63,9 +68,24 @@ The page background is `bg` with a soft centre glow (`bg-glow`) and a diagonal g
 
 Do not stack more than two levels.
 
-### Tints
+On daylight, white cannot get whiter, so the levels separate the other way: cards are slightly translucent, raised surfaces are a faint navy well (search field, result rows, tab tracks), and controls are crisp white.
 
-Coloured fills follow one formula: the hue's 500 shade at **20%** for the fill, at **30%** for the border, and a light shade for the text or icon. The eight workspace hues (`ws-blue` to `ws-red`) use it through `color-mix()`; intent tints (`accent-tint`, `success-tint`, `warning-tint`, `danger-tint`, `abbr-tint`) are stored as tokens.
+### Tones and workspace hues
+
+Colour that **means something** is a tone. Every tone family has the same four parts:
+
+| Part | Token | Used for |
+| --- | --- | --- |
+| Solid | `<tone>` | Dots, icons, fills such as the slider range |
+| Text | `<tone>-text` | Readable text and icons on the page or a card |
+| Tint | `<tone>-tint` | The fill of a tinted control or pill |
+| Tint border | `<tone>-tint-border` | Its edge |
+
+The tones are `accent`, `success`, `warning`, `danger` and `abbr`. Accent also has `accent-text-strong`, the text colour on its tint.
+
+In markup a tone is always the same attribute, on any component: `data-tone="success"`. It sets private `--tone-*` variables that the button, icon button, pill, tab, icon tile, menu item, dialog and toast all read. There is no per-component colour API.
+
+Colour that a **person chose** is a workspace hue: `data-accent="blue"` through `"red"`, used only by the icon tile that marks a workspace. It follows the tint formula (the hue at 20% fill and 30% edge) through `color-mix()`. Never use a workspace hue to mean success or warning, and never use a tone as a workspace's identity.
 
 ### Colour roles
 
@@ -73,11 +93,25 @@ Coloured fills follow one formula: the hue's 500 shade at **20%** for the fill, 
 | --- | --- | --- |
 | CTA | `cta`, `cta-hover`, `cta-border`, `on-cta` | The one primary action (Add Timezone). Aqua; text stays near-black in every state. |
 | Accent | `accent`, `accent-text`, `accent-text-strong`, `accent-tint` | The reference timezone, selection, the scrubber, links. |
-| Abbreviation | `abbr`, `abbr-strong`, `abbr-tint` | A zone added by abbreviation (JST, PST). |
+| Abbreviation | `abbr`, `abbr-text`, `abbr-tint` | A zone added by abbreviation (JST, PST). |
 | Success | `success`, `success-text`, `success-tint` | Share, synced, added. |
-| Warning | `warning`, `warning-text`, `warning-tint` | Clocks changing soon, offline. |
-| Danger | `danger-text`, `danger-tint` | Remove and delete. |
+| Warning | `warning`, `warning-text`, `warning-tint` | Clocks changing soon, offline, changes waiting to sync. |
+| Danger | `danger`, `danger-text`, `danger-tint` | Remove, delete, sync failed. |
 | Hours | `hours-work`, `hours-shoulder`, `hours-night`, `overlap` | The hours timeline: working, awake, night, shared. Lime lives here only. |
+
+### Interaction states
+
+Every control (button, icon button, FAB, tab, result row, menu item, trigger) behaves the same way:
+
+| State | How it looks |
+| --- | --- |
+| Hover | `state-hover` painted over the control's own fill: white at 6% on midnight, navy at 5% on daylight. Works the same on glass, tinted and transparent controls. The CTA is the one exception: its hover is the explicit `cta-hover` colour. |
+| Pressed | `state-press`, which darkens on both themes. A light layer on midnight would lower the contrast of light text on tints. |
+| Focus | 2px `focus-ring` outline, 2px offset, on keyboard focus only (`:focus-visible`). |
+| Disabled | `opacity-disabled` (0.5) and a not-allowed cursor. Nothing a person must read is ever disabled: an "already added" search result stays readable and only goes quiet. |
+| Touch | On coarse pointers, small buttons, small icon buttons and tabs grow to `size-control-md` (40px). |
+
+Things that are not clickable, such as timezone cards, have no hover state. A tone on an icon button shows on hover and keyboard focus, and at rest on devices without hover; the icon and its label always carry the meaning.
 
 ### Typography
 
@@ -88,33 +122,39 @@ Inter, with `font-variant-numeric: tabular-nums` on every time so digits do not 
 | `display-brand` | 48 / 48 / 100 | The wordmark |
 | `time-xl` | 36 / 40 / 100 | Card times |
 | `title` | 20 / 28 / 300 | Dialog titles |
-| `body-strong`, `body` | 16 / 24 / 500 and 300 | City names, body copy |
+| `body-strong` | 16 / 24 / 500 | City names, result titles |
+| `body` | 16 / 24 / 400 | Text people type, longer copy |
+| `lead` | 16 / 24 / 300 | Tagline, empty-state copy |
 | `label`, `body-sm` | 14 / 20 / 500 and 400 | Buttons, secondary text |
-| `caption` | 12 / 16 / 500 | Pills, hints |
-| `micro` | 10 / 14 / 500 | Version tags |
+| `caption` | 12 / 16 / 500 | Pills, hints, legends, small buttons |
+| `micro` | 10 / 14 / 500 | Version tag, hour numbers in the timeline |
 | `code-sm`, `code-lg` | 12 / 16 / 500 and 18 / 28 / 700 mono | Offsets, abbreviation codes |
 
 Weight 100 is only for 36px and larger. Below that it is too thin to read.
 
+The design-system page turns each style into a class (`.label`); components use the matching shorthand variable instead, `font: var(--type-label)`, declared at the top of `bundle.css`. `lint-css.mjs` fails if the two ever disagree, and no component sets `font-size` or `line-height` on its own.
+
 ### Spacing, radius, elevation, blur
 
 - Spacing steps: 4, 6, 8, 12, 16, 24, 32, 48 (`space-1` to `space-12`). Cards pad 24; controls gap 8.
-- Radius: 6 (`radius-sm`), 12 (controls), 16 (cards), pill.
+- Radius: 4 (`radius-xs`: hours cells, swatches), 6 (`radius-sm`: skeletons, tiles), 8 (`radius-inner`), 12 (`radius-control`), 16 (`radius-card`), pill. `radius-inner` is for controls nested in a 12px container with 4px padding (tabs, menu items), so the corners stay concentric: 12 minus 4.
+- Icon sizes: 12, 16, 20, 24, 48 (`size-icon-sm` to `size-icon-xl`). Control heights: 32, 40, 48 (`size-control-sm` to `-lg`); FABs 56.
 - Elevation is mostly blur. Shadows: `shadow-card` for cards, `shadow-glow` for the reference card and hovered FABs, `shadow-drag` while dragging.
-- Blur steps: 4 (chip), 12 (control), 24 (raised, overlay), 40 (card), 64 (drag).
+- Blur steps: 4 (chip, light scrim), 12 (control), 24 (raised, overlay), 40 (card), 64 (drag).
 
 ### Motion
 
-| What | Duration | Notes |
-| --- | --- | --- |
-| Colour and border on hover | 200ms | |
-| Most transitions (cards, buttons) | 300ms | ease-out |
-| FAB entrance and settling | 500ms | |
-| Hover scale on FABs | 300ms | scale 1.1 |
-| Icon rotation (plus 90°, close 90°, share 12°) | 200 to 300ms | |
-| Speed-dial stagger | 50ms per item opening, 30ms closing | from `feat-theme` |
+`tokens.json` has no motion family, so motion is declared as variables at the top of `bundle.css` and used everywhere through them. The easing for all of it is `--ease-out`, `cubic-bezier(0, 0, 0.2, 1)`.
 
-Under `prefers-reduced-motion: reduce`, scale, rotation, stagger and skeleton pulse are off and transitions become instant. Today the app has no reduced-motion handling.
+| Variable | Duration | Used for |
+| --- | --- | --- |
+| `--duration-quick` | 200ms | Colour, border and background changes on hover and press |
+| `--duration-base` | 300ms | Movement: FAB hover scale (1.1), icon rotation (plus 90°, close 90°, share 12°), card drag |
+| `--duration-slow` | 500ms | Entrances and settling |
+| `--duration-pulse` | 2s | Skeleton loop |
+| (in code) | 50ms per item opening, 30ms closing | Speed-dial stagger, from `feat-theme` |
+
+Under `prefers-reduced-motion: reduce`, the base and slow durations become 0, scale and rotation are off, and the skeleton stops pulsing. Colour fades stay, because they do not move anything. Today the app has no reduced-motion handling.
 
 ### Layout
 
@@ -125,28 +165,29 @@ Under `prefers-reduced-motion: reduce`, scale, rotation, stagger and skeleton pu
 
 ### Iconography
 
-[Lucide](https://lucide.dev) at 2px stroke, 16px by default (12 in pills, 20 in dialog titles, 24 in FABs). Icons are decorative (`aria-hidden`) unless they are the only content of a button, in which case the button has an `aria-label`.
+[Lucide](https://lucide.dev) at 2px stroke, 16px by default (`size-icon-sm` 12 in pills, `size-icon-md` 20 in dialog titles and mini FABs, `size-icon-lg` 24 in FABs, `size-icon-xl` 48 in empty states). Icons are decorative (`aria-hidden`) unless they are the only content of a button, in which case the button has an `aria-label`.
 
 ## Accessibility
 
-- **Contrast.** `scripts/check-contrast.mjs` composites each glass stack and checks it. Current results (midnight / daylight): `text-muted` on card 6.65 / 7.38, on controls 5.27 / 7.51; CTA text 12.32 / 9.88; focus ring against the page 7.02 / 4.72; scrubber fill against its track 3.98 / 3.48 (non-text, needs 3). Ratios assume a flat ground; treat anything within 0.3 of its minimum as needing a look on real glass.
+- **Contrast.** `scripts/check-contrast.mjs` composites each glass stack and checks it. It covers rest, hover and pressed states, and the solid status dots (non-text, 3:1). Current results (midnight / daylight): `text-muted` on card 6.65 / 7.31, on controls 5.27 / 7.52; CTA text 12.32 / 9.88; danger text on a hovered danger button 4.94 / 5.14, pressed 7.04 / 4.84; focus ring against the page 7.02 / 4.72; scrubber fill against its track 3.98 / 3.48 (non-text, needs 3). Ratios assume a flat ground; treat anything within 0.3 of its minimum as needing a look on real glass.
 - **What this fixes.** Placeholder and hint text uses `text-slate-500` today, which measures about 2.84:1 on the input glass and 3.58:1 on a card (minimum 4.5). The Add button's hover turns its icon white on lime, about 1.31:1.
 - **Never colour alone.** Warnings carry an icon and words; the hours grid shows numbers and has a legend.
-- **Touch.** Small icon buttons grow to 40px on coarse pointers. Nothing is hover-only: card actions show their intent colour at rest, and speed-dial labels are always visible.
+- **Touch.** Small buttons, small icon buttons and tabs grow to 40px on coarse pointers. Nothing that carries meaning is hover-only: speed-dial labels are always visible, and on devices without hover, icon-button tones show at rest.
 - **Keyboard.** Every control is reachable and shows a 2px focus ring with a 2px offset. Dragging cards has a keyboard path (dnd-kit's keyboard sensor).
 - **Screen readers.** Relative offsets and the scrubber value are read in words; the hours grid has a text summary.
 
 ## Themes
 
-`midnight` is the default and the app as it is today. `daylight` is a **draft** light theme that keeps the same roles and passes the same contrast checks, but its glass levels are close in value and have not been tested on real devices. Switch with `data-theme` on `<html>`. Do not ship daylight until it has had a design pass.
+`midnight` is the default and the app as it is today. `daylight` is a **draft** light theme. It keeps the same roles, passes the same contrast checks, and separates its glass levels with navy wells rather than whiter whites. The wordmark has no glow on daylight. It has not been tested on real devices. Switch with `data-theme` on `<html>`. Do not ship daylight until it has been checked on a phone and a laptop in daylight.
 
 ## Using it in the app
 
 1. `tokens.json` stays the source. `build-tokens-css.mjs` writes the variables into a CSS file imported by `app/layout.tsx`.
 2. `tailwind.config.ts` maps theme keys to the variables (`colors.surface.card: 'var(--surface-card)'`, `colors.accent.text`, `spacing`, `borderRadius`, `blur`), and the shadcn variables (`--background`, `--primary`, `--ring` and so on) are set from the same tokens, so shadcn components inherit them.
-3. Component variants are written once with `cva` (Button, IconButton, Pill, Tabs) and reused, instead of long class strings per call site.
-4. A lint rule bans raw palette classes (`bg-slate-*`, `text-lime-*`, `border-white/20` and friends) outside `components/ui`. The Tailwind safelist for workspace colours goes away.
-5. CI runs `check-contrast.mjs`, the unit tests, and a Playwright screenshot of the home page so a broken stylesheet cannot pass on green unit tests (this happened on the refactor branch).
+3. Component variants are written once with `cva` and reused, instead of long class strings per call site. Every component that can carry meaning takes the same `tone` prop (`accent`, `success`, `warning`, `danger`, `abbr`), rendered as `data-tone`. Workspace icons take `accent` (the eight hues) instead.
+4. Hover, pressed, focus, disabled and touch sizing come from one shared rule set (see Interaction states), not from each component.
+5. A lint rule bans raw palette classes (`bg-slate-*`, `text-lime-*`, `border-white/20` and friends) outside `components/ui`. The Tailwind safelist for workspace colours goes away.
+6. CI runs `check-contrast.mjs`, `lint-css.mjs`, the unit tests, and a Playwright screenshot of the home page, so a broken stylesheet cannot pass on green unit tests (this happened on the refactor branch).
 
 ## Changes from the current app
 
@@ -154,7 +195,10 @@ Under `prefers-reduced-motion: reduce`, scale, rotation, stagger and skeleton pu
 - Abbreviation tab and entries use the abbreviation orange everywhere (tab was lime).
 - Abbreviation cards and rows use an orange TZ pill instead of a thick left border.
 - City names use CSS ellipsis (were cut at 10 characters in JavaScript).
-- Card action icons show their colour at rest (were hover-only).
+- Card action icons keep their tone on hover, gain it on keyboard focus, and show it at rest on touch screens (it was hover-only everywhere).
+- Timezone cards lose their hover effect: they are not clickable, only their actions are.
+- One hover and press treatment for every control, replacing white/20 fills, a brightness filter and per-component hovers.
+- Semantic colour moves to one `data-tone` attribute; toasts and account tiles stop borrowing workspace hues to mean success or warning.
 - `slate-500` hint text replaced by `text-muted`; `gray-*` and `slate-*` no longer mixed.
 - FAB cluster respects safe areas and no longer covers the footer.
 - Reduced-motion support added.

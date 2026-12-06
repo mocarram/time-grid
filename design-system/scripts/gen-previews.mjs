@@ -90,13 +90,13 @@ write("Button", doc("Button", `<!-- @dsCard group="Actions" height=200 subtitle=
   <div class="tg-row">
     <button class="tg-btn tg-btn--cta">${I("plus")}Add Timezone</button>
     <button class="tg-btn tg-btn--glass">Cancel</button>
-    <button class="tg-btn tg-btn--glass" data-intent="accent">Reset to Current Time</button>
+    <button class="tg-btn tg-btn--glass" data-tone="accent">Reset to Current Time</button>
     <button class="tg-btn tg-btn--ghost">Not Now</button>
   </div>
   <div class="tg-row">
-    <button class="tg-btn tg-btn--tinted" data-intent="accent">${I("cloud")}Save to Cloud</button>
-    <button class="tg-btn tg-btn--tinted" data-intent="success">${I("plus")}Create Workspace</button>
-    <button class="tg-btn tg-btn--tinted" data-intent="danger">Remove</button>
+    <button class="tg-btn tg-btn--tinted" data-tone="accent">${I("cloud")}Save to Cloud</button>
+    <button class="tg-btn tg-btn--tinted" data-tone="success">${I("plus")}Create Workspace</button>
+    <button class="tg-btn tg-btn--tinted" data-tone="danger">Remove</button>
     <button class="tg-btn tg-btn--glass" disabled>Disabled</button>
   </div>
   <div class="tg-row">
@@ -109,11 +109,11 @@ write("Button", doc("Button", `<!-- @dsCard group="Actions" height=200 subtitle=
 // ---- IconButton ---------------------------------------------------------------
 write("IconButton", doc("Icon button", `<!-- @dsCard group="Actions" height=120 subtitle="Square glass buttons; always labelled" -->`, `<div class="tg-stage tg-row">
   <button class="tg-icon-btn tg-icon-btn--sm" data-grab aria-label="Drag to reorder New York">${I("grip")}</button>
-  <button class="tg-icon-btn tg-icon-btn--sm" data-intent="accent" aria-label="Make New York the reference">${I("house")}</button>
-  <button class="tg-icon-btn tg-icon-btn--sm" data-intent="danger" aria-label="Remove New York">${I("x")}</button>
+  <button class="tg-icon-btn tg-icon-btn--sm" data-tone="accent" aria-label="Make New York the reference">${I("house")}</button>
+  <button class="tg-icon-btn tg-icon-btn--sm" data-tone="danger" aria-label="Remove New York">${I("x")}</button>
   <span style="width:var(--space-6)"></span>
   <button class="tg-icon-btn" aria-label="Settings">${I("settings")}</button>
-  <button class="tg-icon-btn tg-icon-btn--lg" data-intent="danger" aria-label="Sign out">${I("logout")}</button>
+  <button class="tg-icon-btn tg-icon-btn--lg" data-tone="danger" aria-label="Sign out">${I("logout")}</button>
 </div>`));
 
 // ---- Fab ----------------------------------------------------------------------
@@ -140,21 +140,31 @@ write("Pill", doc("Pill", `<!-- @dsCard group="Data display" height=140 subtitle
     <span class="tg-pill">Bangladesh</span><span class="tg-pill tg-pill--mono">GMT+6</span><span class="tg-pill">${dateLabel(REF)}</span><span class="tg-pill">${weekday(REF)}</span>
   </div>
   <div class="tg-row" style="gap:var(--space-1-5)">
-    <span class="tg-pill tg-pill--accent tg-tabular">${diff("America/New_York")}</span>
-    <span class="tg-pill tg-pill--accent">Tomorrow</span>
-    <span class="tg-pill tg-pill--warning">${I("alert")}Clocks go back Sun</span>
-    <span class="tg-pill tg-pill--abbr">TZ</span>
-    <span class="tg-pill tg-pill--success">${I("check")}Synced</span>
+    <span class="tg-pill tg-tabular" data-tone="accent">${diff("America/New_York")}</span>
+    <span class="tg-pill" data-tone="accent">Tomorrow</span>
+    <span class="tg-pill" data-tone="warning">${I("alert")}Clocks go back Sun</span>
+    <span class="tg-pill tg-pill--sm" data-tone="abbr">TZ</span>
+    <span class="tg-pill" data-tone="success">${I("check")}Synced</span>
+    <span class="tg-pill" data-tone="danger">${I("alert")}Sync failed</span>
     <span class="tg-pill tg-pill--micro">v0.1.0</span>
   </div>
 </div>`));
 
 // ---- IconTile -----------------------------------------------------------------
 const tiles = [["blue", "user"], ["green", "briefcase"], ["purple", "heart"], ["orange", "plane"], ["pink", "users"], ["cyan", "globe"], ["yellow", "coffee"], ["red", "zap"]];
-write("IconTile", doc("Icon tile", `<!-- @dsCard group="Data display" height=110 subtitle="Workspace accents and intents" -->`, `<div class="tg-stage tg-row">
-${tiles.map(([a, i]) => `  <span class="tg-icon-tile" data-accent="${a}" title="${a}">${I(i)}</span>`).join("\n")}
-  <span class="tg-icon-tile">${I("settings")}</span>
-  <span class="tg-icon-tile tg-icon-tile--lg" data-accent="blue">${I("clock", "tg-icon tg-icon--lg")}</span>
+write("IconTile", doc("Icon tile", `<!-- @dsCard group="Data display" height=196 subtitle="Workspace hues (data-accent) and meaning (data-tone)" -->`, `<div class="tg-stage tg-stack" style="gap:var(--space-4)">
+  <div>${label("Workspace hues: the user's choice")}<div class="tg-row" style="gap:var(--space-3)">
+${tiles.map(([a, i]) => `    <span class="tg-icon-tile" data-accent="${a}" title="${a}">${I(i)}</span>`).join("\n")}
+    <span class="tg-icon-tile">${I("settings")}</span>
+  </div></div>
+  <div>${label("Tones: meaning")}<div class="tg-row" style="gap:var(--space-3)">
+    <span class="tg-icon-tile" data-tone="accent" title="accent">${I("user")}</span>
+    <span class="tg-icon-tile" data-tone="success" title="success">${I("check")}</span>
+    <span class="tg-icon-tile" data-tone="warning" title="warning">${I("wifiOff")}</span>
+    <span class="tg-icon-tile" data-tone="danger" title="danger">${I("logout")}</span>
+    <span class="tg-icon-tile" data-tone="abbr" title="abbr">${I("clock")}</span>
+    <span class="tg-icon-tile tg-icon-tile--lg" data-tone="accent">${I("clock", "tg-icon tg-icon--lg")}</span>
+  </div></div>
 </div>`));
 
 // ---- SearchField --------------------------------------------------------------
@@ -177,8 +187,8 @@ write("Tabs", doc("Tabs", `<!-- @dsCard group="Inputs" height=200 subtitle="Tabs
     <button class="tg-tab" role="tab" aria-selected="true" data-tone="abbr">${I("clock")}Abbreviations</button>
   </div>
   <div class="tg-tabs" role="radiogroup" aria-label="Clock format" style="max-width:200px">
-    <button class="tg-tab" role="radio" aria-checked="true" aria-selected="true">12h</button>
-    <button class="tg-tab" role="radio" aria-checked="false" aria-selected="false">24h</button>
+    <button class="tg-tab" role="radio" aria-checked="true">12h</button>
+    <button class="tg-tab" role="radio" aria-checked="false">24h</button>
   </div>
 </div>`));
 
@@ -186,7 +196,7 @@ write("Tabs", doc("Tabs", `<!-- @dsCard group="Inputs" height=200 subtitle="Tabs
 const scrubber = `<div class="tg-scrubber">
     <div class="tg-scrubber__head">
       <span class="tg-scrubber__title">${I("clock")}Set Time</span>
-      <button class="tg-btn tg-btn--glass tg-btn--sm" data-intent="accent" style="color:var(--accent-text-strong)">${I("calendar")}${dateLabel(REF)}${I("chevron")}</button>
+      <button class="tg-btn tg-btn--tinted tg-btn--sm" data-tone="accent">${I("calendar")}${dateLabel(REF)}${I("chevron")}</button>
     </div>
     <div class="tg-scrubber__track" aria-hidden="true">
       <span class="tg-scrubber__band" style="left:37.5%;width:33.33%"></span>
@@ -203,17 +213,17 @@ write("TimeScrubber", doc("Time scrubber", `<!-- @dsCard group="Inputs" height=1
 // ---- TimezoneCard -------------------------------------------------------------
 const actions = (city) => `<div class="tg-tz-card__actions">
           <button class="tg-icon-btn tg-icon-btn--sm" data-grab aria-label="Drag to reorder ${city}">${I("grip")}</button>
-          <button class="tg-icon-btn tg-icon-btn--sm" data-intent="accent" aria-label="Make ${city} the reference">${I("house")}</button>
-          <button class="tg-icon-btn tg-icon-btn--sm" data-intent="danger" aria-label="Remove ${city}">${I("x")}</button>
+          <button class="tg-icon-btn tg-icon-btn--sm" data-tone="accent" aria-label="Make ${city} the reference">${I("house")}</button>
+          <button class="tg-icon-btn tg-icon-btn--sm" data-tone="danger" aria-label="Remove ${city}">${I("x")}</button>
         </div>`;
 const card = ({ city, country, tz, abbr, extra = "", isAbbr = false }) => `<article class="tg-glass-card tg-tz-card${isAbbr ? " tg-tz-card--abbr" : ""}" aria-label="${city}">
       <div class="tg-tz-card__head">
-        <div class="tg-tz-card__place">${I(isAbbr ? "clock" : "pin")}<span class="tg-tz-card__name">${city}</span>${isAbbr ? `<span class="tg-pill tg-pill--abbr">TZ</span>` : ""}</div>
+        <div class="tg-tz-card__place">${I(isAbbr ? "clock" : "pin")}<span class="tg-tz-card__name">${city}</span>${isAbbr ? `<span class="tg-pill tg-pill--sm" data-tone="abbr">TZ</span>` : ""}</div>
         ${actions(city)}
       </div>
       <div class="tg-tz-card__time">${time(tz)}</div>
       <div class="tg-tz-card__meta">
-        <span class="tg-pill tg-tabular tg-pill--accent">${diff(tz)}</span><span class="tg-pill">${country}</span><span class="tg-pill tg-pill--mono">${abbr}</span><span class="tg-pill">${weekday(tz)}</span>${extra}
+        <span class="tg-pill tg-tabular" data-tone="accent">${diff(tz)}</span><span class="tg-pill">${country}</span><span class="tg-pill tg-pill--mono">${abbr}</span><span class="tg-pill">${weekday(tz)}</span>${extra}
       </div>
     </article>`;
 write("TimezoneCard", doc("Timezone card", `<!-- @dsCard group="Timezone" height=560 subtitle="Reference card, secondary cards, abbreviation entry" -->`, `<div class="tg-stage tg-stack" style="gap:var(--space-6)">
@@ -223,13 +233,13 @@ write("TimezoneCard", doc("Timezone card", `<!-- @dsCard group="Timezone" height
         <div class="tg-tz-card__place">${I("pin")}<span class="tg-tz-card__name">Dhaka</span></div>
         <div class="tg-tz-card__meta"><span class="tg-pill">Bangladesh</span><span class="tg-pill tg-pill--mono">GMT+6</span><span class="tg-pill">${dateLabel(REF)}</span><span class="tg-pill">${weekday(REF)}</span></div>
       </div>
-      <span class="tg-icon-tile" data-accent="blue" style="border-radius:var(--radius-pill)" title="Reference timezone">${I("house")}</span>
+      <span class="tg-icon-tile tg-icon-tile--round" data-tone="accent" title="Reference timezone">${I("house")}</span>
     </div>
     <div class="tg-tz-card__time">${time(REF)}</div>
     ${scrubber}
   </article>
   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-6)">
-    ${card({ city: "London", country: "United Kingdom", tz: "Europe/London", abbr: "BST", extra: `<span class="tg-pill tg-pill--warning">${I("alert")}Clocks go back Sun</span>` })}
+    ${card({ city: "London", country: "United Kingdom", tz: "Europe/London", abbr: "BST", extra: `<span class="tg-pill" data-tone="warning">${I("alert")}Clocks go back Sun</span>` })}
     ${card({ city: "New York", country: "United States", tz: "America/New_York", abbr: "EDT" })}
     ${card({ city: "JST", country: "Japan", tz: "Asia/Tokyo", abbr: "UTC+9", isAbbr: true })}
   </div>
@@ -272,7 +282,7 @@ ${rows.map((r) => `    <div class="tg-hours__who"><span class="tg-hours__city">$
 // ---- ResultRow ------------------------------------------------------------------
 write("ResultRow", doc("Result row", `<!-- @dsCard group="Timezone" height=320 subtitle="Search results: place, already added, abbreviation" -->`, `<div class="tg-stage tg-stack" style="--stage-max:520px">
   <button class="tg-row-item"><span class="tg-stack" style="gap:2px"><span class="tg-row-item__title">Berlin</span><span class="tg-row-item__sub">Germany · Europe/Berlin</span></span><span class="tg-pill tg-pill--mono">GMT+2</span></button>
-  <div class="tg-row-item" aria-disabled="true"><span class="tg-stack" style="gap:2px"><span class="tg-row-item__title">London</span><span class="tg-row-item__sub">United Kingdom · Europe/London</span></span><span class="tg-pill tg-pill--success">${I("check")}Added</span></div>
+  <div class="tg-row-item" aria-disabled="true"><span class="tg-stack" style="gap:2px"><span class="tg-row-item__title">London</span><span class="tg-row-item__sub">United Kingdom · Europe/London</span></span><span class="tg-pill" data-tone="success">${I("check")}Added</span></div>
   <button class="tg-row-item"><span class="tg-stack" style="gap:2px"><span class="tg-row"><span class="tg-row-item__code">JST</span><span class="tg-row-item__sub">Japan Standard Time</span></span><span class="tg-row-item__sub">Japan · Asia/Tokyo</span></span><span class="tg-pill tg-pill--mono">UTC+9</span></button>
 </div>`));
 
@@ -287,39 +297,41 @@ write("WorkspaceSwitcher", doc("Workspace switcher", `<!-- @dsCard group="Naviga
     <div class="tg-menu__label">Workspaces</div>
     <div class="tg-menu__sep"></div>
     <button class="tg-menu__item" role="menuitemradio" aria-checked="false"><span class="tg-icon-tile" data-accent="blue">${I("user")}</span><span class="tg-trigger__text"><span class="tg-trigger__title">Personal</span><span class="tg-trigger__sub">2 timezones</span></span></button>
-    <button class="tg-menu__item" role="menuitemradio" aria-checked="true" aria-current="true"><span class="tg-icon-tile" data-accent="green">${I("briefcase")}</span><span class="tg-trigger__text"><span class="tg-trigger__title">Product team</span><span class="tg-trigger__sub">4 timezones</span></span><span class="tg-pill tg-pill--accent">Active</span></button>
+    <button class="tg-menu__item" role="menuitemradio" aria-checked="true" aria-current="true"><span class="tg-icon-tile" data-accent="green">${I("briefcase")}</span><span class="tg-trigger__text"><span class="tg-trigger__title">Product team</span><span class="tg-trigger__sub">4 timezones</span></span><span class="tg-pill" data-tone="accent">Active</span></button>
     <button class="tg-menu__item" role="menuitemradio" aria-checked="false"><span class="tg-icon-tile" data-accent="orange">${I("plane")}</span><span class="tg-trigger__text"><span class="tg-trigger__title">Travel</span><span class="tg-trigger__sub">3 timezones</span></span></button>
     <div class="tg-menu__sep"></div>
-    <button class="tg-menu__item tg-menu__item--success" role="menuitem"><span class="tg-icon-tile" data-accent="green">${I("plus")}</span>Create Workspace</button>
+    <button class="tg-menu__item" data-tone="success" role="menuitem"><span class="tg-icon-tile" data-tone="success">${I("plus")}</span>Create Workspace</button>
     <button class="tg-menu__item" role="menuitem"><span class="tg-icon-tile">${I("settings")}</span>Manage Workspaces</button>
   </div>
 </div>`));
 
 // ---- AccountButton ------------------------------------------------------------------
-write("AccountButton", doc("Account button", `<!-- @dsCard group="Navigation" height=150 subtitle="Signed out, signed in with sync state" -->`, `<div class="tg-stage tg-row" style="align-items:flex-start">
-  <a class="tg-glass-control tg-trigger" href="#sign-in" style="text-decoration:none">
-    <span class="tg-icon-tile" data-accent="blue">${I("user")}</span>
+const signedIn = (sub, state, label) => `<div class="tg-row" style="gap:var(--space-2)">
+    <div class="tg-glass-control tg-trigger tg-trigger--static">
+      <span class="tg-icon-tile" data-tone="success">${I("userCheck")}</span>
+      <span class="tg-trigger__text"><span class="tg-trigger__title">Alex Rivera</span><span class="tg-trigger__sub">${sub}</span></span>
+    </div>
+    <button class="tg-icon-btn tg-icon-btn--lg" data-tone="accent" aria-label="${label}" style="position:relative">${I("cloud")}<span class="tg-status-dot"${state ? ` data-state="${state}"` : ""} aria-hidden="true"></span></button>
+    <button class="tg-icon-btn tg-icon-btn--lg" data-tone="danger" aria-label="Sign out">${I("logout")}</button>
+  </div>`;
+write("AccountButton", doc("Account button", `<!-- @dsCard group="Navigation" height=228 subtitle="Signed out; signed in and synced; changes waiting to sync" -->`, `<div class="tg-stage tg-stack">
+  <div><a class="tg-glass-control tg-trigger" href="#sign-in" style="text-decoration:none">
+    <span class="tg-icon-tile" data-tone="accent">${I("user")}</span>
     <span class="tg-trigger__text"><span class="tg-trigger__title">Sign In</span><span class="tg-trigger__sub">Sync across devices</span></span>
     ${I("cloud")}
-  </a>
-  <div class="tg-row" style="gap:var(--space-2)">
-    <div class="tg-glass-control tg-trigger" style="cursor:default">
-      <span class="tg-icon-tile" data-accent="green">${I("userCheck")}</span>
-      <span class="tg-trigger__text"><span class="tg-trigger__title">Alex Rivera</span><span class="tg-trigger__sub">Synced 2 minutes ago</span></span>
-    </div>
-    <button class="tg-icon-btn tg-icon-btn--lg" aria-label="Sync now · all changes saved" style="position:relative;color:var(--success)">${I("cloud")}<span class="tg-status-dot" aria-hidden="true"></span></button>
-    <button class="tg-icon-btn tg-icon-btn--lg" data-intent="danger" aria-label="Sign out">${I("logout")}</button>
-  </div>
+  </a></div>
+  ${signedIn("Synced 2 minutes ago", "", "Sync now. All changes saved")}
+  ${signedIn("2 changes waiting to sync", "pending", "Sync now. 2 changes not saved yet")}
 </div>`));
 
 // ---- Dialog ---------------------------------------------------------------------------
 write("Dialog", doc("Dialog", `<!-- @dsCard group="Overlays" height=260 subtitle="Confirming a destructive action" -->`, `<div class="tg-stage" style="background:linear-gradient(var(--scrim),var(--scrim)),var(--bg-deep);display:grid;place-items:center">
-  <div class="tg-glass-overlay tg-dialog" data-intent="danger" role="alertdialog" aria-labelledby="t" aria-describedby="d">
+  <div class="tg-glass-overlay tg-dialog" data-tone="danger" role="alertdialog" aria-labelledby="t" aria-describedby="d">
     <h2 class="tg-dialog__title" id="t">${I("trash")}Delete Workspace</h2>
     <p class="tg-dialog__body" id="d">Delete <strong>Product team</strong> and its 4 timezones? It will also be removed from your other signed-in devices. This can't be undone.</p>
     <div class="tg-dialog__foot">
       <button class="tg-btn tg-btn--glass">Cancel</button>
-      <button class="tg-btn tg-btn--tinted" data-intent="danger">Delete</button>
+      <button class="tg-btn tg-btn--tinted" data-tone="danger">Delete</button>
     </div>
   </div>
 </div>`));
@@ -327,12 +339,12 @@ write("Dialog", doc("Dialog", `<!-- @dsCard group="Overlays" height=260 subtitle
 // ---- Toast ----------------------------------------------------------------------------
 write("Toast", doc("Toast", `<!-- @dsCard group="Overlays" height=240 subtitle="Brief confirmation and warnings" -->`, `<div class="tg-stage tg-stack" style="align-items:flex-end">
   <div class="tg-glass-overlay tg-toast" role="status">
-    <span class="tg-icon-tile" data-accent="green">${I("check")}</span>
+    <span class="tg-icon-tile" data-tone="success">${I("check")}</span>
     <span class="tg-toast__text"><span class="tg-toast__title">Share link copied</span><span class="tg-toast__desc">Anyone with the link sees this view in their own time.</span></span>
     <button class="tg-btn tg-btn--ghost tg-btn--sm">Open</button>
   </div>
   <div class="tg-glass-overlay tg-toast" role="status">
-    <span class="tg-icon-tile" data-accent="yellow">${I("wifiOff")}</span>
+    <span class="tg-icon-tile" data-tone="warning">${I("wifiOff")}</span>
     <span class="tg-toast__text"><span class="tg-toast__title">You're offline</span><span class="tg-toast__desc">Changes are saved on this device and sync when you reconnect.</span></span>
   </div>
 </div>`));
@@ -349,7 +361,7 @@ write("EmptyState", doc("Empty state", `<!-- @dsCard group="Feedback" height=280
 // ---- Skeleton ---------------------------------------------------------------------------
 write("Skeleton", doc("Skeleton", `<!-- @dsCard group="Feedback" height=260 subtitle="Loading a timezone card" -->`, `<div class="tg-stage" style="--stage-max:360px">
   <div class="tg-glass-card tg-tz-card" aria-busy="true" aria-label="Loading">
-    <div class="tg-row" style="gap:var(--space-2)"><span class="tg-skeleton" style="width:16px;height:16px;border-radius:50%"></span><span class="tg-skeleton" style="width:96px;height:20px"></span></div>
+    <div class="tg-row" style="gap:var(--space-2)"><span class="tg-skeleton" style="width:16px;height:16px;border-radius:var(--radius-pill)"></span><span class="tg-skeleton" style="width:96px;height:20px"></span></div>
     <span class="tg-skeleton" style="width:160px;height:40px"></span>
     <div class="tg-row" style="gap:var(--space-1-5)"><span class="tg-skeleton" style="width:72px;height:24px;border-radius:var(--radius-pill)"></span><span class="tg-skeleton" style="width:48px;height:24px;border-radius:var(--radius-pill)"></span><span class="tg-skeleton" style="width:64px;height:24px;border-radius:var(--radius-pill)"></span></div>
   </div>

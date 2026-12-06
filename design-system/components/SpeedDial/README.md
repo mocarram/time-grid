@@ -2,7 +2,7 @@
 
 Secondary actions revealed above the menu FAB, each with a visible text label.
 
-**Status:** NEW to main. Ported from `components/floating-app-drawer.tsx` on the `feat-theme` branch, restyled to the tokens and with labels always shown.
+**Status:** New to main. Ported from `components/floating-app-drawer.tsx` on the `feat-theme` branch, restyled to the tokens and with labels always shown.
 
 ## When to use
 App-level actions that are used occasionally: Share View, Settings, Theme, Export, Help. Five items at most.

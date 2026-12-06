@@ -5,10 +5,10 @@ A brief message in the corner confirming an action or reporting a problem.
 **Status:** Existing on `feat-theme` (sonner), restyled. Main has the sonner wrapper but uses it little.
 
 ## Anatomy
-`tg-toast` on overlay glass: an Icon tile (intent colour), `__title`, `__desc`, optional action.
+`tg-toast` on overlay glass: an Icon tile with a `data-tone` (never a workspace hue), `__title`, `__desc`, optional action.
 
 ## What you provide
-Title, optional description, intent (success, warning, danger, neutral), optional action such as Undo.
+Title, optional description, tone (success, warning, danger, or none for neutral), optional action such as Undo.
 
 ## Accessibility
 - Toasts live in an `aria-live="polite"` region; errors use `assertive`.
@@ -22,5 +22,5 @@ Title, optional description, intent (success, warning, danger, neutral), optiona
 
 ## Source
 - Current: `components/ui/sonner.tsx`; usage on `feat-theme` in `app/page.tsx` and `components/share-button.tsx`
-- Target: a small `notify()` wrapper over sonner with these four intents
+- Target: a small `notify()` wrapper over sonner with these four tones
 - Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)

@@ -18,7 +18,8 @@ Each level is three tokens: `surface-*` fill, `border-*` 1px edge, `blur-*` back
 - Do not stack more than two glass levels. Card then control is fine; card, raised, control, chip is mud.
 - Never invent a new alpha. If a level does not fit, the layout is wrong, not the token.
 - Translucency needs the page ground behind it. On a plain colour, glass looks like a grey box.
-- Daylight (draft): levels are close in value. Rely on borders and shadow, not fill, to separate them.
+- Daylight (draft): white cannot get whiter, so levels separate the other way. Cards are slightly translucent, raised surfaces are a faint navy well, controls are crisp white, overlays are white with a shadow.
+- Hover and pressed are not surfaces: they are the `state-hover` and `state-press` layers painted over a control's own fill.
 
 ## Accessibility
 `text-muted` is checked against the composited card, control, pill and overlay row (see `scripts/check-contrast.mjs`). Ratios assume a flat ground; real glass over the gradient can shift a few hundredths, so treat anything within 0.3 of 4.5:1 as needing a manual check.

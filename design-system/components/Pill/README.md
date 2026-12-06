@@ -2,19 +2,24 @@
 
 A small rounded label for meta information: country, offset, date, weekday, status.
 
-**Status:** Changed. Replaces several hand-styled chips with fixed variants; adds warning and success pills for DST and sync state.
+**Status:** Changed. Replaces several hand-styled chips with one pill, a tone and a size; adds warning, success and danger pills for DST and sync state.
 
 ## Variants
-- Default: neutral meta (Bangladesh, Friday, 23rd October).
-- `--mono`: offsets and codes (GMT+6, UTC+9). Monospace, accent text.
-- `--accent`: relative offset from the reference (-5h, Tomorrow).
-- `--warning`: DST changes ("Clocks go back Sun"). NEW.
-- `--success`: sync and confirmation ("Synced", "Added").
-- `--abbr`: abbreviation marker ("TZ").
-- `--micro`: version tags and other tiny labels (10px).
+Tone (`data-tone`, optional):
+- None: neutral meta (Bangladesh, Friday, 23rd October).
+- `accent`: relative offset from the reference (-5h, Tomorrow).
+- `warning`: DST changes ("Clocks go back Sun").
+- `success`: sync and confirmation ("Synced", "Added").
+- `danger`: failures ("Sync failed").
+- `abbr`: the abbreviation marker ("TZ").
+
+Style and size (classes):
+- `tg-pill--mono`: offsets and codes (GMT+6, UTC+9). Monospace (`code-sm`), accent text.
+- `tg-pill--sm`: compact padding, for a pill beside a name (the TZ marker).
+- `tg-pill--micro`: version tags (`micro`, 10px).
 
 ## What you provide
-Text, an optional 12px icon, the variant.
+Text, an optional 12px icon (`size-icon-sm`), a tone, a style or size.
 
 ## Accessibility
 - Never rely on colour alone. The warning pill carries an icon and words.

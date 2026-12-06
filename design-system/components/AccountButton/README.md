@@ -2,10 +2,17 @@
 
 The header control for signing in and showing cloud sync state.
 
-**Status:** Changed. Adds a visible sync state (synced time, offline, error) next to the name.
+**Status:** Changed. Adds a visible sync state (synced, changes waiting, sync failed) next to the name.
 
 ## Anatomy
-Signed out: trigger with a user tile, "Sign In", "Sync across devices", cloud icon. Signed in: tile, name, "Synced 2 minutes ago"; then a sync button with a `tg-status-dot` and a sign-out icon button.
+- **Signed out:** a trigger with an accent-tone tile, "Sign In", "Sync across devices", and a cloud icon.
+- **Signed in:** a static trigger (`tg-trigger--static`, not clickable) with a success-tone tile, the name, and the sync state in words. Then a sync icon button carrying a `tg-status-dot`, and a sign-out icon button with the danger tone.
+- **Status dot** (`data-state`):
+  - none: synced, `success`;
+  - `pending`: changes waiting to sync, `warning`;
+  - `error`: sync failed, `danger`.
+
+  The dot is always repeated in words, in the trigger's second line and in the button's label.
 
 ## What you provide
 The user (name only; no email in the UI), sync status and last-synced time, `onSignIn`, `onSync`, `onSignOut`.

@@ -5,7 +5,7 @@ The header trigger that shows the current workspace and opens a menu to switch, 
 **Status:** Existing, restyled to tokens.
 
 ## Anatomy
-Trigger: `tg-trigger` with an Icon tile, `__title` (workspace name), `__sub` (count of timezones), chevron. Menu: `tg-menu` on overlay glass with `__label`, `__item`s (tile, name, count, "Active" pill), `__sep`, then Create (`--success`) and Manage.
+Trigger: `tg-trigger` with an Icon tile, `__title` (workspace name), `__sub` (count of timezones), chevron. Menu: `tg-menu` on overlay glass with `__label`, `__item`s (tile, name, count, "Active" pill), `__sep`, then Create Workspace (`data-tone="success"` on the item and its tile, not the green workspace hue) and Manage Workspaces. Workspace tiles use `data-accent`, the hue each person picked.
 
 ## What you provide
 Workspaces, the active id, `onSwitch`, `onCreate`, `onManage`.

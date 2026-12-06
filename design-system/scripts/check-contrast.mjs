@@ -58,6 +58,8 @@ const CARD = ["bg", "surface-card"];
 const PILL = [...CARD, "surface-chip"];
 const CONTROL = ["bg", "surface-control"];
 const ROW = ["bg", "surface-overlay", "surface-raised"];
+const RAISED = ["bg", "surface-card", "surface-raised"];
+const CONTROL_HOVER = [...CONTROL, "state-hover"];
 const OVERLAY = ["bg", "surface-overlay"];
 
 // [label, foreground stack, background stack, minimum ratio]
@@ -76,15 +78,27 @@ const PAIRS = [
   ["success-text on control (share)", [...CONTROL, "success-text"], CONTROL, 3],
   ["warning-text on warning-tint", [...CARD, "warning-tint", "warning-text"], [...CARD, "warning-tint"], 4.5],
   ["danger-text on danger-tint", [...OVERLAY, "danger-tint", "danger-text"], [...OVERLAY, "danger-tint"], 4.5],
-  ["abbr on card", [...CARD, "abbr"], CARD, 4.5],
-  ["abbr on abbr-tint", [...CARD, "abbr-tint", "abbr"], [...CARD, "abbr-tint"], 4.5],
+  ["abbr-text on card", [...CARD, "abbr-text"], CARD, 4.5],
+  ["abbr-text on abbr-tint", [...CARD, "abbr-tint", "abbr-text"], [...CARD, "abbr-tint"], 4.5],
+  ["text-muted on raised (added row)", [...RAISED, "text-muted"], RAISED, 4.5],
+  ["text on hovered control", [...CONTROL_HOVER, "text"], CONTROL_HOVER, 4.5],
+  ["text-secondary on hovered control", [...CONTROL_HOVER, "text-secondary"], CONTROL_HOVER, 4.5],
+  ["accent-text-strong on hovered accent-tint", [...CARD, "accent-tint", "state-hover", "accent-text-strong"], [...CARD, "accent-tint", "state-hover"], 4.5],
+  ["danger-text on hovered danger-tint", [...CONTROL, "danger-tint", "state-hover", "danger-text"], [...CONTROL, "danger-tint", "state-hover"], 4.5],
+  ["danger-text on pressed danger-tint", [...CONTROL, "danger-tint", "state-press", "danger-text"], [...CONTROL, "danger-tint", "state-press"], 4.5],
+  ["success-text on pressed success-tint", [...CONTROL, "success-tint", "state-press", "success-text"], [...CONTROL, "success-tint", "state-press"], 4.5],
+  ["accent-text-strong on pressed accent-tint", [...CARD, "accent-tint", "state-press", "accent-text-strong"], [...CARD, "accent-tint", "state-press"], 4.5],
   ["on-cta on cta", ["cta", "on-cta"], ["cta"], 4.5],
   ["on-cta on cta-hover", ["cta-hover", "on-cta"], ["cta-hover"], 4.5],
-  ["on-cta on hours-work", [...CARD, "hours-work", "on-cta"], [...CARD, "hours-work"], 4.5],
+  ["on-hours-work on hours-work", [...CARD, "hours-work", "on-hours-work"], [...CARD, "hours-work"], 4.5],
   ["text on hours-shoulder", [...CARD, "hours-shoulder", "text"], [...CARD, "hours-shoulder"], 4.5],
   ["text-muted on hours-night", [...CARD, "hours-night", "text-muted"], [...CARD, "hours-night"], 4.5],
   // Non-text (WCAG 1.4.11): 3:1 against what surrounds them.
   ["focus-ring vs page", ["focus-ring"], ["bg"], 3],
+  ["abbr (icon) vs card", [...CARD, "abbr"], CARD, 3],
+  ["success dot vs control", [...CONTROL, "success"], CONTROL, 3],
+  ["warning dot vs control", [...CONTROL, "warning"], CONTROL, 3],
+  ["danger dot vs control", [...CONTROL, "danger"], CONTROL, 3],
   ["cta-border vs page (CTA edge)", ["bg", "cta-border"], ["bg"], 0], // reported, judged with cta below
   ["cta fill or edge vs page", ["cta"], ["bg"], 0],
   ["accent (slider range) vs card", [...CARD, "accent"], CARD, 3],

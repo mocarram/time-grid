@@ -2,10 +2,10 @@
 
 What a workspace shows when it has no timezones besides the reference.
 
-**Status:** NEW. Main always shows at least the local card and nothing else, with no hint of what to do next.
+**Status:** New. Main always shows at least the local card and nothing else, with no hint of what to do next.
 
 ## Anatomy
-`tg-empty`: a large muted icon, one or two lines of `__copy`, and the CTA.
+`tg-empty`: a large muted icon (`size-icon-xl`), one or two lines of `__copy` in `lead`, and the CTA.
 
 ## What you provide
 The message and the action. Keep the message about the user's goal ("see everyone's time at a glance"), not the app.

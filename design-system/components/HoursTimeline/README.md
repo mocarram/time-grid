@@ -2,10 +2,10 @@
 
 A grid of 24 hours per person, coloured by working, awake and night hours, with the hours everyone shares outlined.
 
-**Status:** NEW. This is the core of the meeting planner (Phase 5 of the plan). It answers the question the app exists for: when can we all meet?
+**Status:** New. This is the core of the meeting planner (Phase 5 of the plan). It answers the question the app exists for: when can we all meet?
 
 ## Anatomy
-`tg-hours` grid: a 148px name column plus 24 hour columns in the reference zone. Rows: `__who` (`__city`, `__local` time), then 24 `__cell`s showing that person's local hour, toned `--work` (`hours-work`), `--shoulder` (awake, `hours-shoulder`) or `--night`. `__overlap` outlines the shared working hours; `__cursor` marks the scrubber time. `__legend` explains the four swatches.
+`tg-hours` grid: a 148px name column plus 24 hour columns in the reference zone. Rows: `__who` (`__city`, `__local` time), then 24 `__cell`s showing that person's local hour, toned `--work` (`hours-work`, numbers in `on-hours-work`), `--shoulder` (awake, `hours-shoulder`) or `--night`. `__overlap` outlines the shared working hours; `__cursor` marks the scrubber time. `__legend` explains the four swatches.
 
 ## What you provide
 - People or places: IANA zone, working hours (default 09:00 to 17:00), optional weekend days.

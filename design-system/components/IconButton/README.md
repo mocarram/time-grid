@@ -11,12 +11,12 @@ Sizes: `tg-icon-btn--sm` (32px, grows to 40px on coarse pointers), default (40px
 
 ## What you provide
 - `aria-label` (required). Name the target: "Remove New York", not "Remove".
-- `data-intent="danger|accent"` to colour the icon (not the fill).
+- `data-tone="danger|accent|success|warning"` for an action with a meaning.
 - `data-grab` for drag handles (sets the grab cursor).
 
 ## Accessibility
 - The label must be in the DOM, not only a `title` tooltip. Tooltips do not show on touch and are not reliably announced.
-- Today icon colour changes only on hover (`group-hover:text-red-300` and friends in `components/timezone-card.tsx`). Touch users never see the intent. Here the intent colour is always on.
+- The tone shows on hover and on keyboard focus (fill, edge and icon), and at rest on devices without hover, so touch users see it too. Today it is hover-only (`group-hover:text-red-300` and friends in `components/timezone-card.tsx`). At rest on a mouse device the icon is neutral, which keeps rows of cards calm; the icon and its label carry the meaning either way.
 - The drag handle also needs a keyboard path (dnd-kit's keyboard sensor) and an announcement.
 
 ## Do / Don't

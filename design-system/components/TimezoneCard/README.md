@@ -10,7 +10,7 @@ One place's local time, date and offset, compared to the reference; the referenc
 
 ## Anatomy
 `tg-tz-card` on card glass. `__head` holds `__place` (icon + `__name`) and `__actions` (icon buttons). `__time` uses `time-xl` (36px, weight 100, tabular numbers). `__meta` is a wrap of pills: relative offset, country, zone abbreviation or `GMT+x`, weekday, and any warning.
-Modifiers: `--reference` (accent border and glow), `--dragging`, `--abbr`.
+Modifiers: `--reference` (accent border and glow), `--dragging`, `--abbr` (mono name in `abbr-text`, clock icon in `abbr`, compact TZ pill). The card itself has no hover state, because it is not clickable; its actions are.
 
 ## What you provide
 - The place (city, country, IANA zone), or an abbreviation entry.

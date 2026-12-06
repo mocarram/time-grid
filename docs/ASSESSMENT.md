@@ -93,7 +93,7 @@ All of this can go:
 
 - **Colours:** raw Tailwind palette classes in every component; `gray-*` and `slate-*` mixed; workspace colours kept alive by a Tailwind safelist.
 - **Contrast:** hint and placeholder text in `text-slate-500` measures about 2.84:1 on the input glass and 3.58:1 on a card (4.5:1 needed). The Add button's hover turns its icon white on lime, about 1.31:1.
-- **Hover-only meaning:** card actions only show their intent colour on hover. The drawer labels on `feat-theme` only appear on hover. Neither works on touch.
+- **Hover-only cues:** the drawer labels on `feat-theme` only appear on hover, so touch users cannot read what the buttons do. Card action colours are also hover-only; that is less serious, because the icons carry the meaning, but touch users never get the cue.
 - **Inconsistent abbreviation colour:** the Abbreviations tab is lime, while abbreviation entries are orange with a thick left border.
 - **Truncation:** city names are cut at 10 characters in JavaScript (`components/timezone-card.tsx:102`).
 - **Layout on phones:** the FAB cluster covers the footer on small screens and does not respect safe areas.

@@ -17,7 +17,7 @@ Use `tg-fab-cluster--fixed` in the app: it offsets by `env(safe-area-inset-*)` s
 
 ## Accessibility
 - Pad the bottom of the page by the cluster height so the last card and the footer are never hidden under it.
-- Hover scale (1.1) and icon rotation are motion: both turn off under `prefers-reduced-motion`.
+- Hover scale (1.1) and icon rotation run at `--duration-base` (300ms) and turn off under `prefers-reduced-motion`.
 
 ## Do / Don't
 - Don't add a fourth FAB. Put new actions in the speed dial.

@@ -2,10 +2,10 @@
 
 A modal on overlay glass for focused tasks and confirmations.
 
-**Status:** Existing (shadcn Dialog and AlertDialog), restyled. Adds a danger intent for destructive confirms.
+**Status:** Existing (shadcn Dialog and AlertDialog), restyled. Adds a danger tone for destructive confirms.
 
 ## Anatomy
-`tg-dialog` on `tg-glass-overlay`: `__title` (icon + title), `__body`, `__foot` (actions, right-aligned, Cancel first). The page behind is dimmed by `scrim`. `data-intent="danger"` turns the title icon red.
+`tg-dialog` on `tg-glass-overlay`: `__title` (icon + title), `__body`, `__foot` (actions, right-aligned, Cancel first). The page behind is dimmed by `scrim`. `data-tone="danger"` on the dialog turns the title icon red; its confirm button is `tg-btn--tinted` with the same tone.
 
 ## What you provide
 Title, body, actions. For destructive actions, name the thing and what goes with it ("Delete Product team and its 4 timezones?").

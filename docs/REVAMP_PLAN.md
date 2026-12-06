@@ -83,14 +83,14 @@ Each phase lists what ships and how we know it is done.
 - Detect the local zone on the client with `Intl`; stop depending on the unused `x-timezone` header.
 - Compute the GMT label at the instant; remove `offsetMinutes` from the schema, keeping migration of old data.
 - Replace JavaScript truncation with CSS ellipsis.
-- CI: keep typecheck, lint, specs, unit, build and e2e; add Playwright screenshot comparison of the home page on desktop and phone, and `design-system/scripts/check-contrast.mjs`.
+- CI: keep typecheck, lint, specs, unit, build and e2e; add Playwright screenshot comparison of the home page on desktop and phone, `design-system/scripts/check-contrast.mjs` and `design-system/scripts/lint-css.mjs`.
 
 **Done when:** a production build looks like today's app (screenshot comparison passes), and the DST test table passes.
 
 ### Phase 1: Design system in code
 
 - Generate `app/tokens.css` from `design-system/tokens.json`; map Tailwind theme keys and shadcn variables to the tokens.
-- Build the components in `design-system/components/` with `cva` variants: Button, IconButton, Pill, Tabs, GlassSurface, TimezoneCard, TimeScrubber, SearchField, ResultRow, WorkspaceSwitcher, AccountButton, Dialog, Toast, Fab, EmptyState, Skeleton, BrandHeader.
+- Build the components in `design-system/components/` with `cva` variants, one shared `tone` prop for meaning (rendered as `data-tone`) and the shared hover, pressed, focus, disabled and touch states: Button, IconButton, Pill, Tabs, GlassSurface, TimezoneCard, TimeScrubber, SearchField, ResultRow, WorkspaceSwitcher, AccountButton, Dialog, Toast, Fab, EmptyState, Skeleton, BrandHeader.
 - Self-host Inter with `next/font`.
 - Fix the items in the design system README's "Changes from the current app": contrast, hover-only colours, abbreviation orange, FAB safe areas, reduced motion.
 - Add a lint rule that bans raw palette classes outside `components/ui`, and remove the Tailwind safelist.

@@ -1,19 +1,21 @@
 # Button
 
-Text buttons in four kinds: the aqua CTA, glass (default), tinted (intent colour) and ghost.
+Text buttons in four kinds: the aqua CTA, glass (default), tinted (tone colour) and ghost.
 
 **Status:** Changed. Today buttons are `components/ui/button.tsx` (shadcn) plus hand-written class strings. This defines one set of variants for both.
 
 ## When to use
 - **CTA** (`tg-btn--cta`): the single primary action on screen. In TimeGrid that is "Add Timezone". One per view.
 - **Glass** (`tg-btn`): neutral actions. Cancel, Reset to Current Time.
-- **Tinted** (`tg-btn--tinted` + `data-intent="accent|success|danger"`): an action whose meaning is its colour. Save to Cloud, Create Workspace, Remove.
+- **Tinted** (`tg-btn--tinted` + `data-tone="accent|success|warning|danger"`): an action whose meaning is its colour. Save to Cloud, Create Workspace, Remove. Also a control that shows a value in the accent, such as the date trigger on the scrubber.
 - **Ghost** (`tg-btn--ghost`): low-emphasis dismissals. "Not Now".
 
 Sizes: `tg-btn--sm` (32px), default (40px), `tg-btn--lg` (48px).
 
 ## What you provide
-`variant`, `size`, `intent`, an optional leading icon (16px Lucide), the label, `disabled`.
+`variant`, `size`, `tone`, an optional leading icon (16px Lucide), the label, `disabled`. A glass button with a `tone` stays neutral at rest and takes the tone on hover.
+
+Hover, pressed, focus and disabled come from the shared interaction states (see the design system README), so a button never defines its own hover colour. The CTA is the one exception: its hover is `cta-hover`.
 
 ## Accessibility
 - Labels in Title Case, verb first ("Add Timezone", "Save to Cloud"). Short words such as to, of and in stay lowercase.
