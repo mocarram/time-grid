@@ -63,7 +63,7 @@ The page background is `bg` with a soft centre glow (`bg-glow`) and a diagonal g
 
 | Level | Use | Tokens |
 | --- | --- | --- |
-| Card | Timezone cards, the hours timeline | `surface-card`, `border-card`, `blur-card`, `shadow-card` |
+| Card | Timezone cards | `surface-card`, `border-card`, `blur-card`, `shadow-card` |
 | Raised | Rows and tiles inside a card or menu | `surface-raised`, `border-raised`, `blur-raised` |
 | Control | Buttons, inputs, triggers | `surface-control`, `border-control`, `blur-control` |
 | Overlay | Menus, dialogs, toasts | `surface-overlay`, `blur-raised` (more opaque so text reads over anything) |
@@ -100,7 +100,8 @@ Colour that a **person chose** is a workspace hue: `data-accent="blue"` through 
 | Success | `success`, `success-text`, `success-tint` | Share, synced, added. |
 | Warning | `warning`, `warning-text`, `warning-tint` | Clocks changing soon, offline, changes waiting to sync. |
 | Danger | `danger`, `danger-text`, `danger-tint` | Remove, delete, sync failed. |
-| Hours | `hours-work`, `hours-shoulder`, `hours-night`, `overlap` | The hours timeline: working, awake, night, shared. Lime lives here only. |
+| Hours | `hours-work`, `hours-shoulder`, `hours-night`, `overlap` | The meeting planner's hours: working, awake, night, shared. Lime lives here only. |
+| Selection | `selection`, `selection-edge` | The time chosen in the meeting planner: a clear aqua band with a solid edge. |
 
 ### Interaction states
 
@@ -236,7 +237,7 @@ Every scroll area gets a thin thumb in `scrollbar-thumb` on a clear track, set o
 - `slate-500` hint text replaced by `text-muted`; `gray-*` and `slate-*` no longer mixed.
 - FAB cluster respects safe areas and no longer covers the footer.
 - Reduced-motion support added.
-- New: DST warning pill, hours timeline, empty state, speed dial (from `feat-theme`), 12h/24h control.
+- New: DST warning pill, meeting-planner time range picker, empty state, speed dial (from `feat-theme`), 12h/24h control.
 - App icons should be redrawn in the navy and blue palette; the current ones are black and grey (`public/icon.svg`).
 
 ## Not synced from the code

@@ -90,6 +90,8 @@ const PAIRS = [
   ["accent-text-strong on pressed accent-tint", [...CARD, "accent-tint", "state-press", "accent-text-strong"], [...CARD, "accent-tint", "state-press"], 4.5],
   ["on-cta on cta", ["cta", "on-cta"], ["cta"], 4.5],
   ["on-cta on cta-hover", ["cta-hover", "on-cta"], ["cta-hover"], 4.5],
+  ["on-cta on selection-edge (range label)", ["selection-edge", "on-cta"], ["selection-edge"], 4.5],
+  ["selection-edge vs overlay (range band)", [...OVERLAY, "selection-edge"], OVERLAY, 3],
   ["on-hours-work on hours-work", [...CARD, "hours-work", "on-hours-work"], [...CARD, "hours-work"], 4.5],
   ["text on hours-shoulder", [...CARD, "hours-shoulder", "text"], [...CARD, "hours-shoulder"], 4.5],
   ["text-muted on hours-night", [...CARD, "hours-night", "text-muted"], [...CARD, "hours-night"], 4.5],

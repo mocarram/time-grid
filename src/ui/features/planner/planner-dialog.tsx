@@ -30,7 +30,7 @@ export function PlannerDialog({
         title="Find a meeting time"
         wide
         icon={<CalendarClock className="tg-icon" aria-hidden="true" />}
-        className="max-w-4xl"
+        className="max-w-[1200px]"
       >
         {open && (
           <PlannerPanel

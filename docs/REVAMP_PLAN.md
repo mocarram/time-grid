@@ -162,7 +162,7 @@ All phases below are built, tested (unit, integration and Playwright on desktop 
 The feature that makes TimeGrid more than a world clock.
 
 - **People:** a name, a place, working hours and working days. A workspace can hold places, people or both.
-- **Hours timeline** (`design-system/components/HoursTimeline`): one row per person across the Home day, toned working, awake and night, with the shared working hours outlined and the scrubber time marked.
+- **Time range picker** (`design-system/components/TimeRangePicker`): one row per person across the Home day, toned working, awake, day off and night, with the shared working hours outlined. Drag across the hours to choose a time, drag the band or its edges to move or resize it, or use the keys; each row shows that person's local time and whether it is early, late, a day off or night for them.
 - **Overlap in the domain layer:** evaluate the chosen day in 15-minute slots at real instants, so DST days are right. Rank slots by:
   1. everyone in working hours;
   2. then the fewest people outside them;

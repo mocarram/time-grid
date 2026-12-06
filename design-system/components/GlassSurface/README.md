@@ -5,7 +5,7 @@ The five translucent layers every TimeGrid surface is built from: card, raised, 
 **Status:** Changed. Consolidates `.glass`, `.glass-card`, `.glass-button` and `.glass-input` from `app/globals.css` into named levels with fixed fill, border and blur.
 
 ## When to use
-- **Card** (`tg-glass-card`): top-level content blocks. Timezone cards, the hours timeline.
+- **Card** (`tg-glass-card`): top-level content blocks. Timezone cards.
 - **Raised** (`tg-glass-raised`): rows and tiles inside a card or overlay.
 - **Control** (`tg-glass-control`): anything clickable that is not the CTA. Buttons, inputs, triggers.
 - **Overlay** (`tg-glass-overlay`): menus, dialogs, toasts, popovers. More opaque so text stays readable over busy content.

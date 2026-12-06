@@ -225,7 +225,9 @@ function Meta({
           title={
             hours === "night"
               ? "Between 10 PM and 7 AM there"
-              : "Outside working hours there"
+              : hours === "off"
+                ? "Not a working day there"
+                : "Outside working hours there"
           }
         >
           {hours === "night" ? (
@@ -233,7 +235,7 @@ function Meta({
           ) : (
             <Coffee className="tg-icon" aria-hidden="true" />
           )}
-          {hours === "night" ? "Night" : "Off hours"}
+          {hours === "night" ? "Night" : hours === "off" ? "Day off" : "Off hours"}
         </Pill>
       )}
       {reference && diff !== null && (

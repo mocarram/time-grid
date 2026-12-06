@@ -245,37 +245,50 @@ write("TimezoneCard", doc("Timezone card", `<!-- @dsCard group="Timezone" height
   </div>
 </div>`));
 
-// ---- HoursTimeline --------------------------------------------------------------
-const people = [["Dhaka", "Asia/Dhaka"], ["Dubai", "Asia/Dubai"], ["Berlin", "Europe/Berlin"], ["London", "Europe/London"]];
+// ---- TimeRangePicker -------------------------------------------------------------
+const people = [["Dhaka", "", "Asia/Dhaka"], ["Mike", "Lisbon", "Europe/Lisbon"], ["Gedas", "Berlin", "Europe/Berlin"], ["Ahmed", "Istanbul", "Europe/Istanbul"]];
 const refOff = offsetMin(REF) / 60;
-const kind = (local) => (local >= 9 && local < 17 ? "work" : (local >= 7 && local < 9) || (local >= 17 && local < 22) ? "shoulder" : "night");
-const rows = people.map(([city, tz]) => {
+const kind = (local) => (local >= 9 && local < 17 ? "work" : local >= 22 || local < 7 ? "night" : "shoulder");
+const rows = people.map(([name, city, tz]) => {
   const d = offsetMin(tz) / 60 - refOff;
   const cells = Array.from({ length: 24 }, (_, h) => {
     const local = (((h + d) % 24) + 24) % 24;
-    return { local, k: kind(local) };
+    return { local, k: kind(local), newday: local === 0 && h > 0 };
   });
-  return { city, tz, cells };
+  return { name, city, tz, d, cells };
 });
 const overlapHours = [...Array(24).keys()].filter((h) => rows.every((r) => r.cells[h].k === "work"));
 const oFrom = overlapHours[0], oTo = overlapHours[overlapHours.length - 1];
-const cursorHour = 14;
-const head = [...Array(24).keys()].map((h) => `<span class="tg-hours__hourhead">${h % 3 === 0 ? (h === 0 ? "12a" : h === 12 ? "12p" : h < 12 ? `${h}a` : `${h - 12}p`) : ""}</span>`).join("");
-write("HoursTimeline", doc("Hours timeline", `<!-- @dsCard group="Timezone" height=300 subtitle="NEW · find the hours everyone shares" -->`, `<div class="tg-stage tg-stack" style="gap:var(--space-4)">
-  <div class="tg-row" style="justify-content:space-between">
-    <span class="label">Shared working hours: <span style="color:var(--text)">${oFrom > 12 ? oFrom - 12 : oFrom} – ${oTo + 1 > 12 ? oTo + 1 - 12 : oTo + 1} PM in Dhaka</span></span>
-    <div class="tg-hours__legend">
-      <span><i class="tg-hours__swatch" style="background:var(--hours-work)"></i>Working</span>
-      <span><i class="tg-hours__swatch" style="background:var(--hours-shoulder)"></i>Awake</span>
-      <span><i class="tg-hours__swatch" style="background:var(--hours-night);outline:1px solid var(--border-raised)"></i>Night</span>
-      <span><i class="tg-hours__swatch" style="box-shadow:inset 0 0 0 2px var(--overlap)"></i>Everyone</span>
-    </div>
+const selFrom = 15, selTo = 16;
+const ap = (h) => (h % 12 || 12) + (h < 12 ? "a" : "p");
+const ticks = [...Array(24).keys()].map((h) => `<span class="tg-range__tick">${h % 3 === 0 ? ap(h) : ""}</span>`).join("");
+const local = (r, h) => { const l = (((h + r.d) % 24) + 24) % 24; return `${l % 12 || 12}:00 ${l < 12 ? "AM" : "PM"}`; };
+const n = rows.length;
+write("TimeRangePicker", doc("Time range picker", `<!-- @dsCard group="Timezone" height=430 subtitle="NEW · drag across the hours to choose a meeting time" -->`, `<div class="tg-stage tg-stack" style="gap:var(--space-4)">
+  <div class="tg-range__legend">
+    <span><i class="tg-range__swatch tg-range__swatch--work"></i>Working</span>
+    <span><i class="tg-range__swatch tg-range__swatch--shoulder"></i>Awake</span>
+    <span><i class="tg-range__swatch tg-range__swatch--off"></i>Day off</span>
+    <span><i class="tg-range__swatch tg-range__swatch--night"></i>Night</span>
+    <span><i class="tg-range__swatch tg-range__swatch--overlap"></i>Everyone working</span>
+    <span><i class="tg-range__swatch tg-range__swatch--change"></i>Clocks change</span>
   </div>
-  <div class="tg-hours" role="grid" aria-label="Hours by person, aligned to Dhaka">
-    <span class="caption" style="color:var(--text-muted)">Dhaka time</span>${head}
-${rows.map((r) => `    <div class="tg-hours__who"><span class="tg-hours__city">${r.city}</span><span class="tg-hours__local">${time(r.tz)}</span></div>${r.cells.map((c) => `<span class="tg-hours__cell tg-hours__cell--${c.k}">${c.local}</span>`).join("")}`).join("\n")}
-    <span class="tg-hours__overlap" style="grid-row:2 / ${rows.length + 2};grid-column:${oFrom + 2} / ${oTo + 3}" aria-hidden="true"></span>
-    <span class="tg-hours__cursor" style="grid-row:1 / ${rows.length + 2};grid-column:${cursorHour + 2} / ${cursorHour + 3}" aria-hidden="true"></span>
+  <div class="tg-range" style="width:calc(var(--range-left) + var(--range-cell) * 24)">
+    <div class="tg-range__ruler"><span class="tg-range__corner">Dhaka time</span>${ticks}</div>
+${rows.map((r, i) => `    <div class="tg-range__row">
+      <div class="tg-range__who">
+        <div><div class="tg-range__name">${i === 0 ? I("house") : ""}<span class="tg-range__person">${r.name}</span>${i ? `<span class="tg-range__diff">${r.d > 0 ? "+" : "−"}${Math.abs(r.d)}h</span>` : ""}</div><div class="tg-range__sub">${r.city || "Bangladesh"} · 9a–5p Mon–Fri</div></div>
+        <div class="tg-range__local"><span class="tg-range__time">${local(r, selFrom)} – ${local(r, selTo)}</span><span><span class="tg-pill tg-pill--sm" data-tone="success">Working</span> <span class="tg-range__date">Mon 7 Dec</span></span></div>
+      </div>
+      <div class="tg-range__track">${r.cells.map((c) => c.newday ? `<span class="tg-range__cell tg-range__cell--newday"><b>MON</b>7 Dec</span>` : `<span class="tg-range__cell tg-range__cell--${c.k}"><b>${c.local % 12 || 12}</b>${c.local < 12 ? "am" : "pm"}</span>`).join("")}</div>
+    </div>`).join("\n")}
+    <span class="tg-range__overlap" style="left:calc(var(--range-left) + var(--range-cell) * ${oFrom} - 2px);width:calc(var(--range-cell) * ${oTo - oFrom + 1});top:var(--range-ruler);height:calc((var(--range-row) + 1px) * ${n})" aria-hidden="true"></span>
+    <span class="tg-range__now" style="left:calc(var(--range-left) + var(--range-cell) * 14.4);top:var(--range-ruler);height:calc((var(--range-row) + 1px) * ${n})" aria-hidden="true"></span>
+    <div class="tg-range__band" tabindex="0" role="group" aria-roledescription="time range" aria-label="Chosen time: 3:00 – 4:00 PM Dhaka time" style="left:calc(var(--range-left) + var(--range-cell) * ${selFrom});width:calc(var(--range-cell) * ${selTo - selFrom});top:var(--range-ruler);height:calc((var(--range-row) + 1px) * ${n})">
+      <span class="tg-range__label">3:00 – 4:00 PM · 1 h</span>
+      <button class="tg-range__handle tg-range__handle--start" aria-label="Start, 3:00 PM"></button>
+      <button class="tg-range__handle tg-range__handle--end" aria-label="End, 4:00 PM"></button>
+    </div>
   </div>
 </div>`));
 

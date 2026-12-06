@@ -29,26 +29,78 @@ test.describe("meeting planner", () => {
     await page.getByRole("button", { name: "Find a meeting time" }).click();
   });
 
-  test("finds the shared hours, picks a time and warns about the coming clock change", async ({
+  test("opens on the best hour, and warns about the coming clock change", async ({
+    page,
+  }) => {
+    const dialog = page.getByRole("dialog", { name: "Find a meeting time" });
+    await expect(dialog.getByRole("status")).toContainText(
+      "Mon 9 Mar, 1:00 – 2:00 PM London · 1 h"
+    );
+    await expect(dialog.getByRole("status")).toContainText("Everyone working");
+    await expect(
+      dialog.getByText(/moves from 9:00 AM to 8:00 AM for New York City/)
+    ).toBeVisible();
+  });
+
+  test("drag across the hours to choose a time and see who it suits", async ({
+    page,
+  }) => {
+    const dialog = page.getByRole("dialog", { name: "Find a meeting time" });
+    const cells = dialog
+      .locator("[data-track]")
+      .first()
+      .locator(".tg-range__cell");
+    const from = await cells.nth(14).boundingBox();
+    const to = await cells.nth(17).boundingBox();
+    await page.mouse.move(from!.x + 2, from!.y + from!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to!.x + to!.width / 2, to!.y + to!.height / 2, {
+      steps: 8,
+    });
+    await page.mouse.up();
+    // 2:00 to 5:30 PM London: London and Berlin are both past their working day.
+    await expect(dialog.getByRole("status")).toContainText(
+      "2:00 – 5:30 PM London · 3 h 30 min"
+    );
+    await expect(dialog.getByRole("status")).toContainText(
+      "2 outside working hours"
+    );
+    const berlin = dialog.locator(".tg-range__row", { hasText: "Berlin" });
+    await expect(berlin.getByText("Late")).toBeVisible();
+    await expect(berlin.getByText("3:00 – 6:30 PM")).toBeVisible();
+  });
+
+  test("the keyboard moves the time, and Use this time applies it", async ({
+    page,
+  }) => {
+    const dialog = page.getByRole("dialog", { name: "Find a meeting time" });
+    await dialog.getByRole("group", { name: /Chosen time/ }).focus();
+    await page.keyboard.press("Shift+ArrowRight");
+    await expect(dialog.getByRole("status")).toContainText(
+      "2:00 – 3:00 PM London"
+    );
+    await dialog.getByRole("button", { name: "Use this time" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(
+      page.locator(".tg-tz-card--reference .tg-tz-card__time")
+    ).toHaveText("2:00 PM");
+  });
+
+  test("offers Google Calendar and Outlook links for the chosen time", async ({
     page,
   }) => {
     const dialog = page.getByRole("dialog", { name: "Find a meeting time" });
     await expect(
-      dialog.getByText("Everyone is working 1:00 PM – 4:00 PM London time.")
-    ).toBeVisible();
+      dialog.getByRole("link", { name: "Google Calendar" })
+    ).toHaveAttribute("href", /dates=20260309T130000Z\/20260309T140000Z/);
     await expect(
-      dialog.getByText(/moves from 9:00 AM to 8:00 AM for New York City/)
-    ).toBeVisible();
-    await dialog.getByRole("button", { name: "Use this time" }).first().click();
-    await expect(dialog).toBeHidden();
-    await expect(
-      page.locator(".tg-tz-card--reference .tg-tz-card__time")
-    ).toHaveText("1:00 PM");
+      dialog.getByRole("link", { name: "Outlook.com" })
+    ).toHaveAttribute("href", /startdt=2026-03-09T13%3A00%3A00.000Z/);
   });
 
   test("saves a calendar event in UTC", async ({ page }) => {
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Add to calendar" }).first().click();
+    await page.getByRole("button", { name: "Download .ics" }).click();
     const file = await download;
     expect(file.suggestedFilename()).toMatch(/\.ics$/);
     const ics = readFileSync((await file.path())!, "utf8");

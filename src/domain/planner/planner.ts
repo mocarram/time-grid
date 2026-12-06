@@ -3,7 +3,8 @@
 
 import { offsetMinutesAt, wallClockInZone } from "../timezone/offset";
 
-export type HourKind = "work" | "shoulder" | "night";
+/** Working hours; awake but outside them; a non-working day (awake); night (22:00 to 07:00). */
+export type HourKind = "work" | "shoulder" | "off" | "night";
 
 export interface Participant {
   id: string;
@@ -54,11 +55,50 @@ const weekday = (d: CalendarDay) =>
 export function kindAt(p: Participant, instant: Date): HourKind {
   const wc = wallClockInZone(instant, p.zone);
   const m = wc.hour * 60 + wc.minute;
-  if (p.workDays.includes(weekday(wc)) && m >= p.workStart && m < p.workEnd)
-    return "work";
+  const workday = p.workDays.includes(weekday(wc));
+  if (workday && m >= p.workStart && m < p.workEnd) return "work";
   if (m >= NIGHT_START || m < NIGHT_END) return "night";
-  return "shoulder";
+  return workday ? "shoulder" : "off";
 }
+
+/** How a chosen time sits with one person, worst first: night, day off, early or late. */
+export type RangeStatus = "working" | "early" | "late" | "day-off" | "night";
+
+export function statusFor(
+  p: Participant,
+  start: number,
+  end: number
+): RangeStatus {
+  let night = false;
+  let off = false;
+  let early: boolean | null = null;
+  for (let t = start; t < end; t += SLOT_MS) {
+    const k = kindAt(p, new Date(t));
+    if (k === "night") night = true;
+    else if (k === "off") off = true;
+    else if (k === "shoulder" && early === null) {
+      const wc = wallClockInZone(new Date(t), p.zone);
+      early = wc.hour * 60 + wc.minute < p.workStart;
+    }
+  }
+  if (night) return "night";
+  if (off) return "day-off";
+  if (early !== null) return early ? "early" : "late";
+  return "working";
+}
+
+/** The real hour starts of the reference zone's day: 23 or 25 on clock-change days. */
+export function hourColumns(referenceZone: string, day: CalendarDay): number[] {
+  const start = startOfDay(referenceZone, day);
+  const end = startOfDay(referenceZone, nextDay(day));
+  const cols: number[] = [];
+  for (let t = start; t < end; t += 60 * 60_000) cols.push(t);
+  return cols;
+}
+
+/** Round to the nearest 15-minute step from the start of the day. */
+export const snapToSlot = (ms: number, dayStart: number) =>
+  dayStart + Math.round((ms - dayStart) / SLOT_MS) * SLOT_MS;
 
 const sameDay = (a: CalendarDay, b: CalendarDay) =>
   a.year === b.year && a.month === b.month && a.day === b.day;

@@ -136,7 +136,7 @@
   cursor: not-allowed;
 }
 
-:is(.tg-btn, .tg-icon-btn, .tg-fab, .tg-tab, .tg-row-item, .tg-menu__item, .tg-trigger, .tg-search__input, .tg-input, .tg-choice, .tg-scrubber__thumb, .tg-calendar__day-btn):focus-visible {
+:is(.tg-btn, .tg-icon-btn, .tg-fab, .tg-tab, .tg-row-item, .tg-menu__item, .tg-trigger, .tg-search__input, .tg-input, .tg-choice, .tg-scrubber__thumb, .tg-calendar__day-btn, .tg-range__band, .tg-range__handle):focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -465,36 +465,86 @@
 }
 .tg-tz-card__meta { display: flex; flex-wrap: wrap; gap: var(--space-1-5); }
 
-/* ---------- Hours timeline -------------------------------------------- */
+/* ---------- Time range picker ------------------------------------------- */
 
-.tg-hours { display: grid; grid-template-columns: 148px repeat(24, minmax(0, 1fr)); column-gap: 2px; row-gap: var(--space-2); position: relative; align-items: center; }
-.tg-hours__hourhead { color: var(--text-muted); font: var(--type-micro); text-align: center; font-variant-numeric: tabular-nums; }
-.tg-hours__who { display: flex; flex-direction: column; min-width: 0; padding-right: var(--space-3); }
-/* When the grid scrolls sideways (phones), names stay in view. */
-.tg-hours__who, .tg-hours__corner { position: sticky; left: 0; z-index: 3; align-self: stretch; justify-content: center; background: linear-gradient(var(--surface-overlay), var(--surface-overlay)), var(--bg); }
-.tg-hours__city { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font: var(--type-label); }
-.tg-hours__local { color: var(--text-muted); font: var(--type-caption); font-variant-numeric: tabular-nums; }
-.tg-hours__cell {
-  display: grid; place-items: center;
-  height: 28px; border-radius: var(--radius-xs);
-  font: var(--type-micro); font-variant-numeric: tabular-nums;
+/* The meeting planner's board: a row per person across the reference zone's
+   day, each hour cell in that person's local time, and a band the user drags
+   (or moves with the keyboard) to choose a time. Names stay put while the
+   hours scroll sideways. Overlays are placed with the size properties below,
+   so nothing is measured in script. */
+.tg-range { position: relative; --range-cell: 44px; --range-left: 320px; --range-row: 72px; --range-ruler: 32px; }
+.tg-range__ruler, .tg-range__row { display: flex; }
+.tg-range__ruler { height: var(--range-ruler); align-items: flex-end; }
+.tg-range__corner, .tg-range__who {
+  position: sticky; left: 0; z-index: 4; flex: none; width: var(--range-left);
+  background: linear-gradient(var(--surface-overlay), var(--surface-overlay)), var(--bg);
 }
-.tg-hours__cell--night { background-color: var(--hours-night); color: var(--text-muted); }
-.tg-hours__cell--shoulder { background-color: var(--hours-shoulder); color: var(--text); }
-.tg-hours__cell--work { background-color: var(--hours-work); color: var(--on-hours-work); }
-.tg-hours__cell--weekend { background-image: repeating-linear-gradient(135deg, transparent 0 4px, var(--border-raised) 4px 5px); }
-/* Overlays are absolutely positioned grid children: they take a grid area as
-   their box (set grid-row / grid-column inline) without joining auto-placement. */
-.tg-hours__overlap {
-  position: absolute; inset: -4px -3px; z-index: 1; pointer-events: none;
-  border: 2px solid var(--overlap); border-radius: var(--radius-inner);
+.tg-range__corner { align-self: stretch; display: flex; align-items: flex-end; padding: 0 var(--space-3) var(--space-1-5); color: var(--text-muted); font: var(--type-caption); }
+.tg-range__tick { flex: none; width: var(--range-cell); padding: 0 0 var(--space-1-5) 2px; color: var(--text-muted); font: var(--type-micro); font-variant-numeric: tabular-nums; }
+.tg-range__row { height: var(--range-row); border-top: 1px solid var(--border-card); }
+.tg-range__who {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3);
+  padding: var(--space-2) var(--space-3); overflow: hidden;
 }
-.tg-hours__cursor {
-  position: absolute; top: -2px; bottom: -4px; left: -2px; z-index: 2; width: 2px;
-  border-radius: var(--radius-pill); background-color: var(--accent); pointer-events: none;
+.tg-range__name { display: flex; align-items: center; gap: var(--space-1-5); min-width: 0; }
+.tg-range__name .tg-icon { flex: none; color: var(--accent-text); }
+.tg-range__person { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font: var(--type-label); }
+.tg-range__diff { flex: none; color: var(--accent-text); font: var(--type-caption); font-variant-numeric: tabular-nums; }
+.tg-range__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font: var(--type-caption); }
+.tg-range__local { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); white-space: nowrap; }
+.tg-range__time { color: var(--text-secondary); font: var(--type-body-sm); font-variant-numeric: tabular-nums; }
+.tg-range__date { color: var(--text-muted); font: var(--type-caption); }
+.tg-range__track { display: flex; align-items: center; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.tg-range__cell {
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: calc(var(--range-cell) - 2px); height: var(--size-control-md); margin-right: 2px;
+  border-radius: var(--radius-xs); font: var(--type-micro); font-variant-numeric: tabular-nums;
 }
-.tg-hours__legend { display: flex; flex-wrap: wrap; gap: var(--space-4); color: var(--text-muted); font: var(--type-caption); }
-.tg-hours__swatch { display: inline-block; width: var(--size-icon-sm); height: var(--size-icon-sm); margin-right: var(--space-1-5); border-radius: var(--radius-xs); vertical-align: -2px; }
+.tg-range__cell b { font: var(--type-caption); }
+.tg-range__cell--work { background-color: var(--hours-work); color: var(--on-hours-work); }
+.tg-range__cell--shoulder { background-color: var(--hours-shoulder); color: var(--text); }
+.tg-range__cell--off { background-color: var(--hours-shoulder); background-image: repeating-linear-gradient(135deg, transparent 0 4px, var(--border-control) 4px 5px); color: var(--text); }
+.tg-range__cell--night { background-color: var(--hours-night); color: var(--text-muted); }
+.tg-range__cell--newday { background-color: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent-tint-border); color: var(--accent-text-strong); }
+.tg-range__cell--change { box-shadow: inset 0 -3px 0 var(--warning-text); }
+.tg-range__overlap { position: absolute; z-index: 1; border: 2px dashed var(--overlap); border-radius: var(--radius-inner); pointer-events: none; }
+.tg-range__now { position: absolute; z-index: 2; width: 2px; border-radius: var(--radius-pill); background-color: var(--accent); pointer-events: none; }
+.tg-range__band {
+  position: absolute; z-index: 3; box-sizing: border-box;
+  border: 2px solid var(--selection-edge); border-radius: var(--radius-control);
+  background-color: var(--selection); box-shadow: var(--shadow-card);
+  cursor: grab; touch-action: none;
+  /* Own layer: moving it repaints the band, not everyone's hours under it. */
+  will-change: transform;
+}
+.tg-range__band[data-dragging] { cursor: grabbing; }
+.tg-range__label {
+  position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, calc(-1 * var(--space-1-5)));
+  padding: 2px var(--space-2); border-radius: var(--radius-inner);
+  background-color: var(--selection-edge); color: var(--on-cta); font: var(--type-caption); white-space: nowrap; pointer-events: none;
+}
+.tg-range__handle {
+  position: absolute; top: 50%; width: 14px; height: var(--size-control-md); margin-top: calc(var(--size-control-md) / -2); padding: 0;
+  border: 2px solid var(--selection-edge); border-radius: var(--radius-pill); background-color: var(--bg); cursor: ew-resize; touch-action: none;
+}
+/* A 44px target around the slim handle. */
+.tg-range__handle::before { content: ""; position: absolute; inset: -2px -15px; }
+.tg-range__handle--start { left: -9px; }
+.tg-range__handle--end { right: -9px; }
+.tg-range__legend { display: flex; flex-wrap: wrap; gap: var(--space-4); color: var(--text-muted); font: var(--type-caption); }
+.tg-range__swatch { display: inline-block; width: var(--size-icon-sm); height: var(--size-icon-sm); margin-right: var(--space-1-5); border-radius: var(--radius-xs); vertical-align: -2px; }
+.tg-range__swatch--work { background-color: var(--hours-work); }
+.tg-range__swatch--shoulder { background-color: var(--hours-shoulder); }
+.tg-range__swatch--off { background-color: var(--hours-shoulder); background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--border-control) 3px 4px); }
+.tg-range__swatch--night { background-color: var(--hours-night); box-shadow: inset 0 0 0 1px var(--border-raised); }
+.tg-range__swatch--overlap { box-shadow: inset 0 0 0 2px var(--overlap); }
+.tg-range__swatch--change { background-color: var(--surface-raised); box-shadow: inset 0 -3px 0 var(--warning-text); }
+@media (max-width: 639px) {
+  .tg-range { --range-cell: 38px; --range-left: 152px; --range-row: 92px; }
+  .tg-range__who { grid-template-columns: minmax(0, 1fr); row-gap: 2px; align-content: center; }
+  .tg-range__local { align-items: flex-start; }
+  .tg-range__date { display: none; }
+}
 
 /* ---------- Result row ------------------------------------------------ */
 
@@ -692,6 +742,7 @@ select.tg-input { appearance: none; padding-right: var(--space-8); cursor: point
 @media (prefers-reduced-motion: reduce) {
   :root { --duration-base: 0ms; --duration-slow: 0ms; }
   .tg-fab:hover, .tg-tz-card--dragging { transform: none; }
+  .tg-range__band { transition: none; }
   .tg-fab--cta:hover .tg-icon, .tg-fab--share:hover .tg-icon, .tg-fab--menu[aria-expanded="true"] .tg-icon { transform: none; }
   .tg-skeleton { animation: none; }
 }

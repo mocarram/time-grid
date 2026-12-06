@@ -1,11 +1,14 @@
 import { buildIcs, escapeText, foldLine } from "@domain/planner/ics";
 import {
   bestSlots,
+  hourColumns,
   kindAt,
   type Participant,
   planDay,
   sharedWindows,
+  snapToSlot,
   startOfDay,
+  statusFor,
   WEEKDAYS,
   weeklyChanges,
 } from "@domain/planner/planner";
@@ -87,7 +90,8 @@ describe("planDay and kinds", () => {
     expect(kindAt(p, new Date(utc("2026-06-01T04:00:00Z")))).toBe("work"); // Mon 10:00
     expect(kindAt(p, new Date(utc("2026-06-01T13:00:00Z")))).toBe("shoulder"); // Mon 19:00
     expect(kindAt(p, new Date(utc("2026-06-01T18:00:00Z")))).toBe("night"); // Tue 00:00
-    expect(kindAt(p, new Date(utc("2026-06-07T04:00:00Z")))).toBe("shoulder"); // Sun 10:00, not a workday
+    expect(kindAt(p, new Date(utc("2026-06-07T04:00:00Z")))).toBe("off"); // Sun 10:00, not a workday
+    expect(kindAt(p, new Date(utc("2026-06-06T18:00:00Z")))).toBe("night"); // Sun 00:00: night wins over a day off
   });
 
   it("finds no shared window when there is none (negative)", () => {
@@ -213,5 +217,41 @@ describe("ics", () => {
     for (const line of folded.split("\r\n"))
       expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
     expect(folded.replace(/\r\n /g, "")).toBe(`SUMMARY:${"é".repeat(80)}`);
+  });
+});
+
+describe("statusFor and hour columns", () => {
+  const dhaka = person("Dhaka", "Asia/Dhaka", WEEKDAYS);
+  const range = (fromIso: string, hours: number) =>
+    [utc(fromIso), utc(fromIso) + hours * 3_600_000] as const;
+
+  it("names how a time sits with someone", () => {
+    expect(statusFor(dhaka, ...range("2026-06-01T04:00:00Z", 1))).toBe(
+      "working"
+    ); // Mon 10-11
+    expect(statusFor(dhaka, ...range("2026-06-01T02:00:00Z", 1))).toBe("early"); // Mon 8-9
+    expect(statusFor(dhaka, ...range("2026-06-01T10:30:00Z", 1))).toBe("late"); // Mon 16:30-17:30
+    expect(statusFor(dhaka, ...range("2026-06-07T04:00:00Z", 1))).toBe(
+      "day-off"
+    ); // Sun 10-11
+    expect(statusFor(dhaka, ...range("2026-06-01T15:30:00Z", 1))).toBe("night"); // Mon 21:30-22:30
+  });
+
+  it("counts real hours on clock-change days (dst)", () => {
+    expect(
+      hourColumns("Europe/London", { year: 2026, month: 3, day: 29 })
+    ).toHaveLength(23);
+    expect(
+      hourColumns("Europe/London", { year: 2026, month: 10, day: 25 })
+    ).toHaveLength(25);
+    expect(
+      hourColumns("Asia/Dhaka", { year: 2026, month: 3, day: 29 })
+    ).toHaveLength(24);
+  });
+
+  it("snaps to 15-minute steps (edge)", () => {
+    const start = utc("2026-06-01T00:00:00Z");
+    expect(snapToSlot(start + 7 * 60_000, start) - start).toBe(0);
+    expect(snapToSlot(start + 8 * 60_000, start) - start).toBe(15 * 60_000);
   });
 });
