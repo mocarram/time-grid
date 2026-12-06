@@ -91,6 +91,15 @@
     "@types/react-dom": "19.3.0",
     "@types/ioredis-mock": {
       "ioredis": "$ioredis"
+    },
+    "eslint-plugin-react": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
     }
   }
 }

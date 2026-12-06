@@ -38,6 +38,13 @@ Kinde needs `KINDE_ISSUER_URL`, `KINDE_CLIENT_ID`, `KINDE_CLIENT_SECRET` and
 `npm run dev` and `npm run build` first generate `design-system/tokens.css`
 from `design-system/tokens.json`.
 
+`package.json` overrides let the React, import and jsx-a11y plugins that
+`eslint-config-next` brings use ESLint 10: their latest releases declare
+ESLint 9 at most. The rules Next turns on run fine on ESLint 10, but
+`import/order` and the React spacing rules (`jsx-equals-spacing`,
+`jsx-tag-spacing`, `jsx-curly-spacing`, `jsx-one-expression-per-line`) crash
+on it, so leave those off until the plugins catch up.
+
 ## Architecture
 
 See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for a tour of the layers.
