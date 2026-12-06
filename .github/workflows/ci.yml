@@ -22,6 +22,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run specs:check
+      # Design system: CSS lint (tokens only, known classes and tones) and contrast.
+      - run: npm run ds:check
       - run: npm run test:cov
 
   build:
@@ -65,6 +67,13 @@ jobs:
       - run: npm run test:e2e
         env:
           CI: "true"
+          # next start reads these at runtime too.
+          KINDE_CLIENT_ID: ci
+          KINDE_CLIENT_SECRET: ci
+          KINDE_ISSUER_URL: https://example.kinde.com
+          KINDE_SITE_URL: http://localhost:3000
+          KINDE_POST_LOGOUT_REDIRECT_URL: http://localhost:3000
+          KINDE_POST_LOGIN_REDIRECT_URL: http://localhost:3000
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

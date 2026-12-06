@@ -24,7 +24,12 @@ The app boots without any environment variables. To enable cloud sync, copy
 | `npm run test:cov` | Tests with coverage thresholds |
 | `npm run test:e2e` | Playwright end-to-end |
 | `npm run specs:check` | Spec coverage smoke check |
-| `npm run verify` | typecheck + lint + tests + specs |
+| `npm run ds:check` | Design-system CSS lint and colour-contrast check |
+| `npm run ds:previews` | Rebuild the design-system preview pages |
+| `npm run verify` | typecheck + lint + tests + specs + design system |
+
+`npm run dev` and `npm run build` first generate `design-system/tokens.css`
+from `design-system/tokens.json`.
 
 ## Architecture
 
@@ -40,8 +45,10 @@ src/
   ui/features/        App-specific React components
   config/             Constants, limits, palette
   data/               Static datasets (cities, abbreviations)
+design-system/        Tokens, component CSS, guidelines and previews (see its README)
 specs/                Behavioral contract — Gherkin scenarios
 tests/                Unit, integration, and end-to-end tests
+docs/                 Assessment and revamp plan
 ```
 
 ## Specs
@@ -81,7 +88,10 @@ and the client surfaces a typed conflict event the UI can resolve as
 
 ## Tech stack
 
-Next.js 15 · React 18 · TypeScript 5.9 (strict + `noUncheckedIndexedAccess`) ·
-Tailwind · shadcn/ui primitives · Zustand · Zod · Intl ·
+Next.js 16 (Turbopack) · React 19 · TypeScript 6.0 (strict + `noUncheckedIndexedAccess`) ·
+Tailwind CSS 4 · TimeGrid design system · shadcn/ui primitives · Zustand · Zod 4 · Intl ·
 dnd-kit · Kinde · ioredis · Vitest · React Testing Library · MSW · Playwright ·
 axe-playwright · fast-check · Lucide icons.
+
+TypeScript stays on 6.0 although 7.0 is out: typescript-eslint and
+eslint-config-next support TypeScript below 6.1 only.

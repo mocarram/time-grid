@@ -8,7 +8,7 @@ This plan builds on `docs/ASSESSMENT.md` and the design system in `design-system
 
 These change what gets built. My recommendation is first in each.
 
-1. **Base branch.** Build on `claude/refactor-app-testing-jdXc8` and bring main's latest commit across (recommended): it already has DST-correct domain code, the layered structure, 168 tests, CI, and migration of existing `localStorage` data. The alternative is to fix `main` in place, which means redoing most of that work.
+1. ~~**Base branch.**~~ **Decided (6 Dec 2026): the refactor branch is the base.** It is merged into `claude/stoic-bardeen-pc61fa` and Phase 0 is done.
 2. **Accounts and sync.** Keep Kinde sign-in and Redis sync as optional (recommended): the app works fully signed out, and sign-in only adds sync across devices. The alternative is to drop accounts and rely on export/import and share links, which removes a server, a database and a privacy surface.
 3. **"Reference" or "Home".** The base zone is called "reference" in the code and tooltips but drawn with a house icon. Pick one word for the UI. I lean towards **Home**, as in "the zone everything is compared against", but either works if used everywhere.
 4. **Light theme.** `daylight` exists as a draft in the tokens. Ship it after a design pass (recommended), or drop it and stay dark only.
@@ -76,23 +76,28 @@ Across all server code: validate environment variables with Zod at startup, conn
 
 Each phase lists what ships and how we know it is done.
 
-### Phase 0: Stabilise on the refactor branch
+### Phase 0: Stabilise on the refactor branch (done)
 
-- Bring `main`'s commit `9e2e688` across for its add-timezone dialog restyle. The Add button itself takes the aqua `cta` token in Phase 1 (lime is now reserved for working hours).
-- Add `./src/**/*` to Tailwind `content`.
-- Detect the local zone on the client with `Intl`; stop depending on the unused `x-timezone` header.
-- Compute the GMT label at the instant; remove `offsetMinutes` from the schema, keeping migration of old data.
-- Replace JavaScript truncation with CSS ellipsis.
-- CI: keep typecheck, lint, specs, unit, build and e2e; add Playwright screenshot comparison of the home page on desktop and phone, `design-system/scripts/check-contrast.mjs` and `design-system/scripts/lint-css.mjs`.
+- [x] Merge the refactor branch; main's lime commit is superseded (the Add button is the aqua design-system CTA, the old dialog is replaced by the refactor's).
+- [x] Tailwind scans `src/`. (Since Tailwind 4, sources are detected automatically.)
+- [x] Local zone from the browser first, no request when it is known (spec 05 updated).
+- [x] GMT label computed at the instant shown. Still to do: drop `offsetMinutes` from the schema, keeping migration of old data.
+- [x] City names truncate with CSS (spec 10 updated).
+- [x] CI also runs `npm run ds:check`; a style-guard e2e test (`tests/e2e/styles.spec.ts`) fails on an unstyled build. Pixel screenshot baselines were left out on purpose: fonts render differently between machines, so they flake; computed-style checks catch the same failure.
 
-**Done when:** a production build looks like today's app (screenshot comparison passes), and the DST test table passes.
+### Phase 0.5: Latest platform and performance (done)
+
+- [x] Next.js 16 (Turbopack, `proxy.ts`), React 19, Tailwind CSS 4, ESLint 10, Zod 4, Vitest 5, MSW 3, Playwright 1.65 and the rest to latest. TypeScript is 6.0: the lint tooling does not support 7 yet.
+- [x] 28 unused production dependencies removed (57 to 29).
+- [x] Server-rendered page shell, deferred card rendering while scrubbing, cached Intl formatters, date picker and Add dialog loaded on demand. LCP 3.3 s to 0.91 s; scrubbing p75 about 4x faster. Details and numbers: `ARCHITECTURE.md`, "Rendering and performance".
+- Next: move client-side validation to `zod/mini` (about 33 KB gzipped of Zod on the client today), then re-measure.
 
 ### Phase 1: Design system in code
 
-- Done: the design system is wired in. `tokens.css` is generated from `design-system/tokens.json` before every dev and build, `tokens.css` and `bundle.css` are imported in `app/layout.tsx`, Tailwind loads `design-system/tailwind-preset.ts`, and `npm run ds:check` lints the app as well as the system. The home page renders pixel-identical to before.
+- Done: the design system is wired in. `tokens.css` is generated from `design-system/tokens.json` before every dev and build; `app/globals.css` imports it and `bundle.css` into cascade layers; Tailwind loads `design-system/tailwind-preset.ts` through `@config`; and `npm run ds:check` lints the app as well as the system. The Add and Share buttons already use the design-system FAB.
 - Map the shadcn variables onto the tokens.
 - Build the components in `design-system/components/` with `cva` variants, one shared `tone` prop for meaning (rendered as `data-tone`) and the shared hover, pressed, focus, disabled and touch states: Button, IconButton, Pill, Tabs, GlassSurface, TimezoneCard, TimeScrubber, SearchField, ResultRow, WorkspaceSwitcher, AccountButton, Dialog, Toast, Fab, EmptyState, Skeleton, BrandHeader.
-- Self-host Inter with `next/font`.
+- Done: Inter is self-hosted by `next/font`, and `--font-sans` points at it.
 - Fix the items in the design system README's "Changes from the current app": contrast, hover-only colours, abbreviation orange, FAB safe areas, reduced motion.
 - Add a lint rule that bans raw palette classes outside `components/ui`, and remove the Tailwind safelist.
 

@@ -99,7 +99,7 @@ for one release, then sunset.
 
 - `lib/timezone-utils.ts` (759 LOC) → split into `src/domain/timezone/{iana,offset,format,abbreviation}.ts` and `src/data/{abbreviations,popular-cities,timezone-country}.ts`
 - `lib/workspace-utils.ts` (157 LOC) → `src/domain/workspace/operations.ts` (Result-typed)
-- `app/page.tsx` (798 LOC) → 200 LOC of pure composition
+- `app/page.tsx` (798 LOC) → a Server Component shell; the interactive app is `src/ui/features/world-clock.tsx`
 - `components/add-timezone-dialog.tsx` (489 LOC) → 250 LOC, store-aware, with abort + Zod
 - `components/manage-workspaces-dialog.tsx` (362 LOC) → 270 LOC, type-safe icons (no `as any`)
 - `hooks/use-workspaces.ts`, `use-auth-sync.ts`, `use-url-state.ts` → replaced by Zustand stores + thin hooks
@@ -107,3 +107,32 @@ for one release, then sunset.
 - 4 unused shadcn primitives (carousel, chart, drawer, input-otp, etc.)
 - `Math.random()`-based ids → `crypto.randomUUID()`
 - `(LucideIcons as any)[name]` → typed icon registry
+
+## Rendering and performance
+
+- **Server shell, client app.** `app/page.tsx` is a Server Component: the
+  background, header and footer are in the HTML, so the first paint is the
+  real page and the heading (the LCP element) needs no JavaScript.
+  `WorldClock` hydrates inside it, showing a skeleton with the same layout
+  until the stores are ready.
+- **Scrubbing.** The slider and the reference card follow `instantUtc`
+  immediately; the other cards follow `useDeferredValue(instantUtc)` inside
+  the memoised `TimezoneGrid`, so React renders them in an interruptible
+  background pass. Handlers passed to the grid are stable (`useCallback`).
+- **Intl is expensive to construct.** Formatters are cached per zone
+  (`offset.ts`, `abbreviation.ts`); never create one inside a render path.
+- **Load on demand.** The date picker and the Add Timezone dialog body are
+  `next/dynamic` imports, preloaded on hover or focus of their trigger.
+- **No z-index on `<main>`.** It would create a stacking context and the
+  footer would cover the floating buttons rendered inside it
+  (`tests/e2e/actions.spec.ts` guards this).
+- **Not enabled: the React Compiler.** Tried with Next 16; it crashed the app
+  at runtime (minified React error #311) and did not improve load. Revisit
+  when the stores are read through named hooks.
+
+Measured on this setup (Lighthouse mobile, median of 5; scrubbing 12 cards at
+4x CPU throttling): LCP 0.91 s, TBT about 340 ms, CLS 0, about 287 KB of
+JavaScript; scrubbing p75 about 32 ms with no long tasks. The next lever is
+client JavaScript: Zod 4 is about 33 KB gzipped on the client (`zod/mini`
+would cut most of it) and Kinde about 17 KB.
+

@@ -192,8 +192,8 @@ This folder lives at the root of the app's repository and **is** the app's desig
 | Layer | Where | How |
 | --- | --- | --- |
 | Tokens | `design-system/tokens.json` → `design-system/tokens.css` | `npm run ds:tokens`, run automatically by `predev` and `prebuild`. |
-| Component styles | `design-system/components/bundle.css` | Imported in `app/layout.tsx` after `globals.css`: Tailwind's reset styles `[type="button"]`, which has the same specificity as a component class, so the components must come after it. |
-| Tailwind | `design-system/tailwind-preset.ts` | `presets: [designSystem]` in `tailwind.config.ts`. Utilities use the `tg` prefix; spacing stays Tailwind's own numbers, which equal the space tokens (1, 1.5, 2, 3, 4, 6, 8, 12). |
+| Component styles | `design-system/components/bundle.css` | Imported by `app/globals.css` into the `components` cascade layer: above Tailwind's reset (`base`), below its utilities, so a utility can still adjust a component. Tokens go into the `theme` layer. |
+| Tailwind (v4) | `design-system/tailwind-preset.ts` | `presets: [designSystem]` in `tailwind.config.ts`, loaded by `@config` in `globals.css`. Utilities use the `tg` prefix; spacing stays Tailwind's own numbers, which equal the space tokens (1, 1.5, 2, 3, 4, 6, 8, 12). |
 | Types | `design-system/index.ts` | `import type { Tone } from "@/design-system"` in components. |
 | Font | `app/layout.tsx`, `app/globals.css` | `next/font` self-hosts Inter and exposes it as `--font-inter`; `globals.css` points `--font-sans` at it. |
 | Theme | `<html data-theme="midnight">` | Switching themes is changing that attribute. |
