@@ -98,8 +98,7 @@ export function RangePicker({
   const [dragging, setDragging] = useState(false);
   const n = rows.length;
   const hours = (ms: number) => (ms - dayStart) / HOUR;
-  const at = (h: number) =>
-    `calc(var(--range-left) + var(--range-cell) * ${h})`;
+  const at = (h: number) => `calc(var(--range-cell) * ${h})`;
   const span: CSSProperties = {
     top: "var(--range-ruler)",
     height: `calc((var(--range-row) + 1px) * ${n})`,
@@ -124,8 +123,8 @@ export function RangePicker({
       })
     );
 
-  // The time under the pointer, from the first track's box (so scrolling and
-  // the sticky name column need no bookkeeping).
+  // The time under the pointer, from the first track's box (so scrolling
+  // needs no bookkeeping).
   const msAt = (clientX: number) => {
     const track = board.current?.querySelector<HTMLElement>("[data-track]");
     if (!track) return dayStart;
@@ -257,12 +256,11 @@ export function RangePicker({
     const el = scroller.current;
     const b = board.current;
     if (!el || !b || el.scrollWidth <= el.clientWidth) return;
-    const css = getComputedStyle(b);
-    const cell = parseFloat(css.getPropertyValue("--range-cell")) || 44;
-    const left = parseFloat(css.getPropertyValue("--range-left")) || 0;
-    // Centre the chosen time in the hours that show beside the names.
+    const cell =
+      parseFloat(getComputedStyle(b).getPropertyValue("--range-cell")) || 44;
+    // Centre the chosen time in the hours area.
     const middle = (((range.start + range.end) / 2 - dayStart) / HOUR) * cell;
-    el.scrollLeft = Math.max(0, middle - (el.clientWidth - left) / 2);
+    el.scrollLeft = Math.max(0, middle - el.clientWidth / 2);
     // Only when the day changes, not while the user drags.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dayStart]);
@@ -272,34 +270,11 @@ export function RangePicker({
   const windows = sharedWindows(slots);
 
   return (
-    <div ref={scroller} className="tg-scroll overflow-x-auto pb-2">
-      <div
-        ref={board}
-        className="tg-range"
-        style={{
-          width: `calc(var(--range-left) + var(--range-cell) * ${columns.length} + 8px)`,
-        }}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-      >
-        <div className="tg-range__ruler" aria-hidden="true">
-          <span className="tg-range__corner">{referenceCity} time</span>
-          {columns.map((c, i) => {
-            const h = wallClockInZone(new Date(c), reference.zone).hour;
-            return (
-              <span key={c} className="tg-range__tick">
-                {i % 3 === 0
-                  ? hour12
-                    ? `${h % 12 || 12}${h < 12 ? "a" : "p"}`
-                    : String(h).padStart(2, "0")
-                  : ""}
-              </span>
-            );
-          })}
-        </div>
-
+    <div className="tg-range">
+      <div className="tg-range__names">
+        <span className="tg-range__corner" aria-hidden="true">
+          {referenceCity} time
+        </span>
         {rows.map((row, i) => {
           const status = STATUS[statusFor(row.person, range.start, range.end)];
           const diff =
@@ -311,100 +286,132 @@ export function RangePicker({
                   new Date(range.start)
                 );
           return (
-            <div key={row.person.id} className="tg-range__row">
-              <div className="tg-range__who">
-                <div className="min-w-0">
-                  <div className="tg-range__name">
-                    {i === 0 && (
-                      <House className="tg-icon" aria-label="Reference" />
-                    )}
-                    <span className="tg-range__person" title={row.title}>
-                      {row.title}
+            <div key={row.person.id} className="tg-range__who">
+              <div className="min-w-0">
+                <div className="tg-range__name">
+                  {i === 0 && (
+                    <House className="tg-icon" aria-label="Reference" />
+                  )}
+                  <span className="tg-range__person" title={row.title}>
+                    {row.title}
+                  </span>
+                  {diff !== null && (
+                    <span className="tg-range__diff">
+                      {formatOffsetDifference(diff)}
                     </span>
-                    {diff !== null && (
-                      <span className="tg-range__diff">
-                        {formatOffsetDifference(diff)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="tg-range__sub" title={row.sub}>
-                    {row.sub}
-                  </div>
+                  )}
                 </div>
-                <div className="tg-range__local">
-                  <span className="tg-range__time">
-                    {formatRange(
-                      range.start,
-                      range.end,
-                      row.person.zone,
-                      hour12
-                    )}
-                  </span>
-                  <span>
-                    <Pill size="sm" tone={status.tone}>
-                      {status.text}
-                    </Pill>{" "}
-                    <span className="tg-range__date">
-                      {formatDay(range.start, row.person.zone)}
-                    </span>
-                  </span>
+                <div className="tg-range__sub" title={row.sub}>
+                  {row.sub}
                 </div>
               </div>
-              <Track person={row.person} columns={columns} hour12={hour12} />
+              <div className="tg-range__local">
+                <span className="tg-range__time">
+                  {formatRange(range.start, range.end, row.person.zone, hour12)}
+                </span>
+                <span>
+                  <Pill size="sm" tone={status.tone}>
+                    {status.text}
+                  </Pill>{" "}
+                  <span className="tg-range__date">
+                    {formatDay(range.start, row.person.zone)}
+                  </span>
+                </span>
+              </div>
             </div>
           );
         })}
+      </div>
 
-        {windows.map(w => (
-          <span
-            key={w.start}
-            className="tg-range__overlap"
+      <div ref={scroller} className="tg-range__hours tg-scroll">
+        <div
+          ref={board}
+          className="tg-range__board"
+          style={{
+            width: `calc(var(--range-cell) * ${columns.length} + 8px)`,
+          }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        >
+          <div className="tg-range__ruler" aria-hidden="true">
+            {columns.map((c, i) => {
+              const h = wallClockInZone(new Date(c), reference.zone).hour;
+              return (
+                <span key={c} className="tg-range__tick">
+                  {i % 3 === 0
+                    ? hour12
+                      ? `${h % 12 || 12}${h < 12 ? "a" : "p"}`
+                      : String(h).padStart(2, "0")
+                    : ""}
+                </span>
+              );
+            })}
+          </div>
+
+          {/* Each person's hours; their names column says the same in words. */}
+          {rows.map(row => (
+            <div
+              key={row.person.id}
+              className="tg-range__row"
+              aria-hidden="true"
+            >
+              <Track person={row.person} columns={columns} hour12={hour12} />
+            </div>
+          ))}
+
+          {windows.map(w => (
+            <span
+              key={w.start}
+              className="tg-range__overlap"
+              style={{
+                ...span,
+                left: `calc(${at(hours(w.start))} - 2px)`,
+                width: `calc(var(--range-cell) * ${hours(w.end) - hours(w.start)})`,
+              }}
+              aria-hidden="true"
+            />
+          ))}
+          {now >= dayStart && now < dayEnd && (
+            <span
+              className="tg-range__now"
+              style={{ ...span, left: at(hours(now)) }}
+              aria-hidden="true"
+            />
+          )}
+          <div
+            data-band=""
+            data-dragging={dragging ? "" : undefined}
+            className="tg-range__band"
+            tabIndex={0}
+            role="group"
+            aria-roledescription="time range"
+            aria-label={`Chosen time: ${label}, ${referenceCity} time. Arrow keys move it; with Shift, by an hour.`}
             style={{
               ...span,
-              left: `calc(${at(hours(w.start))} - 2px)`,
-              width: `calc(var(--range-cell) * ${hours(w.end) - hours(w.start)})`,
+              left: at(hours(range.start)),
+              width: `calc(var(--range-cell) * ${hours(range.end) - hours(range.start)})`,
+              transition: dragging ? "none" : undefined,
             }}
-            aria-hidden="true"
-          />
-        ))}
-        {now >= dayStart && now < dayEnd && (
-          <span
-            className="tg-range__now"
-            style={{ ...span, left: at(hours(now)) }}
-            aria-hidden="true"
-          />
-        )}
-        <div
-          data-band=""
-          data-dragging={dragging ? "" : undefined}
-          className="tg-range__band"
-          tabIndex={0}
-          role="group"
-          aria-roledescription="time range"
-          aria-label={`Chosen time: ${label}, ${referenceCity} time. Arrow keys move it; with Shift, by an hour.`}
-          style={{
-            ...span,
-            left: at(hours(range.start)),
-            width: `calc(var(--range-cell) * ${hours(range.end) - hours(range.start)})`,
-            transition: dragging ? "none" : undefined,
-          }}
-          onKeyDown={onKeyDown}
-        >
-          <span className="tg-range__label" aria-hidden="true">
-            {label}
-          </span>
-          <button
-            type="button"
-            data-edge="start"
-            className="tg-range__handle tg-range__handle--start"
-            aria-label={`Start, ${formatTimeInZone(new Date(range.start), reference.zone, { hour12 })}. Arrow keys change it`}
-          />
-          <button
-            type="button"
-            data-edge="end"
-            className="tg-range__handle tg-range__handle--end"
-            aria-label={`End, ${formatTimeInZone(new Date(range.end), reference.zone, { hour12 })}. Arrow keys change it`}
-          />
+            onKeyDown={onKeyDown}
+          >
+            <span className="tg-range__label" aria-hidden="true">
+              {label}
+            </span>
+            <button
+              type="button"
+              data-edge="start"
+              className="tg-range__handle tg-range__handle--start"
+              aria-label={`Start, ${formatTimeInZone(new Date(range.start), reference.zone, { hour12 })}. Arrow keys change it`}
+            />
+            <button
+              type="button"
+              data-edge="end"
+              className="tg-range__handle tg-range__handle--end"
+              aria-label={`End, ${formatTimeInZone(new Date(range.end), reference.zone, { hour12 })}. Arrow keys change it`}
+            />
+          </div>
         </div>
       </div>
     </div>

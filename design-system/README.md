@@ -67,6 +67,7 @@ The page background is `bg` with a soft centre glow (`bg-glow`) and a diagonal g
 | Raised | Rows and tiles inside a card or menu | `surface-raised`, `border-raised`, `blur-raised` |
 | Control | Buttons, inputs, triggers | `surface-control`, `border-control`, `blur-control` |
 | Overlay | Menus, dialogs, toasts | `surface-overlay`, `blur-raised` (more opaque so text reads over anything) |
+| Panel | A column set into a dialog: the meeting planner's names | `surface-panel` (raised is too faint on a dialog) |
 | Chip | Meta pills | `surface-chip`, `border-chip`, `blur-chip` |
 
 Do not stack more than two levels.

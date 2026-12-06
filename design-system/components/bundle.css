@@ -472,19 +472,24 @@
    (or moves with the keyboard) to choose a time. Names stay put while the
    hours scroll sideways. Overlays are placed with the size properties below,
    so nothing is measured in script. */
-.tg-range { position: relative; --range-cell: 44px; --range-left: 320px; --range-row: 72px; --range-ruler: 32px; }
+.tg-range { display: flex; align-items: flex-start; --range-cell: 44px; --range-left: 320px; --range-row: 72px; --range-ruler: 32px; }
+/* The names stay put on their own panel; only the hours scroll, so the
+   scrollbar runs under the hours alone. */
+.tg-range__names {
+  flex: none; width: var(--range-left); margin-right: var(--space-1-5);
+  border-top-left-radius: var(--radius-control); border-bottom-left-radius: var(--radius-control);
+  background-color: var(--surface-panel);
+}
+.tg-range__hours { flex: 1; min-width: 0; overflow-x: auto; padding-bottom: var(--space-2); }
+.tg-range__board { position: relative; }
 .tg-range__ruler, .tg-range__row { display: flex; }
 .tg-range__ruler { height: var(--range-ruler); align-items: flex-end; }
-.tg-range__corner, .tg-range__who {
-  position: sticky; left: 0; z-index: 4; flex: none; width: var(--range-left);
-  background: linear-gradient(var(--surface-overlay), var(--surface-overlay)), var(--bg);
-}
-.tg-range__corner { align-self: stretch; display: flex; align-items: flex-end; padding: 0 var(--space-3) var(--space-1-5); color: var(--text-muted); font: var(--type-caption); }
+.tg-range__corner { height: var(--range-ruler); display: flex; align-items: flex-end; padding: 0 var(--space-3) var(--space-1-5); color: var(--text-muted); font: var(--type-caption); }
 .tg-range__tick { flex: none; width: var(--range-cell); padding: 0 0 var(--space-1-5) 2px; color: var(--text-muted); font: var(--type-micro); font-variant-numeric: tabular-nums; }
 .tg-range__row { height: var(--range-row); border-top: 1px solid var(--border-card); }
 .tg-range__who {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3);
-  padding: var(--space-2) var(--space-3); overflow: hidden;
+  height: var(--range-row); padding: var(--space-2) var(--space-3); border-top: 1px solid var(--border-card); overflow: hidden;
 }
 .tg-range__name { display: flex; align-items: center; gap: var(--space-1-5); min-width: 0; }
 .tg-range__name .tg-icon { flex: none; color: var(--accent-text); }

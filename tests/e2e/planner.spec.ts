@@ -65,7 +65,7 @@ test.describe("meeting planner", () => {
     await expect(dialog.getByRole("status")).toContainText(
       "2 outside working hours"
     );
-    const berlin = dialog.locator(".tg-range__row", { hasText: "Berlin" });
+    const berlin = dialog.locator(".tg-range__who", { hasText: "Berlin" });
     await expect(berlin.getByText("Late")).toBeVisible();
     await expect(berlin.getByText("3:00 – 6:30 PM")).toBeVisible();
   });

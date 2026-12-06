@@ -273,21 +273,26 @@ write("TimeRangePicker", doc("Time range picker", `<!-- @dsCard group="Timezone"
     <span><i class="tg-range__swatch tg-range__swatch--overlap"></i>Everyone working</span>
     <span><i class="tg-range__swatch tg-range__swatch--change"></i>Clocks change</span>
   </div>
-  <div class="tg-range" style="width:calc(var(--range-left) + var(--range-cell) * 24)">
-    <div class="tg-range__ruler"><span class="tg-range__corner">Dhaka time</span>${ticks}</div>
-${rows.map((r, i) => `    <div class="tg-range__row">
-      <div class="tg-range__who">
+  <div class="tg-range">
+    <div class="tg-range__names">
+      <span class="tg-range__corner">Dhaka time</span>
+${rows.map((r, i) => `      <div class="tg-range__who">
         <div><div class="tg-range__name">${i === 0 ? I("house") : ""}<span class="tg-range__person">${r.name}</span>${i ? `<span class="tg-range__diff">${r.d > 0 ? "+" : "−"}${Math.abs(r.d)}h</span>` : ""}</div><div class="tg-range__sub">${r.city || "Bangladesh"} · 9a–5p Mon–Fri</div></div>
         <div class="tg-range__local"><span class="tg-range__time">${local(r, selFrom)} – ${local(r, selTo)}</span><span><span class="tg-pill tg-pill--sm" data-tone="success">Working</span> <span class="tg-range__date">Mon 7 Dec</span></span></div>
-      </div>
-      <div class="tg-range__track">${r.cells.map((c) => c.newday ? `<span class="tg-range__cell tg-range__cell--newday"><b>MON</b>7 Dec</span>` : `<span class="tg-range__cell tg-range__cell--${c.k}"><b>${c.local % 12 || 12}</b>${c.local < 12 ? "am" : "pm"}</span>`).join("")}</div>
-    </div>`).join("\n")}
-    <span class="tg-range__overlap" style="left:calc(var(--range-left) + var(--range-cell) * ${oFrom} - 2px);width:calc(var(--range-cell) * ${oTo - oFrom + 1});top:var(--range-ruler);height:calc((var(--range-row) + 1px) * ${n})" aria-hidden="true"></span>
-    <span class="tg-range__now" style="left:calc(var(--range-left) + var(--range-cell) * 14.4);top:var(--range-ruler);height:calc((var(--range-row) + 1px) * ${n})" aria-hidden="true"></span>
-    <div class="tg-range__band" tabindex="0" role="group" aria-roledescription="time range" aria-label="Chosen time: 3:00 – 4:00 PM Dhaka time" style="left:calc(var(--range-left) + var(--range-cell) * ${selFrom});width:calc(var(--range-cell) * ${selTo - selFrom});top:var(--range-ruler);height:calc((var(--range-row) + 1px) * ${n})">
+      </div>`).join("\n")}
+    </div>
+    <div class="tg-range__hours tg-scroll">
+     <div class="tg-range__board" style="width:calc(var(--range-cell) * 24 + 8px)">
+      <div class="tg-range__ruler">${ticks}</div>
+${rows.map((r) => `      <div class="tg-range__row"><div class="tg-range__track">${r.cells.map((c) => c.newday ? `<span class="tg-range__cell tg-range__cell--newday"><b>MON</b>7 Dec</span>` : `<span class="tg-range__cell tg-range__cell--${c.k}"><b>${c.local % 12 || 12}</b>${c.local < 12 ? "am" : "pm"}</span>`).join("")}</div></div>`).join("\n")}
+      <span class="tg-range__overlap" style="left:calc(var(--range-cell) * ${oFrom} - 2px);width:calc(var(--range-cell) * ${oTo - oFrom + 1});top:var(--range-ruler);height:calc((var(--range-row) + 1px) * ${n})" aria-hidden="true"></span>
+      <span class="tg-range__now" style="left:calc(var(--range-cell) * 14.4);top:var(--range-ruler);height:calc((var(--range-row) + 1px) * ${n})" aria-hidden="true"></span>
+      <div class="tg-range__band" tabindex="0" role="group" aria-roledescription="time range" aria-label="Chosen time: 3:00 – 4:00 PM Dhaka time" style="left:calc(var(--range-cell) * ${selFrom});width:calc(var(--range-cell) * ${selTo - selFrom});top:var(--range-ruler);height:calc((var(--range-row) + 1px) * ${n})">
       <span class="tg-range__label">3:00 – 4:00 PM · 1 h</span>
       <button class="tg-range__handle tg-range__handle--start" aria-label="Start, 3:00 PM"></button>
       <button class="tg-range__handle tg-range__handle--end" aria-label="End, 4:00 PM"></button>
+      </div>
+     </div>
     </div>
   </div>
 </div>`));

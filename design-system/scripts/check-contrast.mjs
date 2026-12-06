@@ -61,6 +61,7 @@ const ROW = ["bg", "surface-overlay", "surface-raised"];
 const RAISED = ["bg", "surface-card", "surface-raised"];
 const CONTROL_HOVER = [...CONTROL, "state-hover"];
 const OVERLAY = ["bg", "surface-overlay"];
+const PANEL = [...OVERLAY, "surface-panel"];
 
 // [label, foreground stack, background stack, minimum ratio]
 const PAIRS = [
@@ -92,6 +93,14 @@ const PAIRS = [
   ["on-cta on cta-hover", ["cta-hover", "on-cta"], ["cta-hover"], 4.5],
   ["on-cta on selection-edge (range label)", ["selection-edge", "on-cta"], ["selection-edge"], 4.5],
   ["selection-edge vs overlay (range band)", [...OVERLAY, "selection-edge"], OVERLAY, 3],
+  ["text on panel (planner names)", [...PANEL, "text"], PANEL, 4.5],
+  ["text-secondary on panel (local time)", [...PANEL, "text-secondary"], PANEL, 4.5],
+  ["text-muted on panel (place, date)", [...PANEL, "text-muted"], PANEL, 4.5],
+  ["accent-text on panel (offset)", [...PANEL, "accent-text"], PANEL, 4.5],
+  ["success-text on success-tint on panel", [...PANEL, "success-tint", "success-text"], [...PANEL, "success-tint"], 4.5],
+  ["warning-text on warning-tint on panel", [...PANEL, "warning-tint", "warning-text"], [...PANEL, "warning-tint"], 4.5],
+  ["danger-text on danger-tint on panel", [...PANEL, "danger-tint", "danger-text"], [...PANEL, "danger-tint"], 4.5],
+  ["panel vs overlay (names column edge)", PANEL, OVERLAY, 0],
   ["on-hours-work on hours-work", [...CARD, "hours-work", "on-hours-work"], [...CARD, "hours-work"], 4.5],
   ["text on hours-shoulder", [...CARD, "hours-shoulder", "text"], [...CARD, "hours-shoulder"], 4.5],
   ["text-muted on hours-night", [...CARD, "hours-night", "text-muted"], [...CARD, "hours-night"], 4.5],

@@ -6,7 +6,8 @@ The meeting planner's board: one row per person across the reference zone's day,
 
 ## Anatomy
 - `tg-range` sets the sizes every overlay uses: `--range-cell` (hour width), `--range-left` (name column), `--range-row`, `--range-ruler`. Overlays are placed with `calc()` on them, so nothing is measured in script.
-- `__ruler` (`__corner` and `__tick`s in reference-zone hours), then a `__row` per person: `__who` (sticky: `__name` with `__person` and `__diff`, `__sub`; `__local` with `__time`, a status Pill and `__date`) and a `__track` of `__cell`s.
+- `__names`, a fixed column on a `surface-panel` box (rounded on its outer corners, a small gap before the hours): `__corner`, then a `__who` per person (`__name` with `__person` and `__diff`, `__sub`; `__local` with `__time`, a status Pill and `__date`).
+- `__hours`, the only part that scrolls, so its scrollbar runs under the hours alone. Inside, `__board` holds the `__ruler` of `__tick`s in reference-zone hours and a `__row` per person, each a `__track` of `__cell`s, with the overlays on top.
 - Cells: `--work`, `--shoulder` (awake), `--off` (a non-working day, hatched), `--night`, `--newday` (local midnight: weekday and date), `--change` (clocks changed since the previous hour, an underline in `warning-text`).
 - Overlays: `__overlap` (dashed `overlap`, hours everyone works), `__now` (`accent` line), `__band` (`selection` fill, `selection-edge` border) with `__label` and two `__handle`s.
 - `__legend` with `__swatch--*` explains every tone.
