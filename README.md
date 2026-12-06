@@ -82,6 +82,6 @@ and the client surfaces a typed conflict event the UI can resolve as
 ## Tech stack
 
 Next.js 15 · React 18 · TypeScript 5.9 (strict + `noUncheckedIndexedAccess`) ·
-Tailwind · shadcn/ui primitives · Zustand · TanStack Query · Zod · date-fns ·
+Tailwind · shadcn/ui primitives · Zustand · Zod · Intl ·
 dnd-kit · Kinde · ioredis · Vitest · React Testing Library · MSW · Playwright ·
 axe-playwright · fast-check · Lucide icons.
