@@ -33,7 +33,24 @@ export interface WallClock {
   second: number; // 0-59
 }
 
+// The planner asks for the same few hundred (zone, instant) pairs on every
+// pointer move: remember them. Results are frozen, so a caller cannot change a
+// shared value.
+const WALL_CLOCK_CACHE = new Map<string, Readonly<WallClock>>();
+const WALL_CLOCK_CACHE_MAX = 20_000;
+
 export function wallClockInZone(instant: Date, timeZone: string): WallClock {
+  const ms = instant.getTime();
+  const key = `${timeZone}|${ms}`;
+  const hit = WALL_CLOCK_CACHE.get(key);
+  if (hit) return hit;
+  const wc = Object.freeze(computeWallClock(instant, timeZone));
+  if (WALL_CLOCK_CACHE.size >= WALL_CLOCK_CACHE_MAX) WALL_CLOCK_CACHE.clear();
+  if (!Number.isNaN(ms)) WALL_CLOCK_CACHE.set(key, wc);
+  return wc;
+}
+
+function computeWallClock(instant: Date, timeZone: string): WallClock {
   if (!isValidIanaZone(timeZone)) {
     throw new RangeError(`invalid timezone: ${timeZone}`);
   }
