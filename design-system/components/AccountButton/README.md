@@ -27,6 +27,5 @@ The user (name only; no email in the UI), sync status and last-synced time, `onS
 - Don't show the email address in the header.
 
 ## Source
-- Current: `components/auth-button.tsx`, `hooks/use-auth-sync.ts`
-- Target: `src/ui/features/auth-button.tsx` on the refactor branch
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: `src/ui/features/auth-button.tsx` (IconButton, IconTile, StatusDot from `src/ui/ds`); state from `src/application/hooks/use-auth-sync.ts`
+- Preview: static markup styled by `bundle.css`

@@ -76,16 +76,14 @@ export const WORKSPACE_ICON_VALUES = [
 
 export type WorkspaceIcon = (typeof WORKSPACE_ICON_VALUES)[number];
 
-export const WORKSPACE_COLOR_PALETTE: Record<
-  WorkspaceColor,
-  { name: string; bg: string; border: string; text: string }
-> = {
-  blue: { name: "Blue", bg: "bg-blue-500/20", border: "border-blue-400/30", text: "text-blue-300" },
-  green: { name: "Green", bg: "bg-green-500/20", border: "border-green-400/30", text: "text-green-300" },
-  purple: { name: "Purple", bg: "bg-purple-500/20", border: "border-purple-400/30", text: "text-purple-300" },
-  orange: { name: "Orange", bg: "bg-orange-500/20", border: "border-orange-400/30", text: "text-orange-300" },
-  pink: { name: "Pink", bg: "bg-pink-500/20", border: "border-pink-400/30", text: "text-pink-300" },
-  cyan: { name: "Cyan", bg: "bg-cyan-500/20", border: "border-cyan-400/30", text: "text-cyan-300" },
-  yellow: { name: "Yellow", bg: "bg-yellow-500/20", border: "border-yellow-400/30", text: "text-yellow-300" },
-  red: { name: "Red", bg: "bg-red-500/20", border: "border-red-400/30", text: "text-red-300" },
+/** Display names for the workspace hues (colours come from the design system). */
+export const WORKSPACE_COLOR_NAMES: Record<WorkspaceColor, string> = {
+  blue: "Blue",
+  green: "Green",
+  purple: "Purple",
+  orange: "Orange",
+  pink: "Pink",
+  cyan: "Cyan",
+  yellow: "Yellow",
+  red: "Red",
 };

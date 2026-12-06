@@ -63,6 +63,33 @@ Scenario: Add a timezone abbreviation (e.g. PST)
   When the user adds the abbreviation "PST"
   Then a card with city "PST" and kind "abbreviation" is added
   And the card is visually distinguished (orange accent in UI)
+
+Scenario: A card shows its offset from the reference
+  Given the reference is "Dhaka" (UTC+6) and a card "Tokyo" (UTC+9)
+  Then the Tokyo card shows "+3h"
+  And a screen reader hears "3 hours ahead of Dhaka"
+```
+
+### Card details at the selected instant
+
+```gherkin
+Scenario: Cross-day card is marked Tomorrow or Yesterday
+  Given the reference is "Dhaka" at 22:00 on 1 July 2026
+  Then the "Tokyo" card (01:00 on 2 July) shows "Tomorrow"
+  And a card on the same calendar day shows neither
+
+Scenario: DST change within a week is flagged on the card
+  Given the instant is 22 October 2026 and a card "London"
+  Then the card shows "Clocks go back Sun"
+  And its full text is "Clocks go back 1 hour on Sunday 25th October"
+
+Scenario: Zone without DST shows no clock-change warning (negative)
+  Given a card "Dhaka" at any instant
+  Then no clock-change warning is shown
+
+Scenario: Half-hour offsets keep their minutes (edge)
+  Given the reference is "London" (UTC+0 in winter) and a card "Kolkata"
+  Then the card shows "+5h 30m"
 ```
 
 ### Edge cases

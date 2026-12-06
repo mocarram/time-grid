@@ -32,7 +32,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" data-theme="midnight" className={inter.variable}>
-      <body className={inter.className}>
+      <body className="tg-page">
         <Providers>{children}</Providers>
         <Analytics />
       </body>

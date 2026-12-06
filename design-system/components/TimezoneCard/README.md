@@ -28,6 +28,5 @@ Modifiers: `--reference` (accent border and glow), `--dragging`, `--abbr` (mono 
 - Don't show seconds. The app compares meeting times, not stopwatch time.
 
 ## Source
-- Current: `components/timezone-card.tsx`, `components/sortable-timezone-card.tsx`
-- Target: the refactor branch's card, reading from `src/domain/timezone/offset.ts`
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: `src/ui/features/timezone-card.tsx`; offsets, day and clock changes from `src/domain/timezone/relative.ts` and `transitions.ts`
+- Preview: static markup styled by `bundle.css`

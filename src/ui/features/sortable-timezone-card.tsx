@@ -9,6 +9,8 @@ import { TimezoneCard } from "./timezone-card";
 interface SortableTimezoneCardProps {
   timezone: TimezoneData;
   instantUtc: string;
+  reference: TimezoneData | null;
+  hour12: boolean;
   onRemove: () => void;
   onSetAsReference: () => void;
 }
@@ -16,6 +18,8 @@ interface SortableTimezoneCardProps {
 export function SortableTimezoneCard({
   timezone,
   instantUtc,
+  reference,
+  hour12,
   onRemove,
   onSetAsReference,
 }: SortableTimezoneCardProps) {
@@ -30,36 +34,27 @@ export function SortableTimezoneCard({
     id: timezone.id,
   });
 
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition: isDragging
-      ? "none"
-      : transition || "transform 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94)",
-  };
-
   return (
     <div
       ref={setNodeRef}
-      style={style}
-      {...attributes}
-      className={isDragging ? "z-50" : "z-0"}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition: isDragging ? "none" : transition,
+      }}
+      role="none"
+      className={isDragging ? "z-tg-fab relative" : "relative"}
     >
-      {isDragging ? (
-        <div className="flex min-h-[200px] items-center justify-center rounded-2xl border-2 border-dashed border-blue-400/60 bg-blue-400/5 backdrop-blur-xs">
-          <div className="flex items-center gap-2 text-sm font-medium text-blue-400/60">
-            <div className="h-2 w-2 animate-pulse rounded-full bg-blue-400/60" />
-            Moving {timezone.city}…
-          </div>
-        </div>
-      ) : (
-        <TimezoneCard
-          timezone={timezone}
-          instantUtc={instantUtc}
-          onRemove={onRemove}
-          onSetAsReference={onSetAsReference}
-          dragHandleProps={listeners}
-        />
-      )}
+      <TimezoneCard
+        timezone={timezone}
+        instantUtc={instantUtc}
+        reference={reference}
+        hour12={hour12}
+        isDragging={isDragging}
+        onRemove={onRemove}
+        onSetAsReference={onSetAsReference}
+        // The handle, not the whole card, is the keyboard and pointer control.
+        dragHandleProps={{ ...attributes, ...listeners }}
+      />
     </div>
   );
 }

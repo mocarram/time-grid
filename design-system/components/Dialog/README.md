@@ -20,6 +20,5 @@ Title, body, actions. For destructive actions, name the thing and what goes with
 - Don't confirm things that are easy to undo. Use a toast with Undo instead.
 
 ## Source
-- Current: `components/ui/dialog.tsx`, `components/ui/alert-dialog.tsx`, the add/create/manage dialogs
-- Target: same primitives with token classes
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: `DialogContent` and `ConfirmDialog` in `src/ui/ds/dialog.tsx` (Radix Dialog and AlertDialog)
+- Preview: static markup styled by `bundle.css`

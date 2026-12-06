@@ -19,5 +19,5 @@ The message and the action. Keep the message about the user's goal ("see everyon
 - Don't show an empty state while data is still loading. Use Skeleton.
 
 ## Source
-- Target: `EmptyState` component on the home screen and in empty workspaces
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: `EmptyState` in `src/ui/ds/display.tsx`
+- Preview: static markup styled by `bundle.css`

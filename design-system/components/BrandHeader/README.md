@@ -16,6 +16,5 @@ The TimeGrid lockup at the top of the page: clock mark, wordmark, version tag an
 - The version pill is decorative to most users; keep it short.
 
 ## Source
-- Current: `components/header/Header.tsx`
-- Target: same, plus the header's workspace switcher and account button
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: `src/ui/features/header.tsx` (server-rendered)
+- Preview: static markup styled by `bundle.css`

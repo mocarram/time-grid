@@ -5,53 +5,68 @@ import {
   minutesToInstantInZone,
   timeToMinutesInZone,
 } from "@domain/time-state/travel";
-import { formatDateInZone } from "@domain/timezone/format";
+import {
+  formatDateInZone,
+  formatDayInZone,
+  formatTimeInZone,
+} from "@domain/timezone/format";
 import { wallClockInZone } from "@domain/timezone/offset";
+import * as SliderPrimitive from "@radix-ui/react-slider";
+import { Button, Popover, PopoverContent, PopoverTrigger } from "@ui/ds";
 import { Calendar as CalendarIcon, ChevronDown, Clock } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Slider } from "@/components/ui/slider";
-
 // The date picker (react-day-picker and date-fns, about 30 KB gzipped) is only
 // needed once the popover opens, so it loads then. Hovering or focusing the
-// date button starts the download early (see preloadCalendar).
-const loadCalendar = () =>
-  import("@/components/ui/calendar").then(m => m.Calendar);
+// date button starts the download early.
+const loadCalendar = () => import("@ui/ds/calendar").then(m => m.Calendar);
 const Calendar = dynamic(loadCalendar, {
   ssr: false,
-  loading: () => <div className="h-[296px] w-[252px]" aria-busy="true" />,
+  loading: () => <div className="h-[296px] w-[248px]" aria-busy="true" />,
 });
 const preloadCalendar = () => void loadCalendar();
+
+const DAY_MINUTES = 1440;
+const MAX_MINUTE = DAY_MINUTES - 1;
+const STEP = 15;
+/** The working-hours band on the track until per-zone hours exist (Phase 5). */
+const WORK_START = 9 * 60;
+const WORK_END = 17 * 60;
+
+const pct = (minutes: number) => `${(minutes / MAX_MINUTE) * 100}%`;
 
 interface TimeSelectorProps {
   /** UTC instant currently shown. */
   instantUtc: string;
   /** IANA zone the slider operates in. */
   zone: string;
+  /** City name, for the slider's accessible name. */
+  city: string;
+  hour12?: boolean;
   onChange: (instantUtc: string) => void;
 }
 
+/** Design-system TimeScrubber (design-system/components/TimeScrubber). */
 export function TimeSelector({
   instantUtc,
   zone,
+  city,
+  hour12 = true,
   onChange,
 }: TimeSelectorProps) {
-  // Controlled by the store: the slider shows the instant it is given, so each
-  // move renders once (no local copy re-synced in an effect).
-  const minutes = [timeToMinutesInZone(instantUtc, zone)];
   const [calendarOpen, setCalendarOpen] = useState(false);
-
-  const handleSlider = (next: number[]) => {
-    const [m = minutes[0] ?? 0] = next;
-    onChange(minutesToInstantInZone(instantUtc, zone, m));
-  };
+  const instant = new Date(instantUtc);
+  // Controlled by the store: each move renders once.
+  const minutes = timeToMinutesInZone(instantUtc, zone);
+  const wc = wallClockInZone(instant, zone);
+  const now = new Date();
+  const today = wallClockInZone(now, zone);
+  const isToday =
+    today.year === wc.year && today.month === wc.month && today.day === wc.day;
+  const nowMinutes = today.hour * 60 + today.minute;
+  const dateLabel = formatDateInZone(instant, zone);
+  const timeLabel = formatTimeInZone(instant, zone, { hour12 });
 
   const handleDate = (date: Date | undefined) => {
     if (!date) return;
@@ -67,67 +82,90 @@ export function TimeSelector({
     setCalendarOpen(false);
   };
 
-  const wc = wallClockInZone(new Date(instantUtc), zone);
-  const dateLabel = formatDateInZone(new Date(instantUtc), zone);
+  const ticks = hour12
+    ? ["12 AM", "6 AM", "12 PM", "6 PM", "11:59 PM"]
+    : ["00:00", "06:00", "12:00", "18:00", "23:59"];
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Clock className="h-4 w-4 text-blue-400" aria-hidden="true" />
-          <span className="text-sm font-medium text-slate-300">Set Time</span>
-        </div>
+    <div className="tg-scrubber">
+      <div className="tg-scrubber__head">
+        <span className="tg-scrubber__title">
+          <Clock className="tg-icon" aria-hidden="true" />
+          Set Time
+        </span>
         <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
           <PopoverTrigger asChild>
             <Button
-              variant="ghost"
+              variant="tinted"
               size="sm"
-              className="glass-button group h-7 px-3 text-xs font-medium hover:border-blue-400/30 hover:bg-blue-500/20"
+              tone="accent"
+              aria-label={`Date: ${formatDayInZone(instant, zone)} ${dateLabel}. Change date`}
               title="Change date"
-              aria-label={`Date ${dateLabel}, click to change`}
               onPointerEnter={preloadCalendar}
               onFocus={preloadCalendar}
             >
-              <CalendarIcon
-                className="mr-1.5 h-3 w-3 text-blue-400"
-                aria-hidden="true"
-              />
-              <span className="text-blue-300">{dateLabel}</span>
-              <ChevronDown
-                className="ml-1.5 h-3 w-3 text-blue-400"
-                aria-hidden="true"
-              />
+              <CalendarIcon className="tg-icon" aria-hidden="true" />
+              {dateLabel}
+              <ChevronDown className="tg-icon" aria-hidden="true" />
             </Button>
           </PopoverTrigger>
-          <PopoverContent
-            className="glass-card w-auto border-white/10 p-0"
-            align="end"
-          >
+          <PopoverContent align="end">
             <Calendar
               mode="single"
-              selected={new Date(Date.UTC(wc.year, wc.month - 1, wc.day))}
+              // A local date with the zone's calendar day: the picker reads
+              // Date objects in the browser's zone.
+              selected={new Date(wc.year, wc.month - 1, wc.day)}
+              defaultMonth={new Date(wc.year, wc.month - 1, 1)}
               onSelect={handleDate}
               autoFocus
-              className="text-white"
             />
           </PopoverContent>
         </Popover>
       </div>
-      <div className="space-y-3">
-        <Slider
-          value={minutes}
-          onValueChange={handleSlider}
-          max={1439}
-          min={0}
-          step={15}
-          className="w-full **:[[role=slider]]:border-blue-400 **:[[role=slider]]:bg-blue-500"
-          aria-label="Time of day"
+
+      <SliderPrimitive.Root
+        className="tg-scrubber__slider"
+        value={[minutes]}
+        onValueChange={([m]) =>
+          onChange(minutesToInstantInZone(instantUtc, zone, m ?? minutes))
+        }
+        min={0}
+        max={MAX_MINUTE}
+        step={STEP}
+        // Page Up and Page Down move an hour (Radix would move ten steps).
+        onKeyDown={(e) => {
+          if (e.key !== "PageUp" && e.key !== "PageDown") return;
+          e.preventDefault();
+          const next = Math.min(MAX_MINUTE, Math.max(0, minutes + (e.key === "PageUp" ? 60 : -60)));
+          onChange(minutesToInstantInZone(instantUtc, zone, next));
+        }}
+      >
+        <SliderPrimitive.Track className="tg-scrubber__track">
+          <span
+            className="tg-scrubber__band"
+            style={{ left: pct(WORK_START), width: pct(WORK_END - WORK_START) }}
+            aria-hidden="true"
+          />
+          <SliderPrimitive.Range className="tg-scrubber__range" />
+          {isToday && (
+            <span
+              className="tg-scrubber__now"
+              style={{ left: pct(nowMinutes) }}
+              aria-hidden="true"
+            />
+          )}
+        </SliderPrimitive.Track>
+        <SliderPrimitive.Thumb
+          className="tg-scrubber__thumb"
+          aria-label={`Time in ${city}`}
+          aria-valuetext={`${timeLabel}, ${formatDayInZone(instant, zone)} ${dateLabel}`}
         />
-        <div className="flex justify-between px-1 text-xs text-slate-500">
-          <span>12:00 AM</span>
-          <span>12:00 PM</span>
-          <span>11:59 PM</span>
-        </div>
+      </SliderPrimitive.Root>
+
+      <div className="tg-scrubber__ticks" aria-hidden="true">
+        {ticks.map(t => (
+          <span key={t}>{t}</span>
+        ))}
       </div>
     </div>
   );

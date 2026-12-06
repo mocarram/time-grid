@@ -3,157 +3,46 @@
 
 /*
   Design system (design-system/). Cascade layers put each piece in its place:
-  theme < base (Tailwind's reset, shadcn variables) < components < utilities.
+  theme < base (Tailwind's reset) < components < utilities.
   - Tokens sit in the theme layer, so the font bridge below (in base) can
     point --font-sans at next/font's Inter.
   - Component classes sit in the components layer: they beat the reset, and
     a Tailwind utility can still adjust one.
   tokens.css is generated from design-system/tokens.json (npm run ds:tokens).
+  Colours, radii and type come only from the design system: no colour is
+  defined in this file.
 */
 @import "../design-system/tokens.css" layer(theme);
 @import "../design-system/components/bundle.css" layer(components);
 
-@config '../tailwind.config.ts';
+@config "../tailwind.config.ts";
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
+  :root {
+    /* The design system's sans stack, pointed at the Inter that next/font serves. */
+    --font-sans:
+      var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+      sans-serif;
+  }
+
+  /* Tailwind 4 borders default to currentcolor; keep stray borders quiet. */
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
-}
-
-@utility glass {
-  @apply border border-white/10 bg-white/5 backdrop-blur-xl;
-}
-
-@utility glass-card {
-  @apply border border-white/8 bg-white/2 shadow-2xl backdrop-blur-2xl;
-}
-
-@utility glass-button {
-  @apply rounded-lg border border-white/20 bg-white/10 backdrop-blur-md transition-all duration-300 hover:bg-white/20;
-}
-
-@utility glass-input {
-  @apply border border-white/10 bg-white/5 backdrop-blur-md transition-all duration-300 focus:border-white/30;
-}
-
-@utility glow {
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
-}
-
-@utility text-glow {
-  text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
-}
-
-@utility scrollbar-thin {
-  /* Custom Scrollbar */
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
-
-  &::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    border-color: var(--border-control);
   }
 
-  &::-webkit-scrollbar-track {
-    background: transparent;
-    border-radius: 10px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    backdrop-filter: blur(10px);
-    transition: all 0.3s ease;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
-    box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
-  }
-
-  &::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-}
-
-@layer base {
-  :root {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 84% 4.9%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    /* shadcn's accent, renamed: --accent is a design-system token (brand blue). */
-    --ui-accent: 217.2 32.6% 17.5%;
-    --ui-accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 94.1%;
-    --radius: 0.75rem;
-
-    /* The design system's sans stack, pointed at the Inter that next/font serves. */
-    --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-}
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-
-  body {
-    @apply bg-background text-foreground;
-    background: linear-gradient(
-      135deg,
-      hsl(222.2 84% 4.9%) 0%,
-      hsl(217.2 32.6% 8%) 50%,
-      hsl(222.2 84% 4.9%) 100%
-    );
-    min-height: 100vh;
-  }
-}
-
-@layer utilities {
-  /* Global scrollbar for the entire page */
-  ::-webkit-scrollbar {
-    width: 8px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: rgba(15, 23, 42, 0.5);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    backdrop-filter: blur(10px);
-    transition: all 0.3s ease;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
-    box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+  /* One switch for every animation and transition, Tailwind's included. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::after,
+    ::before {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

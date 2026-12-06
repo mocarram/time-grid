@@ -20,6 +20,5 @@ The result, whether it is already in the workspace, `onSelect`.
 - Don't list the same zone twice under different city spellings.
 
 ## Source
-- Current: result lists in `components/add-timezone-dialog.tsx` (around lines 340 and 443)
-- Target: `ResultRow` in the add-timezone dialog
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: `ResultRow` in `src/ui/features/add-timezone-panel.tsx`
+- Preview: static markup styled by `bundle.css`

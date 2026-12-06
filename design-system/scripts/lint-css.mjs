@@ -9,8 +9,9 @@
 // Previews: every tg-* class exists, tones and accents are known values,
 // no raw colours.
 // The app: no CSS redefines a token's custom property (shadcn's --accent once
-// did), every tg-* class used in code exists, and design-system/index.ts lists
-// the same tones and hues as bundle.css.
+// did), every tg-* class used in code exists, no class takes a colour from
+// Tailwind's palette or a literal, and design-system/index.ts lists the same
+// tones and hues as bundle.css.
 
 import { existsSync,readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -108,11 +109,19 @@ for (const f of appFiles.filter((f) => f.endsWith(".css"))) {
   for (const m of text.matchAll(/(?<![\w-])--([a-z0-9-]+)\s*:/g))
     if (tokenNames.has(m[1]) && m[1] !== "font-sans") errors.push(`${rel(f)}:${text.slice(0, m.index).split("\n").length}  redefines --${m[1]}, a design-system token: rename it`);
 }
+const PALETTE = "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black";
+const PALETTE_CLASS = new RegExp(`(?<![\\w-])(?:[a-z-]+:)*(?:bg|text|border(?:-[trblxy])?|ring|ring-offset|outline|divide|fill|stroke|from|via|to|shadow|accent|caret|decoration|placeholder)-(?:${PALETTE})(?:-\\d{2,3})?(?:\\/\\d+)?(?![\\w-])`, "g");
 for (const f of appFiles.filter((f) => /\.(tsx|ts|jsx|js)$/.test(f))) {
   const text = readFileSync(f, "utf8");
   for (const m of text.matchAll(/(?<![\w-])(tg-[a-z0-9]+(?:(?:-|__|--)[a-z0-9]+)*)/g))
     if (!cssClasses.has(m[1])) errors.push(`${rel(f)}:${text.slice(0, m.index).split("\n").length}  class "${m[1]}" is not in bundle.css`);
-  for (const m of text.matchAll(/data-tone=["{]+["']?([a-z]+)/g)) if (!TONES.has(m[1])) errors.push(`${rel(f)}  unknown tone "${m[1]}"`);
+  for (const m of text.matchAll(/(?<![\w-])(?:data-)?tone=(?:"([a-z]+)"|\{["']([a-z]+)["']\})/g)) {
+    const tone = m[1] ?? m[2];
+    if (!TONES.has(tone)) errors.push(`${rel(f)}:${text.slice(0, m.index).split("\n").length}  unknown tone "${tone}"`);
+  }
+  // Colours come from the design system, never Tailwind's palette or a literal.
+  for (const m of text.matchAll(PALETTE_CLASS)) errors.push(`${rel(f)}:${text.slice(0, m.index).split("\n").length}  "${m[0]}" uses Tailwind's palette: use a design-system class or a tg-* colour`);
+  for (const m of text.matchAll(/(?<![\w-])(?:bg|text|border|ring|fill|stroke|shadow)-\[(?:#|rgba?\(|hsla?\()/g)) errors.push(`${rel(f)}:${text.slice(0, m.index).split("\n").length}  "${m[0]}…" is a raw colour: use a token`);
 }
 const indexTs = join(root, "index.ts");
 if (existsSync(indexTs)) {

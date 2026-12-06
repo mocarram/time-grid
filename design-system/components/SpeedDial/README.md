@@ -24,6 +24,5 @@ Items as `{ icon, label, onSelect }`. Open state.
 - Don't nest a second menu inside the dial.
 
 ## Source
-- Current: `components/floating-app-drawer.tsx` on `feat-theme`
-- Target: `SpeedDial` component used by the FAB cluster
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: not built yet (Phase 4 of `docs/REVAMP_PLAN.md`)
+- Preview: static markup styled by `bundle.css`

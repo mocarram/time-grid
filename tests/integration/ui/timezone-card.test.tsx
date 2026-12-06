@@ -35,7 +35,7 @@ describe("TimezoneCard", () => {
     });
     render(<TimezoneCard timezone={long} instantUtc="2025-07-04T00:00:00.000Z" />);
     const name = screen.getByText("New South Wales Capital");
-    expect(name).toHaveClass("truncate");
+    expect(name).toHaveClass("tg-tz-card__name"); // text-overflow: ellipsis in bundle.css
   });
 
   it("calls onSetAsReference when the home button is clicked", async () => {
@@ -88,5 +88,35 @@ describe("TimezoneCard", () => {
     render(<TimezoneCard timezone={tokyo} instantUtc="2025-07-04T16:00:00.000Z" isReference />);
     expect(screen.queryByRole("button", { name: /Remove/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Set .* as reference/i })).not.toBeInTheDocument();
+  });
+});
+
+describe("TimezoneCard relative to the reference", () => {
+  const dhaka = buildTimezoneData({ id: "dhaka", city: "Dhaka", country: "Bangladesh", timezone: "Asia/Dhaka" });
+  const london = buildTimezoneData({ id: "london", city: "London", country: "United Kingdom", timezone: "Europe/London" });
+
+  it("shows the offset from the reference, spelled out for screen readers", () => {
+    // 2026-07-01: Tokyo UTC+9, Dhaka UTC+6.
+    render(<TimezoneCard timezone={tokyo} reference={dhaka} instantUtc="2026-07-01T06:00:00.000Z" />);
+    expect(screen.getByText("+3h")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("3 hours ahead of Dhaka")).toHaveClass("sr-only");
+  });
+
+  it("marks a card that is on the next calendar day", () => {
+    // 20:00 in Dhaka is 23:00 in Tokyo the same day; 22:00 in Dhaka is 01:00 next day.
+    render(<TimezoneCard timezone={tokyo} reference={dhaka} instantUtc="2026-07-01T16:00:00.000Z" />);
+    expect(screen.getByText("Tomorrow")).toBeInTheDocument();
+  });
+
+  it("warns when the zone's clocks change within a week (edge)", () => {
+    // London goes back an hour at 01:00 UTC on Sunday 25 October 2026.
+    render(<TimezoneCard timezone={london} reference={dhaka} instantUtc="2026-10-22T12:00:00.000Z" />);
+    expect(screen.getByText("Clocks go back Sun")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("Clocks go back 1 hour on Sunday 25th October")).toHaveClass("sr-only");
+  });
+
+  it("shows no clock-change warning for a zone without DST (negative)", () => {
+    render(<TimezoneCard timezone={dhaka} reference={london} instantUtc="2026-10-22T12:00:00.000Z" />);
+    expect(screen.queryByText(/Clocks go/)).not.toBeInTheDocument();
   });
 });

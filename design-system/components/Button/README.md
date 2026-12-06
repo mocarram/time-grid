@@ -2,7 +2,7 @@
 
 Text buttons in four kinds: the aqua CTA, glass (default), tinted (tone colour) and ghost.
 
-**Status:** Changed. Today buttons are `components/ui/button.tsx` (shadcn) plus hand-written class strings. This defines one set of variants for both.
+**Status:** Changed. Replaces the shadcn button and hand-written class strings with one set of variants.
 
 ## When to use
 - **CTA** (`tg-btn--cta`): the single primary action on screen. In TimeGrid that is "Add Timezone". One per view.
@@ -28,6 +28,5 @@ Hover, pressed, focus and disabled come from the shared interaction states (see 
 - Don't colour a button just to decorate it. Tinted means something.
 
 ## Source
-- Current: `components/ui/button.tsx`, `.add-button` and `.glass-button` in `app/globals.css`
-- Target: a `cva` variant set in `components/ui/button.tsx` that maps to these classes
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: `Button` in `src/ui/ds/button.tsx`
+- Preview: static markup styled by `bundle.css`

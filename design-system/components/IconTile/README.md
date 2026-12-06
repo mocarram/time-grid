@@ -25,6 +25,5 @@ An icon, and either a workspace hue or a tone. Size via the icon class (`tg-icon
 - Don't use the tile as a button by itself. Wrap the row.
 
 ## Source
-- Current: `WORKSPACE_COLORS`, `WORKSPACE_ICONS` in `lib/workspace-utils.ts`
-- Target: `IconTile` component; the Tailwind safelist for workspace colours goes away
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: `IconTile` in `src/ui/ds/display.tsx`; hues are `WORKSPACE_HUES` in `design-system/index.ts`
+- Preview: static markup styled by `bundle.css`

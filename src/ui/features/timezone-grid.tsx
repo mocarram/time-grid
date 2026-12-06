@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  type Announcements,
   closestCenter,
   DndContext,
   type DragEndEvent,
-  type DragStartEvent,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
+  type UniqueIdentifier,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -16,13 +18,15 @@ import {
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import type { TimezoneData } from "@schemas/timezone";
-import { memo, useState } from "react";
+import { memo } from "react";
 
 import { SortableTimezoneCard } from "./sortable-timezone-card";
 
 interface TimezoneGridProps {
   timezones: TimezoneData[];
   instantUtc: string;
+  reference: TimezoneData | null;
+  hour12: boolean;
   onReorder: (from: number, to: number) => void;
   onRemove: (id: string) => void;
   onSetReference: (timezone: TimezoneData) => void;
@@ -39,23 +43,23 @@ interface TimezoneGridProps {
 export const TimezoneGrid = memo(function TimezoneGrid({
   timezones,
   instantUtc,
+  reference,
+  hour12,
   onReorder,
   onRemove,
   onSetReference,
 }: TimezoneGridProps) {
-  const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
+    // Touch: a long press on the handle starts a drag, so a tap never does.
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
   if (timezones.length === 0) return null;
 
-  const handleDragStart = (event: DragStartEvent) =>
-    setActiveDragId(String(event.active.id));
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    setActiveDragId(null);
     if (!over || active.id === over.id) return;
     const from = timezones.findIndex(t => t.id === active.id);
     const to = timezones.findIndex(t => t.id === over.id);
@@ -63,38 +67,50 @@ export const TimezoneGrid = memo(function TimezoneGrid({
     onReorder(from, to);
   };
 
-  return (
-    <>
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
-      >
-        <SortableContext items={timezones} strategy={rectSortingStrategy}>
-          <div
-            role="list"
-            aria-label="Timezone grid"
-            className="mb-12 grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3"
-          >
-            {timezones.map(tz => (
-              <SortableTimezoneCard
-                key={tz.id}
-                timezone={tz}
-                instantUtc={instantUtc}
-                onRemove={() => onRemove(tz.id)}
-                onSetAsReference={() => onSetReference(tz)}
-              />
-            ))}
-          </div>
-        </SortableContext>
-      </DndContext>
+  const cityOf = (id: UniqueIdentifier) =>
+    timezones.find(t => t.id === id)?.city ?? "Timezone";
+  const position = (id: UniqueIdentifier) =>
+    `position ${timezones.findIndex(t => t.id === id) + 1} of ${timezones.length}`;
+  const announcements: Announcements = {
+    onDragStart: ({ active }) =>
+      `Picked up ${cityOf(active.id)}. Use the arrow keys to move it, Space to drop, Escape to cancel.`,
+    onDragOver: ({ active, over }) =>
+      over
+        ? `${cityOf(active.id)} is at ${position(over.id)}.`
+        : `${cityOf(active.id)} is outside the grid.`,
+    onDragEnd: ({ active, over }) =>
+      over
+        ? `${cityOf(active.id)} dropped at ${position(over.id)}.`
+        : `${cityOf(active.id)} dropped.`,
+    onDragCancel: ({ active }) => `Moving ${cityOf(active.id)} cancelled.`,
+  };
 
-      {activeDragId && (
-        <span className="sr-only" aria-live="polite">
-          Dragging
-        </span>
-      )}
-    </>
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={handleDragEnd}
+      accessibility={{ announcements }}
+    >
+      <SortableContext items={timezones} strategy={rectSortingStrategy}>
+        <div
+          role="list"
+          aria-label="Timezones"
+          className="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+        >
+          {timezones.map(tz => (
+            <SortableTimezoneCard
+              key={tz.id}
+              timezone={tz}
+              instantUtc={instantUtc}
+              reference={reference}
+              hour12={hour12}
+              onRemove={() => onRemove(tz.id)}
+              onSetAsReference={() => onSetReference(tz)}
+            />
+          ))}
+        </div>
+      </SortableContext>
+    </DndContext>
   );
 });

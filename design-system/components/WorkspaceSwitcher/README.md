@@ -19,6 +19,5 @@ Workspaces, the active id, `onSwitch`, `onCreate`, `onManage`.
 - Don't delete from this menu. Deleting lives in Manage, behind a confirm dialog.
 
 ## Source
-- Current: `components/workspace-selector.tsx`, `components/manage-workspaces-dialog.tsx`
-- Target: same components, reading workspaces from the store
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: `src/ui/features/workspace-selector.tsx` on the menu in `src/ui/ds/menu.tsx` (Radix DropdownMenu)
+- Preview: static markup styled by `bundle.css`

@@ -24,6 +24,5 @@ Use `tg-fab-cluster--fixed` in the app: it offsets by `env(safe-area-inset-*)` s
 - Don't turn the share icon white on hover (`components/share-button.tsx:44-46`). Keep `success-text`.
 
 ## Source
-- Current: `app/page.tsx` (cluster), `components/add-timezone-dialog.tsx` (add trigger), `components/share-button.tsx`
-- Target: a `FabCluster` layout component; each FAB owns only its icon and action
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: `Fab` and `FabCluster` in `src/ui/ds/button.tsx`; the cluster is placed in `src/ui/features/world-clock.tsx`
+- Preview: static markup styled by `bundle.css`

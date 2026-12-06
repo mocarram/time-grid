@@ -25,6 +25,5 @@ Each level is three tokens: `surface-*` fill, `border-*` 1px edge, `blur-*` back
 `text-muted` is checked against the composited card, control, pill and overlay row (see `scripts/check-contrast.mjs`). Ratios assume a flat ground; real glass over the gradient can shift a few hundredths, so treat anything within 0.3 of 4.5:1 as needing a manual check.
 
 ## Source
-- Current: `app/globals.css` (`.glass`, `.glass-card`, `.glass-button`, `.glass-input`)
-- Target: tokens in `design-system/tokens.json`, classes in `components/bundle.css`
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: the `tg-glass-*` classes, or `Glass` in `src/ui/ds/display.tsx`
+- Preview: static markup styled by `bundle.css`

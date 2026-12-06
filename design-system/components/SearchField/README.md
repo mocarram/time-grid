@@ -20,6 +20,5 @@ A visible or `tg-sr-only` label, the value, an `onChange` that is debounced by t
 - Don't fire a network request per keystroke. Search runs on the bundled place list.
 
 ## Source
-- Current: search input in `components/add-timezone-dialog.tsx:271`
-- Target: `SearchField` used by the add-timezone dialog
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: the search in `src/ui/features/add-timezone-panel.tsx`
+- Preview: static markup styled by `bundle.css`

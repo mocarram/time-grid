@@ -24,6 +24,5 @@ Sizes: `tg-icon-btn--sm` (32px, grows to 40px on coarse pointers), default (40px
 - Don't use an icon button for an action that has no widely understood icon. Use a text button.
 
 ## Source
-- Current: action buttons in `components/timezone-card.tsx`
-- Target: `IconButton` in `components/ui/`, with a required `label` prop
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: `IconButton` in `src/ui/ds/button.tsx`
+- Preview: static markup styled by `bundle.css`

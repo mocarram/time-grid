@@ -7,7 +7,7 @@
 export function WorldClockSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="Loading your timezones">
-      <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:justify-between">
+      <div className="mb-8 flex flex-col gap-4 md:flex-row md:justify-between">
         <span className="tg-skeleton block h-12 w-full sm:w-[200px]" />
         <span className="tg-skeleton block h-12 w-full sm:w-[232px]" />
       </div>

@@ -2,17 +2,17 @@
 
 import type { AuthSyncState } from "@app/hooks/use-auth-sync";
 import { LoginLink, LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
+import { ConfirmDialog, IconButton, IconTile, StatusDot } from "@ui/ds";
 import {
-  Cloud,
-  Download,
+  ChevronRight,
+  CloudDownload,
+  CloudUpload,
   Loader2,
   LogOut,
-  Save,
+  TriangleAlert,
   User,
   UserCheck,
 } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
 
 import { formatRelativeTime } from "./relative-time";
 
@@ -20,6 +20,7 @@ interface AuthButtonProps {
   authSync: AuthSyncState;
 }
 
+/** Design-system AccountButton (design-system/components/AccountButton). */
 export function AuthButton({ authSync }: AuthButtonProps) {
   const {
     isAuthenticated,
@@ -30,131 +31,122 @@ export function AuthButton({ authSync }: AuthButtonProps) {
     syncError,
     hasServerData,
     lastSyncedAt,
+    conflict,
     saveNow,
     loadFromServer,
+    resolveConflictUseServer,
+    resolveConflictKeepLocal,
   } = authSync;
 
   if (isAuthLoading) {
     return (
-      <Button
-        variant="ghost"
-        disabled
-        className="glass-button h-12 gap-3 px-4"
-        aria-label="Loading authentication"
+      <span
+        role="status"
+        className="tg-skeleton block h-12 w-full sm:w-[232px]"
       >
-        <Loader2
-          className="h-4 w-4 animate-spin text-slate-400"
-          aria-hidden="true"
-        />
-        <span className="text-sm font-medium text-slate-400">Loading…</span>
-      </Button>
+        <span className="sr-only">Checking sign-in</span>
+      </span>
     );
   }
 
-  if (isAuthenticated && user) {
-    const userName = user.given_name || user.email?.split("@")[0] || "User";
-    const display = userName.length > 8 ? `${userName.slice(0, 8)}…` : userName;
-    const sync = formatRelativeTime(lastSyncedAt) ?? "Never synced";
-    const syncDisplay = sync.length > 16 ? `${sync.slice(0, 16)}…` : sync;
-    const busy = isSaving || isLoading;
+  if (!isAuthenticated || !user) {
     return (
-      <div className="flex items-center justify-between gap-2">
-        <div className="glass-button flex h-12 min-w-0 items-center gap-3 px-4">
-          <div className="shrink-0 rounded-lg border border-green-500/30 bg-green-500/20 p-2">
-            <UserCheck className="h-4 w-4 text-green-400" aria-hidden="true" />
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <div className="truncate text-sm font-medium text-white">
-              {display}
-            </div>
-            <div
-              role="status"
-              aria-live="polite"
-              className="truncate text-xs text-slate-400"
-            >
-              {syncError ? `Error: ${syncError}` : syncDisplay}
-            </div>
-          </div>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={saveNow}
-            disabled={busy}
-            className="glass-button h-12 gap-2 px-3 hover:border-blue-400/30 hover:bg-blue-500/20"
-            title="Save to cloud"
-            aria-label="Save to cloud"
-          >
-            {isSaving ? (
-              <Loader2
-                className="h-4 w-4 animate-spin text-slate-400"
-                aria-hidden="true"
-              />
-            ) : (
-              <Save className="h-4 w-4 text-blue-400" aria-hidden="true" />
-            )}
-            <span className="hidden text-sm font-medium text-white sm:inline">
-              Save
-            </span>
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={loadFromServer}
-            disabled={busy}
-            className="glass-button h-12 gap-2 px-3 hover:border-green-400/30 hover:bg-green-500/20"
-            title={
-              hasServerData
-                ? "Load saved data from cloud"
-                : "No saved data in cloud"
-            }
-            aria-label="Load from cloud"
-          >
-            {hasServerData && (
-              <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-gray-900 bg-green-700" />
-            )}
-            {isLoading ? (
-              <Loader2
-                className="h-4 w-4 animate-spin text-slate-400"
-                aria-hidden="true"
-              />
-            ) : (
-              <Download
-                className={`h-4 w-4 ${hasServerData ? "text-green-400" : "text-amber-400"}`}
-                aria-hidden="true"
-              />
-            )}
-            <span className="hidden text-sm font-medium text-white sm:inline">
-              Load
-            </span>
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            asChild
-            className="glass-button h-12 w-12 p-0 hover:border-red-400/30 hover:bg-red-500/20"
-            title="Sign out"
-          >
-            <LogoutLink>
-              <LogOut className="h-4 w-4 text-slate-400" aria-hidden="true" />
-            </LogoutLink>
-          </Button>
-        </div>
-      </div>
+      <LoginLink className="tg-glass-control tg-trigger w-full no-underline sm:w-auto">
+        <IconTile tone="accent">
+          <User className="tg-icon" aria-hidden="true" />
+        </IconTile>
+        <span className="tg-trigger__text">
+          <span className="tg-trigger__title">Sign In</span>
+          <span className="tg-trigger__sub">Sync across devices</span>
+        </span>
+        <ChevronRight className="tg-icon" aria-hidden="true" />
+      </LoginLink>
     );
   }
+
+  const name = user.given_name || user.email?.split("@")[0] || "Signed in";
+  const busy = isSaving || isLoading;
+  const status = syncError
+    ? `Sync failed: ${syncError}`
+    : isSaving
+      ? "Saving…"
+      : isLoading
+        ? "Loading…"
+        : lastSyncedAt
+          ? `Synced ${formatRelativeTime(lastSyncedAt)}`
+          : "Not synced yet";
+  const spinner = (
+    <Loader2 className="tg-icon animate-spin" aria-hidden="true" />
+  );
 
   return (
-    <LoginLink className="glass-button group flex h-12 items-center gap-3 px-4 hover:border-blue-400/30 hover:bg-blue-500/20">
-      <div className="rounded-lg border border-blue-500/30 bg-blue-500/20 p-2">
-        <User className="h-4 w-4 text-blue-400" aria-hidden="true" />
+    <div className="flex items-center gap-2">
+      <div className="tg-glass-control tg-trigger tg-trigger--static min-w-0 flex-1 sm:max-w-60">
+        <IconTile tone={syncError ? "danger" : "success"}>
+          {syncError ? (
+            <TriangleAlert className="tg-icon" aria-hidden="true" />
+          ) : (
+            <UserCheck className="tg-icon" aria-hidden="true" />
+          )}
+        </IconTile>
+        <span className="tg-trigger__text">
+          <span className="tg-trigger__title" title={name}>
+            {name}
+          </span>
+          <span className="tg-trigger__sub" role="status" title={status}>
+            {status}
+          </span>
+        </span>
       </div>
-      <div className="flex flex-col text-left">
-        <div className="text-sm font-medium text-white">Sign In</div>
-        <div className="text-xs text-slate-400">Sync across devices</div>
-      </div>
-      <Cloud className="ml-2 h-4 w-4 text-slate-400" aria-hidden="true" />
-    </LoginLink>
+      <IconButton
+        label="Save to cloud"
+        size="lg"
+        tone="accent"
+        onClick={() => void saveNow()}
+        disabled={busy}
+      >
+        {isSaving ? (
+          spinner
+        ) : (
+          <CloudUpload className="tg-icon" aria-hidden="true" />
+        )}
+      </IconButton>
+      <IconButton
+        label={
+          hasServerData
+            ? "Load from cloud"
+            : "Load from cloud (nothing saved yet)"
+        }
+        size="lg"
+        tone="success"
+        className="relative"
+        onClick={() => void loadFromServer()}
+        disabled={busy || !hasServerData}
+      >
+        {isLoading ? (
+          spinner
+        ) : (
+          <CloudDownload className="tg-icon" aria-hidden="true" />
+        )}
+        {hasServerData && <StatusDot />}
+      </IconButton>
+      <IconButton label="Sign out" size="lg" tone="danger" asChild>
+        <LogoutLink>
+          <LogOut className="tg-icon" aria-hidden="true" />
+        </LogoutLink>
+      </IconButton>
+
+      <ConfirmDialog
+        open={!!conflict}
+        tone="warning"
+        icon={<TriangleAlert className="tg-icon" aria-hidden="true" />}
+        title="Cloud copy changed"
+        description="Your workspaces were changed on another device since this one last synced. Keep this device's version, or replace it with the cloud copy?"
+        cancelLabel="Keep this device's"
+        confirmLabel="Use cloud copy"
+        onCancel={() => void resolveConflictKeepLocal()}
+        onConfirm={() => void resolveConflictUseServer()}
+      />
+    </div>
   );
 }

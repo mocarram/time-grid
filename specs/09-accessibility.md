@@ -26,6 +26,12 @@ Scenario: Keyboard reorder via dnd-kit
   Given focus is on a card's drag handle
   When the user presses Space, then ↓, then Space
   Then the card is moved one position down
+  And each step is announced with the city and its position ("Tokyo dropped at position 2 of 4")
+
+Scenario: Colour and icon pickers are radio groups
+  Given the Create Workspace dialog
+  Then each picker is one Tab stop
+  And the arrow keys, Home and End move the choice
 
 Scenario: Screen reader announces card content
   Given JAWS / VoiceOver

@@ -213,16 +213,11 @@ npm run ds:previews
 ### Rules for code in the app
 
 1. **Change a value in `tokens.json`, never in CSS or a component.** The lint fails on raw colours, font sizes, radii, durations or spacing in `bundle.css`.
-2. **No app stylesheet may redefine a token's custom property.** shadcn's `--accent` used to collide with the token `--accent` and was renamed `--ui-accent`; the lint now fails on any such clash.
-3. **Components render the `tg-*` classes and take a `tone` prop** rendered as `data-tone`. The lint checks every `tg-*` class used under `app/`, `components/`, `hooks/`, `lib/` and `src/` exists, and that tones are known.
-4. **React primitives go next to the app's UI code in a `ds` folder:** `components/ds/` on `main`, `src/ui/ds/` on the refactor branch. They stay separate from `components/ui/`, which the shadcn CLI owns and may overwrite.
-5. **Utilities for layout and one-offs use the `tg` keys** (`gap-6`, `text-tg-text-muted`, `rounded-tg-card`), never raw palette classes. A lint rule for raw palette classes (`bg-slate-*`, `text-lime-*`) comes with the component migration, once nothing uses them.
-6. **CI runs `npm run ds:check`**, the unit tests and a Playwright screenshot of the home page, so a broken stylesheet cannot pass on green unit tests (this happened on the refactor branch).
-
-### Still to do (Phase 1 of the plan)
-
-- Map the remaining shadcn variables (`--background`, `--primary`, `--ring` and so on) onto tokens, so dialogs, menus and the calendar follow the system.
-- Build the primitives (Button, IconButton, Pill, Tabs, TimezoneCard, …) and move each feature onto them, removing raw palette classes and the Tailwind safelist as they go.
+2. **No app stylesheet may redefine a token's custom property.** The lint fails on any such clash (shadcn's `--accent` once collided with the token `--accent`).
+3. **Components render the `tg-*` classes and take a `tone` prop** rendered as `data-tone`. The lint checks every `tg-*` class used under `app/`, `hooks/`, `lib/` and `src/` exists, and that tones are known.
+4. **React components live in `src/ui/ds/`**: Button, IconButton, Fab, Pill, IconTile, Dialog, ConfirmDialog, Menu, Popover, Tabs, Field, ChoiceGroup and Calendar. They map props to classes and wrap Radix for behaviour; features in `src/ui/features/` compose them.
+5. **Utilities for layout and one-offs use the `tg` keys** (`gap-6`, `text-tg-text-muted`, `rounded-tg-card`). The lint fails on Tailwind palette classes (`bg-slate-800`, `hover:text-blue-300`) and literal colours (`bg-[#fff]`) anywhere in app code.
+6. **CI runs `npm run ds:check`**, the unit tests and Playwright tests that check computed styles, so a broken stylesheet cannot pass on green unit tests.
 
 ## Changes from the current app
 

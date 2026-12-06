@@ -19,6 +19,5 @@ Options, the selected value, `onChange`. For panels, the tab-panel ids.
 - Don't use tabs for actions. Tabs switch views; buttons do things.
 
 ## Source
-- Current: `components/add-timezone-dialog.tsx:244`
-- Target: `components/ui/tabs.tsx` with a `tone` prop
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: `Tabs`, `TabsList` and `TabsTrigger` in `src/ui/ds/tabs.tsx` (Radix Tabs)
+- Preview: static markup styled by `bundle.css`

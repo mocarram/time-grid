@@ -21,6 +21,5 @@ Title, optional description, tone (success, warning, danger, or none for neutral
 - Don't toast every keystroke or every successful background sync.
 
 ## Source
-- Current: `components/ui/sonner.tsx`; usage on `feat-theme` in `app/page.tsx` and `components/share-button.tsx`
-- Target: a small `notify()` wrapper over sonner with these four tones
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: not built yet (Phase 4 of `docs/REVAMP_PLAN.md`)
+- Preview: static markup styled by `bundle.css`

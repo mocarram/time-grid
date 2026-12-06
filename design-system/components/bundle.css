@@ -54,18 +54,22 @@
 /* ---------- Ground and utilities -------------------------------------- */
 
 .tg-stage > * { max-width: var(--stage-max, none); }
-.tg-stage {
+/* The ground every screen sits on: the app's <body> and the preview stage. */
+.tg-page, .tg-stage {
   box-sizing: border-box;
   min-height: 100vh;
-  padding: var(--space-6);
+  min-height: 100dvh;
   color: var(--text);
   font-family: var(--font-sans);
   background:
     radial-gradient(circle at 50% 50%, var(--bg-glow), transparent 55%),
     linear-gradient(135deg, var(--bg) 0%, var(--bg-mid) 50%, var(--bg) 100%),
     var(--bg-deep);
+  background-attachment: fixed;
+  scrollbar-color: var(--border-raised) transparent;
   -webkit-font-smoothing: antialiased;
 }
+.tg-stage { padding: var(--space-6); }
 
 .tg-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 .tg-stack { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -133,7 +137,7 @@
   cursor: not-allowed;
 }
 
-:is(.tg-btn, .tg-icon-btn, .tg-fab, .tg-tab, .tg-row-item, .tg-menu__item, .tg-trigger, .tg-search__input, .tg-scrubber__thumb):focus-visible {
+:is(.tg-btn, .tg-icon-btn, .tg-fab, .tg-tab, .tg-row-item, .tg-menu__item, .tg-trigger, .tg-search__input, .tg-input, .tg-choice, .tg-scrubber__thumb, .tg-calendar__day-btn):focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -384,13 +388,42 @@
 .tg-scrubber__band { position: absolute; top: 0; bottom: 0; border-radius: var(--radius-pill); background-color: var(--hours-work); opacity: 0.35; }
 .tg-scrubber__range { position: absolute; top: 0; bottom: 0; left: 0; border-radius: var(--radius-pill); background-color: var(--accent); }
 .tg-scrubber__now { position: absolute; top: -5px; width: 2px; height: 18px; border-radius: var(--radius-pill); background-color: var(--text-muted); }
+.tg-scrubber__slider { position: relative; display: flex; align-items: center; height: var(--size-control-sm); touch-action: none; user-select: none; }
+.tg-scrubber__slider .tg-scrubber__track { flex: 1; }
 .tg-scrubber__thumb {
-  position: absolute; top: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%);
-  box-sizing: border-box;
+  display: block; width: 20px; height: 20px;
+  box-sizing: border-box; cursor: grab;
   border: 2px solid var(--accent-text); border-radius: var(--radius-pill);
   background-color: var(--accent); box-shadow: var(--shadow-glow);
 }
+/* Static placement for previews; in the app the slider library positions it. */
+.tg-scrubber__thumb--placed { position: absolute; top: 50%; transform: translate(-50%, -50%); }
 .tg-scrubber__ticks { display: flex; justify-content: space-between; padding: 0 var(--space-1); color: var(--text-muted); font: var(--type-caption); }
+
+/* ---------- Calendar ----------------------------------------------------- */
+
+/* The date picker in the scrubber's popover (react-day-picker in the app). */
+.tg-calendar { padding: var(--space-3); color: var(--text); }
+.tg-calendar__months { position: relative; }
+.tg-calendar__caption { display: flex; align-items: center; justify-content: center; height: var(--size-control-sm); font: var(--type-label); }
+.tg-calendar__nav { position: absolute; top: 0; right: 0; left: 0; display: flex; justify-content: space-between; }
+.tg-calendar__grid { margin-top: var(--space-2); border-collapse: collapse; }
+.tg-calendar__weekday { width: var(--size-control-sm); padding-bottom: var(--space-1); color: var(--text-muted); font: var(--type-caption); text-align: center; }
+.tg-calendar__day { padding: 0; text-align: center; }
+.tg-calendar__day-btn {
+  width: var(--size-control-sm); height: var(--size-control-sm);
+  border: 1px solid transparent; border-radius: var(--radius-inner);
+  background-color: transparent; color: inherit; cursor: pointer;
+  font: var(--type-body-sm);
+}
+.tg-calendar__day-btn:hover { background-image: linear-gradient(var(--state-hover), var(--state-hover)); }
+.tg-calendar__day--today .tg-calendar__day-btn { color: var(--accent-text-strong); font: var(--type-label); }
+.tg-calendar__day--selected .tg-calendar__day-btn {
+  border-color: var(--accent-tint-border); background-color: var(--accent-tint);
+  color: var(--accent-text-strong); font: var(--type-label);
+}
+.tg-calendar__day--outside .tg-calendar__day-btn { color: var(--text-disabled); }
+.tg-calendar__day--disabled .tg-calendar__day-btn { cursor: default; opacity: var(--opacity-disabled); }
 
 /* ---------- Timezone card --------------------------------------------- */
 
@@ -514,7 +547,33 @@
   font: var(--type-label);
 }
 .tg-menu__item[data-tone] { color: var(--tone-text); }
-.tg-menu__item[aria-current="true"] .tg-trigger__title { color: var(--accent-text-strong); }
+.tg-menu__item[data-highlighted] { background-image: linear-gradient(var(--state-hover), var(--state-hover)); outline: none; }
+.tg-menu__item:is([aria-current="true"], [aria-checked="true"]) .tg-trigger__title { color: var(--accent-text-strong); }
+
+/* ---------- Field ----------------------------------------------------- */
+
+.tg-field { display: flex; flex-direction: column; gap: var(--space-2); }
+.tg-field__label { color: var(--text-secondary); font: var(--type-label); }
+.tg-field__hint { margin: 0; color: var(--text-muted); font: var(--type-caption); }
+.tg-field__error { margin: 0; color: var(--danger-text); font: var(--type-body-sm); }
+.tg-input {
+  box-sizing: border-box; width: 100%; min-height: var(--size-control-md);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-raised); border-radius: var(--radius-control);
+  background-color: var(--surface-raised); color: var(--text);
+  font: var(--type-body);
+  transition: border-color var(--duration-quick) var(--ease-out);
+}
+.tg-input::placeholder { color: var(--text-muted); }
+.tg-input:focus { border-color: var(--border-control); }
+.tg-input[aria-invalid="true"] { border-color: var(--danger-tint-border); }
+textarea.tg-input { min-height: calc(var(--size-control-lg) * 2); resize: vertical; }
+select.tg-input { appearance: none; padding-right: var(--space-8); cursor: pointer; }
+
+/* A selectable tile (colour, icon, option). Selection is a ring, not a fill,
+   so the tile keeps its own colour. */
+.tg-choice { padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius-control); }
+.tg-choice[aria-checked="true"], .tg-choice[aria-pressed="true"] { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* ---------- Dialog ---------------------------------------------------- */
 
@@ -555,6 +614,29 @@
 /* Sits just past the last letter, whatever the version string's length. */
 .tg-brand__version { position: absolute; left: 100%; top: 0; margin-left: var(--space-2); }
 .tg-brand__tagline { margin: 0; color: var(--text-muted); font: var(--type-lead); }
+
+/* ---------- Footer ------------------------------------------------------- */
+
+/* Clears the fixed FAB cluster: under it on phones, beside it from sm up. */
+.tg-footer {
+  padding: var(--space-4) var(--space-6) calc(var(--size-fab) + var(--space-12));
+  border-top: 1px solid var(--border-card);
+  background-color: var(--surface-card);
+  color: var(--text-muted); font: var(--type-body-sm);
+}
+@media (min-width: 640px) {
+  .tg-footer { padding-bottom: var(--space-4); padding-right: calc(var(--size-fab) + var(--space-12)); }
+}
+.tg-footer a { color: var(--accent-text); text-decoration: none; }
+.tg-footer a:hover { color: var(--accent-text-strong); text-decoration: underline; }
+
+/* ---------- Print -------------------------------------------------------- */
+
+@media print {
+  .tg-page { background: none; }
+  .tg-fab-cluster, .tg-footer { display: none; }
+  :is(.tg-glass-card, .tg-glass-raised, .tg-glass-control) { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 
 /* ---------- Touch -------------------------------------------------------- */
 

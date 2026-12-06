@@ -1,25 +1,23 @@
 import { APP_VERSION } from "@config/index";
+import { Pill } from "@ui/ds";
 import { Clock } from "lucide-react";
 
+/** Design-system BrandHeader (design-system/components/BrandHeader). */
 export function Header() {
   return (
-    <header className="mb-12 text-center">
-      <div className="mb-4 flex items-center justify-center gap-4">
-        <div className="glass rounded-xl p-3">
-          <Clock className="h-6 w-6 text-blue-400" aria-hidden="true" />
-        </div>
-        <div className="relative">
-          <h1 className="text-glow text-5xl font-thin tracking-tight text-white">
-            TimeGrid
-          </h1>
-          <div className="absolute -right-12 -top-1 rounded-full border border-slate-600/40 bg-slate-700/20 px-2 py-1 text-[10px] font-medium text-slate-400">
-            v{APP_VERSION}
-          </div>
-        </div>
+    <header className="tg-brand mb-12">
+      <div className="tg-brand__lockup">
+        <span className="tg-glass-raised tg-brand__mark">
+          <Clock className="tg-icon tg-icon--lg" aria-hidden="true" />
+        </span>
+        <h1 className="tg-brand__word">
+          TimeGrid
+          <Pill size="micro" className="tg-brand__version">
+            <span className="sr-only">version </span>v{APP_VERSION}
+          </Pill>
+        </h1>
       </div>
-      <p className="text-base font-light text-slate-400">
-        Synchronize time across the globe
-      </p>
+      <p className="tg-brand__tagline">Synchronize time across the globe</p>
     </header>
   );
 }

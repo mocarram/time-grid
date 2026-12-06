@@ -202,7 +202,7 @@ const scrubber = `<div class="tg-scrubber">
       <span class="tg-scrubber__band" style="left:37.5%;width:33.33%"></span>
       <span class="tg-scrubber__range" style="width:58.33%"></span>
       <span class="tg-scrubber__now" style="left:58.33%"></span>
-      <span class="tg-scrubber__thumb" role="slider" tabindex="0" aria-label="Time in Dhaka" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="840" aria-valuetext="${time(REF)}" style="left:58.33%"></span>
+      <span class="tg-scrubber__thumb tg-scrubber__thumb--placed" role="slider" tabindex="0" aria-label="Time in Dhaka" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="840" aria-valuetext="${time(REF)}" style="left:58.33%"></span>
     </div>
     <div class="tg-scrubber__ticks"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11:59 PM</span></div>
   </div>`;
@@ -276,6 +276,20 @@ write("HoursTimeline", doc("Hours timeline", `<!-- @dsCard group="Timezone" heig
 ${rows.map((r) => `    <div class="tg-hours__who"><span class="tg-hours__city">${r.city}</span><span class="tg-hours__local">${time(r.tz)}</span></div>${r.cells.map((c) => `<span class="tg-hours__cell tg-hours__cell--${c.k}">${c.local}</span>`).join("")}`).join("\n")}
     <span class="tg-hours__overlap" style="grid-row:2 / ${rows.length + 2};grid-column:${oFrom + 2} / ${oTo + 3}" aria-hidden="true"></span>
     <span class="tg-hours__cursor" style="grid-row:1 / ${rows.length + 2};grid-column:${cursorHour + 2} / ${cursorHour + 3}" aria-hidden="true"></span>
+  </div>
+</div>`));
+
+// ---- TextField --------------------------------------------------------------
+write("TextField", doc("Text field", `<!-- @dsCard group="Inputs" height=300 subtitle="Label, input, hint, error; textarea" -->`, `<div class="tg-stage tg-stack" style="--stage-max:420px;gap:var(--space-4)">
+  <div class="tg-field">
+    <label class="tg-field__label" for="ws-name">Workspace Name</label>
+    <input class="tg-input" id="ws-name" value="Product team">
+    <p class="tg-field__hint">Shown in the workspace switcher.</p>
+  </div>
+  <div class="tg-field">
+    <label class="tg-field__label" for="ws-bad">Workspace Name</label>
+    <input class="tg-input" id="ws-bad" value="" aria-invalid="true" aria-describedby="ws-err" placeholder="e.g. Travel, Family">
+    <p class="tg-field__error" id="ws-err">Name required</p>
   </div>
 </div>`));
 

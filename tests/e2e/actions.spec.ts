@@ -10,7 +10,7 @@ test.describe("floating actions", () => {
     await page.getByRole("button", { name: "Add timezone" }).click();
     await expect(page.getByRole("dialog", { name: "Add Timezone" })).toBeVisible();
     // The dialog body is loaded on demand.
-    await expect(page.getByRole("textbox", { name: "Search cities" })).toBeVisible();
+    await expect(page.getByRole("searchbox", { name: "Search cities" })).toBeVisible();
   });
 
   test("Share is clickable", async ({ page, context }) => {
@@ -22,7 +22,7 @@ test.describe("floating actions", () => {
 
   test("the date picker loads when opened", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: /click to change/i }).click();
+    await page.getByRole("button", { name: /change date/i }).click();
     await expect(page.getByRole("grid")).toBeVisible();
   });
 });

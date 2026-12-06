@@ -22,7 +22,6 @@ export default defineConfig([
     "playwright-report/**",
     "test-results/**",
     "coverage/**",
-    "components/ui/**",
     "postcss.config.mjs",
     "tailwind.config.ts",
     "scripts/**",

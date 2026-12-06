@@ -31,6 +31,5 @@ Text, an optional 12px icon (`size-icon-sm`), a tone, a style or size.
 - Don't wrap pill text. If it is too long, it is not a pill.
 
 ## Source
-- Current: chips in `components/timezone-card.tsx` and `components/add-timezone-dialog.tsx`
-- Target: `Pill` component with a `tone` prop
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: `Pill` in `src/ui/ds/display.tsx`
+- Preview: static markup styled by `bundle.css`

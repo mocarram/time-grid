@@ -135,3 +135,5 @@ public/
 
 # Turbo
 .turbo
+# Hand-aligned CSS: one rule per line where it reads better (design-system/scripts/lint-css.mjs checks it)
+design-system/components/bundle.css

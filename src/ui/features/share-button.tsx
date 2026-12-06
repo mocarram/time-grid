@@ -1,59 +1,50 @@
 "use client";
 
+import { Fab } from "@ui/ds";
 import { Check, Share2 } from "lucide-react";
-import { useState } from "react";
-
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { useEffect, useState } from "react";
 
 interface ShareButtonProps {
   onShare: () => string | null;
 }
 
+/** Copies a link to the current view. The result is announced, not shown in a tooltip. */
 export function ShareButton({ onShare }: ShareButtonProps) {
-  const [copied, setCopied] = useState(false);
-  const handle = async () => {
+  const [status, setStatus] = useState<"idle" | "copied">("idle");
+
+  useEffect(() => {
+    if (status !== "copied") return;
+    const t = setTimeout(() => setStatus("idle"), 2000);
+    return () => clearTimeout(t);
+  }, [status]);
+
+  const share = async () => {
     const url = onShare();
     if (!url) return;
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setStatus("copied");
     } catch {
-      window.prompt("Copy this URL to share:", url);
+      window.prompt("Copy this link to share the current view:", url);
     }
   };
+
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          {/* Design-system FAB (design-system/components/Fab): share is green. */}
-          <button
-            type="button"
-            onClick={handle}
-            className="tg-fab tg-fab--share"
-            aria-label="Share current view"
-          >
-            {copied ? (
-              <Check className="tg-icon" aria-hidden="true" />
-            ) : (
-              <Share2 className="tg-icon" aria-hidden="true" />
-            )}
-          </button>
-        </TooltipTrigger>
-        <TooltipContent
-          side="left"
-          className="glass-card border-white/10 bg-slate-900/90 text-white"
-        >
-          <p className="text-sm font-medium">
-            {copied ? "Link copied!" : "Share current view"}
-          </p>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <>
+      <Fab
+        label="Share current view"
+        variant="share"
+        onClick={() => void share()}
+      >
+        {status === "copied" ? (
+          <Check className="tg-icon" aria-hidden="true" />
+        ) : (
+          <Share2 className="tg-icon" aria-hidden="true" />
+        )}
+      </Fab>
+      <span role="status" className="sr-only">
+        {status === "copied" ? "Link copied to the clipboard" : ""}
+      </span>
+    </>
   );
 }

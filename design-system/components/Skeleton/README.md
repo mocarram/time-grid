@@ -16,6 +16,5 @@ Grey placeholder shapes shown while a card's data loads.
 - Don't show a skeleton for under about 200ms of loading. Flashing is worse than waiting.
 
 ## Source
-- Current: `components/loader/TimeGridSkeleton.tsx`
-- Target: `src/ui/features/skeleton.tsx` on the refactor branch
-- Preview: static, hand-written from the current markup and styled by `bundle.css` (there is no React bundle yet)
+- App: `src/ui/features/skeleton.tsx`
+- Preview: static markup styled by `bundle.css`
