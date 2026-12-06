@@ -12,7 +12,7 @@ The mark is drawn in black (`#000000`), dark grey (`#1a1a1a`, `#333333`) and whi
 
 Redraw the mark in the system's colours before shipping install support:
 
-- Background `bg` (#0f172a), clock ring and hands in `accent-text` or `text`, optionally one lime (`cta`) hour dot.
+- Background `bg` (#0f172a), clock ring and hands in `accent-text` or `text`, optionally one aqua (`cta`) hour dot.
 - Export PNGs at 192 and 512 px, a 512 px maskable version with the clock inside the central 80% safe zone, and a 180 px `apple-touch-icon.png`. iOS does not use SVG for home-screen icons.
 - Keep the SVG for the favicon.
 

@@ -5,7 +5,7 @@ The round buttons fixed to the bottom-right corner: menu, share and add.
 **Status:** Changed. Today the cluster sits at `fixed bottom-8 right-8` (`app/page.tsx`) and overlaps the footer on small screens. The design system adds safe-area insets and footer clearance.
 
 ## When to use
-Only for the three app-level actions. Add Timezone is the CTA (lime). Share is green. Menu opens the speed dial (see SpeedDial).
+Only for the three app-level actions. Add Timezone is the CTA (aqua). Share is green. Menu opens the speed dial (see SpeedDial).
 
 ## Anatomy
 `tg-fab-cluster` (column, bottom-right) holding `tg-fab` buttons, 56px. Modifiers: `--cta`, `--share`, `--menu`, `--mini` (40px).

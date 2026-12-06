@@ -7,7 +7,7 @@ How this was checked: I read the code on each branch, ran both `main` and the re
 ## Summary
 
 1. **The core promise is broken across daylight saving time.** `main` stores each zone's UTC offset at the moment you add it and reuses it forever, so any comparison that crosses a DST change is off by an hour. For a remote team that is the one thing the app must get right.
-2. **The look is good and worth keeping.** Navy glass, ultra-thin clock faces and the lime Add button are distinctive. Their implementation is inconsistent: raw Tailwind colours everywhere, some text below WCAG contrast, hover-only meaning, no reduced-motion handling.
+2. **The look is good and worth keeping.** Navy glass, ultra-thin clock faces and a bright Add button are distinctive (the design system moves that button from lime to aqua, so lime can mean working hours). Their implementation is inconsistent: raw Tailwind colours everywhere, some text below WCAG contrast, hover-only meaning, no reduced-motion handling.
 3. **The API layer breaks the terms of the free services it uses.** City search calls Nominatim on every keystroke, server routes call BigDataCloud's client-only endpoint, and IP lookup uses a non-commercial, HTTP-only service. None of this is needed: a bundled city dataset and the browser's own timezone replace all of it.
 4. **The refactor branch already fixes most of the architecture**, with DST-correct domain code and 168 passing tests, but it was never wired up correctly. Its production build renders unstyled, and its IP fallback returns UTC. Both fixes are small.
 5. **It is not installable yet.** The manifest exists, but its icons are SVG only, it has no service worker, and the splash colour is white.

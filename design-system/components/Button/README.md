@@ -1,6 +1,6 @@
 # Button
 
-Text buttons in four kinds: the lime CTA, glass (default), tinted (intent colour) and ghost.
+Text buttons in four kinds: the aqua CTA, glass (default), tinted (intent colour) and ghost.
 
 **Status:** Changed. Today buttons are `components/ui/button.tsx` (shadcn) plus hand-written class strings. This defines one set of variants for both.
 
@@ -21,7 +21,7 @@ Sizes: `tg-btn--sm` (32px), default (40px), `tg-btn--lg` (48px).
 - Focus ring: 2px `focus-ring` outline, 2px offset. Never remove it.
 
 ## Do / Don't
-- Do keep the CTA text `on-cta` (near-black) in every state. Today the hover turns it white on lime (`components/add-timezone-dialog.tsx:222`), which fails contrast.
+- Do keep the CTA text `on-cta` (near-black) in every state. Today the hover turns it white on lime (`components/add-timezone-dialog.tsx:222`), which fails contrast. The CTA itself is now aqua; lime is reserved for working hours.
 - Don't put two CTAs side by side. Make the second one glass.
 - Don't colour a button just to decorate it. Tinted means something.
 

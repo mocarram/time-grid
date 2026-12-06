@@ -8,7 +8,7 @@ This plan builds on `docs/ASSESSMENT.md` and the design system in `design-system
 
 These change what gets built. My recommendation is first in each.
 
-1. **Base branch.** Build on `claude/refactor-app-testing-jdXc8` and bring main's lime commit across (recommended): it already has DST-correct domain code, the layered structure, 168 tests, CI, and migration of existing `localStorage` data. The alternative is to fix `main` in place, which means redoing most of that work.
+1. **Base branch.** Build on `claude/refactor-app-testing-jdXc8` and bring main's latest commit across (recommended): it already has DST-correct domain code, the layered structure, 168 tests, CI, and migration of existing `localStorage` data. The alternative is to fix `main` in place, which means redoing most of that work.
 2. **Accounts and sync.** Keep Kinde sign-in and Redis sync as optional (recommended): the app works fully signed out, and sign-in only adds sync across devices. The alternative is to drop accounts and rely on export/import and share links, which removes a server, a database and a privacy surface.
 3. **"Reference" or "Home".** The base zone is called "reference" in the code and tooltips but drawn with a house icon. Pick one word for the UI. I lean towards **Home**, as in "the zone everything is compared against", but either works if used everywhere.
 4. **Light theme.** `daylight` exists as a draft in the tokens. Ship it after a design pass (recommended), or drop it and stay dark only.
@@ -78,7 +78,7 @@ Each phase lists what ships and how we know it is done.
 
 ### Phase 0: Stabilise on the refactor branch
 
-- Bring `main`'s lime Add button commit (`9e2e688`) across, or redo it with tokens in Phase 1.
+- Bring `main`'s commit `9e2e688` across for its add-timezone dialog restyle. The Add button itself takes the aqua `cta` token in Phase 1 (lime is now reserved for working hours).
 - Add `./src/**/*` to Tailwind `content`.
 - Detect the local zone on the client with `Intl`; stop depending on the unused `x-timezone` header.
 - Compute the GMT label at the instant; remove `offsetMinutes` from the schema, keeping migration of old data.

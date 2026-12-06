@@ -1,6 +1,6 @@
 # TimeGrid design system: Midnight Glass
 
-TimeGrid's look, written down so every screen and every new feature comes out the same: a deep navy ground, frosted-glass cards, ultra-thin clock faces, one lime action.
+TimeGrid's look, written down so every screen and every new feature comes out the same: a deep navy ground, frosted-glass cards, ultra-thin clock faces, one aqua action.
 
 Everything here is drawn from the app as it is on `main` (commit `9e2e688`). Where this system changes something, the change is called out and the reason given. Nothing was redesigned for its own sake.
 
@@ -32,7 +32,7 @@ Every preview shows the same moment so the components agree with each other: **F
 
 1. **The time is the hero.** The biggest, thinnest type on any screen is a clock time. Everything else is quieter.
 2. **Glass on a calm ground.** Surfaces are translucent layers over a dark navy gradient, never flat boxes. Depth comes from blur and a hairline border, not heavy shadows.
-3. **Colour means something.** Lime is the one primary action. Blue is the reference and selection. Orange is a timezone abbreviation. Green is share and success. Amber is a warning. If a colour does not carry one of these meanings, it should be neutral.
+3. **Colour means something.** Aqua is the one primary action. Blue is the reference and selection. Lime is time people can meet: working hours and shared hours. Orange is a timezone abbreviation. Green is share and success. Amber is a warning. If a colour does not carry one of these meanings, it should be neutral.
 4. **Right across DST, or not at all.** A wrong time is worse than no time. Offsets are always computed from the IANA zone at the moment being shown; the UI says when clocks are about to change.
 5. **Works for everyone.** Readable contrast, usable by touch and keyboard, calm under reduced motion, and installable on a phone.
 
@@ -71,13 +71,13 @@ Coloured fills follow one formula: the hue's 500 shade at **20%** for the fill, 
 
 | Role | Tokens | Means |
 | --- | --- | --- |
-| CTA | `cta`, `cta-hover`, `cta-border`, `on-cta` | The one primary action (Add Timezone). Text stays near-black in every state. |
+| CTA | `cta`, `cta-hover`, `cta-border`, `on-cta` | The one primary action (Add Timezone). Aqua; text stays near-black in every state. |
 | Accent | `accent`, `accent-text`, `accent-text-strong`, `accent-tint` | The reference timezone, selection, the scrubber, links. |
 | Abbreviation | `abbr`, `abbr-strong`, `abbr-tint` | A zone added by abbreviation (JST, PST). |
 | Success | `success`, `success-text`, `success-tint` | Share, synced, added. |
 | Warning | `warning`, `warning-text`, `warning-tint` | Clocks changing soon, offline. |
 | Danger | `danger-text`, `danger-tint` | Remove and delete. |
-| Hours | `hours-work`, `hours-shoulder`, `hours-night`, `overlap` | The hours timeline: working, awake, night, shared. |
+| Hours | `hours-work`, `hours-shoulder`, `hours-night`, `overlap` | The hours timeline: working, awake, night, shared. Lime lives here only. |
 
 ### Typography
 
@@ -129,7 +129,7 @@ Under `prefers-reduced-motion: reduce`, scale, rotation, stagger and skeleton pu
 
 ## Accessibility
 
-- **Contrast.** `scripts/check-contrast.mjs` composites each glass stack and checks it. Current results (midnight / daylight): `text-muted` on card 6.65 / 7.38, on controls 5.27 / 7.51; CTA text 13.67 / 11.84; focus ring against the page 7.02 / 4.72; scrubber fill against its track 3.98 / 3.48 (non-text, needs 3). Ratios assume a flat ground; treat anything within 0.3 of its minimum as needing a look on real glass.
+- **Contrast.** `scripts/check-contrast.mjs` composites each glass stack and checks it. Current results (midnight / daylight): `text-muted` on card 6.65 / 7.38, on controls 5.27 / 7.51; CTA text 12.32 / 9.88; focus ring against the page 7.02 / 4.72; scrubber fill against its track 3.98 / 3.48 (non-text, needs 3). Ratios assume a flat ground; treat anything within 0.3 of its minimum as needing a look on real glass.
 - **What this fixes.** Placeholder and hint text uses `text-slate-500` today, which measures about 2.84:1 on the input glass and 3.58:1 on a card (minimum 4.5). The Add button's hover turns its icon white on lime, about 1.31:1.
 - **Never colour alone.** Warnings carry an icon and words; the hours grid shows numbers and has a legend.
 - **Touch.** Small icon buttons grow to 40px on coarse pointers. Nothing is hover-only: card actions show their intent colour at rest, and speed-dial labels are always visible.
@@ -150,7 +150,7 @@ Under `prefers-reduced-motion: reduce`, scale, rotation, stagger and skeleton pu
 
 ## Changes from the current app
 
-- Hover on the lime Add button keeps dark text and icon (was white on lime).
+- The Add button moves from lime to aqua, so the action no longer shares a hue with working hours (lime) or share and success (green). Its hover keeps dark text and icon (was white on lime).
 - Abbreviation tab and entries use the abbreviation orange everywhere (tab was lime).
 - Abbreviation cards and rows use an orange TZ pill instead of a thick left border.
 - City names use CSS ellipsis (were cut at 10 characters in JavaScript).

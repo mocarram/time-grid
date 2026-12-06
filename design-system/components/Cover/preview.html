@@ -13,12 +13,12 @@
   .text { position: absolute; left: var(--space-12); bottom: var(--space-8); max-width: 440px; }
   .name { margin: 0; color: var(--text); font-size: 88px; line-height: .92; font-weight: 100; letter-spacing: -0.025em; }
   .tagline { margin: var(--space-3) 0 0; color: var(--text-muted); font-size: 14px; line-height: 20px; font-weight: 300; }
-  .lime { fill: var(--cta); }
+  .aqua { fill: var(--cta); }
   .blue { fill: var(--accent); }
-  .sky { fill: var(--accent-text-strong); }
+  .lime { fill: var(--overlap); }
   .block { rx: var(--radius-card); }
   .tile { rx: var(--radius-sm); }
-  .t-share { fill: var(--cta); }
+  .t-share { fill: var(--overlap); }
   .t-work { fill: var(--hours-work); }
   .t-awake { fill: var(--hours-shoulder); }
   .t-night { fill: var(--track); }
@@ -27,15 +27,15 @@
 <body>
 <div class="cover">
   <!--
-    blocks:      cta 208x120 and accent-text-strong 104x72 bleeding off the top, accent 112x320 slab bleeding off the right edge; corners radius-card (16)
+    blocks:      cta (aqua) 208x120 and overlap (lime) 104x72 bleeding off the top, accent 112x320 slab bleeding off the right edge; corners radius-card (16)
     arrangement: a strip of unequal bands along the top with one tall slab at the right; the grid sits under the strip, left of the slab
     pattern:     geometric, modular, dense UI -> hour tiles; this is the app's own hours timeline (the product is literally a time grid):
-                 4 people x 10 hours, working hours in hours-work, awake in hours-shoulder, night in track, the hours everyone shares in cta
+                 4 people x 10 hours, working hours in hours-work, awake in hours-shoulder, night in track, the hours everyone shares in overlap
     scales:      tile 24 (space-6), gap 8 (space-2), pitch 32 (space-8), tiles radius-sm (6); text inset space-12 (48) and space-8 (32)
   -->
   <svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
-    <rect class="block lime" x="520" y="-16" width="208" height="120"/>
-    <rect class="block sky" x="744" y="-16" width="104" height="72"/>
+    <rect class="block aqua" x="520" y="-16" width="208" height="120"/>
+    <rect class="block lime" x="744" y="-16" width="104" height="72"/>
     <rect class="block blue" x="864" y="-16" width="112" height="320"/>
     <rect class="tile t-night" x="520" y="136" width="24" height="24"/>
     <rect class="tile t-awake" x="552" y="136" width="24" height="24"/>
