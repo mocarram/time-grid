@@ -1,7 +1,10 @@
 import { LIMITS } from "@config/index";
-import { cityForZone,countryForZone } from "@data/timezone-country";
+import { cityForZone, countryForZone } from "@data/timezone-country";
 import { isValidIanaZone } from "@domain/timezone/iana";
-import { type IpTimezoneResponse, IpTimezoneResponseSchema } from "@schemas/api";
+import {
+  type IpTimezoneResponse,
+  IpTimezoneResponseSchema,
+} from "@schemas/api";
 
 import { apiFetch, type ApiResult } from "./fetch";
 
@@ -27,7 +30,9 @@ const intlZone = (): string | undefined => {
  * offline. The endpoint is only asked when the browser reports UTC or an
  * invalid zone, and it receives the browser zone as its own fallback.
  */
-export function createIpTimezoneClient(opts: IpTimezoneClientOptions = {}): IpTimezoneClient {
+export function createIpTimezoneClient(
+  opts: IpTimezoneClientOptions = {}
+): IpTimezoneClient {
   const browserZone = opts.browserZone ?? intlZone;
   return {
     async detect(signal) {
@@ -35,7 +40,12 @@ export function createIpTimezoneClient(opts: IpTimezoneClientOptions = {}): IpTi
       if (zone && zone !== "UTC" && isValidIanaZone(zone)) {
         return {
           ok: true,
-          value: { city: cityForZone(zone), country: countryForZone(zone), timezone: zone, source: "browser" },
+          value: {
+            city: cityForZone(zone),
+            country: countryForZone(zone),
+            timezone: zone,
+            source: "browser",
+          },
         };
       }
       return apiFetch("/api/ip-timezone", IpTimezoneResponseSchema, {

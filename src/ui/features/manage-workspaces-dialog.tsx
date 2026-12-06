@@ -33,7 +33,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-import { getWorkspaceIcon, WORKSPACE_ICON_LIST } from "./icon-registry";
+import { WORKSPACE_ICON_LIST, WorkspaceGlyph } from "./icon-registry";
 
 interface ManageWorkspacesDialogProps {
   open: boolean;
@@ -99,9 +99,8 @@ export function ManageWorkspacesDialog({
           </DialogTitle>
         </DialogHeader>
         <div className="scrollbar-thin flex-1 space-y-4 overflow-y-auto">
-          {workspaces.map((ws) => {
+          {workspaces.map(ws => {
             const palette = WORKSPACE_COLOR_PALETTE[ws.color];
-            const Icon = getWorkspaceIcon(ws.icon);
             const isActive = ws.id === activeWorkspaceId;
             const isEditing = editingId === ws.id;
             return (
@@ -118,7 +117,9 @@ export function ManageWorkspacesDialog({
                       <Input
                         id={`name-${ws.id}`}
                         value={edit.name}
-                        onChange={(e) => setEdit((p) => ({ ...p, name: e.target.value }))}
+                        onChange={e =>
+                          setEdit(p => ({ ...p, name: e.target.value }))
+                        }
                         className="glass-input text-white"
                       />
                     </div>
@@ -127,7 +128,9 @@ export function ManageWorkspacesDialog({
                       <Textarea
                         id={`desc-${ws.id}`}
                         value={edit.description}
-                        onChange={(e) => setEdit((p) => ({ ...p, description: e.target.value }))}
+                        onChange={e =>
+                          setEdit(p => ({ ...p, description: e.target.value }))
+                        }
                         className="glass-input resize-none text-white"
                         rows={2}
                       />
@@ -135,8 +138,11 @@ export function ManageWorkspacesDialog({
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>Color</Label>
-                        <div role="radiogroup" className="grid grid-cols-4 gap-1">
-                          {WORKSPACE_COLOR_VALUES.map((c) => {
+                        <div
+                          role="radiogroup"
+                          className="grid grid-cols-4 gap-1"
+                        >
+                          {WORKSPACE_COLOR_VALUES.map(c => {
                             const p = WORKSPACE_COLOR_PALETTE[c];
                             const selected = edit.color === c;
                             return (
@@ -145,12 +151,18 @@ export function ManageWorkspacesDialog({
                                 type="button"
                                 role="radio"
                                 aria-checked={selected}
-                                onClick={() => setEdit((s) => ({ ...s, color: c }))}
+                                onClick={() =>
+                                  setEdit(s => ({ ...s, color: c }))
+                                }
                                 className={`rounded-lg border p-2 ${p.bg} ${p.border} ${
-                                  selected ? "scale-105 ring-2 ring-white/30" : ""
+                                  selected
+                                    ? "scale-105 ring-2 ring-white/30"
+                                    : ""
                                 }`}
                               >
-                                {selected && <Check className={`h-3 w-3 ${p.text}`} />}
+                                {selected && (
+                                  <Check className={`h-3 w-3 ${p.text}`} />
+                                )}
                               </button>
                             );
                           })}
@@ -162,8 +174,7 @@ export function ManageWorkspacesDialog({
                           role="radiogroup"
                           className="scrollbar-thin grid max-h-20 grid-cols-6 gap-1 overflow-y-auto"
                         >
-                          {WORKSPACE_ICON_LIST.slice(0, 12).map((name) => {
-                            const I = getWorkspaceIcon(name);
+                          {WORKSPACE_ICON_LIST.slice(0, 12).map(name => {
                             const selected = edit.icon === name;
                             const p = WORKSPACE_COLOR_PALETTE[edit.color];
                             return (
@@ -173,14 +184,19 @@ export function ManageWorkspacesDialog({
                                 role="radio"
                                 aria-checked={selected}
                                 aria-label={name}
-                                onClick={() => setEdit((s) => ({ ...s, icon: name }))}
+                                onClick={() =>
+                                  setEdit(s => ({ ...s, icon: name }))
+                                }
                                 className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
                                   selected
                                     ? `${p.bg} ${p.border}`
                                     : "border-white/10 bg-white/5 hover:bg-white/10"
                                 }`}
                               >
-                                <I className={`h-3 w-3 ${selected ? p.text : "text-slate-400"}`} />
+                                <WorkspaceGlyph
+                                  name={name}
+                                  className={`h-3 w-3 ${selected ? p.text : "text-slate-400"}`}
+                                />
                               </button>
                             );
                           })}
@@ -209,12 +225,20 @@ export function ManageWorkspacesDialog({
                 ) : (
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className={`rounded-lg p-2 ${palette.bg} ${palette.border} border`}>
-                        <Icon className={`h-4 w-4 ${palette.text}`} aria-hidden="true" />
+                      <div
+                        className={`rounded-lg p-2 ${palette.bg} ${palette.border} border`}
+                      >
+                        <WorkspaceGlyph
+                          name={ws.icon}
+                          className={`h-4 w-4 ${palette.text}`}
+                          aria-hidden="true"
+                        />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-white">{ws.name}</span>
+                          <span className="font-medium text-white">
+                            {ws.name}
+                          </span>
                           {isActive && (
                             <Badge
                               variant="secondary"
@@ -228,7 +252,8 @@ export function ManageWorkspacesDialog({
                           {ws.description || "No description"}
                         </div>
                         <div className="mt-1 text-xs text-slate-500">
-                          {ws.timezones.length} timezone{ws.timezones.length === 1 ? "" : "s"}
+                          {ws.timezones.length} timezone
+                          {ws.timezones.length === 1 ? "" : "s"}
                         </div>
                       </div>
                     </div>
@@ -242,7 +267,10 @@ export function ManageWorkspacesDialog({
                           title="Set as active workspace"
                           aria-label={`Set ${ws.name} as active`}
                         >
-                          <Star className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                          <Star
+                            className="h-3.5 w-3.5 text-slate-400"
+                            aria-hidden="true"
+                          />
                         </Button>
                       )}
                       <Button
@@ -253,7 +281,10 @@ export function ManageWorkspacesDialog({
                         title="Edit workspace"
                         aria-label={`Edit ${ws.name}`}
                       >
-                        <Edit2 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                        <Edit2
+                          className="h-3.5 w-3.5 text-slate-400"
+                          aria-hidden="true"
+                        />
                       </Button>
                       {canDelete && (
                         <AlertDialog>
@@ -265,18 +296,25 @@ export function ManageWorkspacesDialog({
                               title="Delete workspace"
                               aria-label={`Delete ${ws.name}`}
                             >
-                              <Trash2 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                              <Trash2
+                                className="h-3.5 w-3.5 text-slate-400"
+                                aria-hidden="true"
+                              />
                             </Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent className="glass-card border-white/10 text-white">
                             <AlertDialogHeader>
-                              <AlertDialogTitle>Delete Workspace</AlertDialogTitle>
+                              <AlertDialogTitle>
+                                Delete Workspace
+                              </AlertDialogTitle>
                               <AlertDialogDescription className="text-slate-300">
-                                Delete &quot;<strong>{ws.name}</strong>&quot;? This cannot be undone.
+                                Delete &quot;<strong>{ws.name}</strong>&quot;?
+                                This cannot be undone.
                                 {ws.timezones.length > 0 && (
                                   <span className="mt-2 block text-yellow-400">
                                     {ws.timezones.length} timezone
-                                    {ws.timezones.length === 1 ? "" : "s"} will be lost.
+                                    {ws.timezones.length === 1 ? "" : "s"} will
+                                    be lost.
                                   </span>
                                 )}
                               </AlertDialogDescription>

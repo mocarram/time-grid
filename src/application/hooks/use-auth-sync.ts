@@ -1,10 +1,14 @@
 "use client";
 
 import { useStores } from "@app/stores/store-context";
-import { createSyncEngine, type SyncEvent } from "@app/sync/engine";
+import {
+  createSyncEngine,
+  type SyncEngine,
+  type SyncEvent,
+} from "@app/sync/engine";
 import { ensureValidActiveWorkspace } from "@domain/workspace/operations";
 import { useKindeBrowserClient } from "@kinde-oss/kinde-auth-nextjs";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export interface AuthSyncState {
   isAuthenticated: boolean;
@@ -34,45 +38,54 @@ export function useAuthSync(): AuthSyncState {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<AuthSyncState["conflict"]>(null);
   const revisionRef = useRef<number>(NO_REVISION);
-  const conflictServerRef = useRef<ReturnType<typeof workspaceStore.getState>["workspaces"] | null>(null);
+  const conflictServerRef = useRef<
+    ReturnType<typeof workspaceStore.getState>["workspaces"] | null
+  >(null);
   const conflictActiveIdRef = useRef<string | null>(null);
 
-  const engine = useMemo(
-    () =>
-      createSyncEngine({
-        client: userDataClient,
-        getState: () => {
-          const s = workspaceStore.getState();
-          return { workspaces: s.workspaces, activeWorkspaceId: s.activeWorkspaceId };
-        },
-        getRevision: () => revisionRef.current,
-        setRevision: (r) => {
-          revisionRef.current = r;
-        },
-        onEvent: (event: SyncEvent) => {
-          if (event.kind === "started") {
-            setIsSaving(true);
-            setSyncError(null);
-          } else if (event.kind === "succeeded") {
-            setIsSaving(false);
-            setLastSyncedAt(event.updatedAt);
-            setHasServerData(true);
-            setConflict(null);
-          } else if (event.kind === "failed") {
-            setIsSaving(false);
-            setSyncError(event.reason);
-          } else if (event.kind === "conflict") {
-            setIsSaving(false);
-            conflictServerRef.current = event.server.workspaces;
-            conflictActiveIdRef.current = event.server.activeWorkspaceId;
-            setConflict({ kind: "conflict", message: "Server has newer data" });
-          }
-        },
-      }),
-    [userDataClient, workspaceStore],
-  );
-
-  useEffect(() => () => engine.dispose(), [engine]);
+  // The engine holds timers, so it is created after mount, not during render,
+  // and only touched from effects and event handlers.
+  const engineRef = useRef<SyncEngine | null>(null);
+  useEffect(() => {
+    const engine = createSyncEngine({
+      client: userDataClient,
+      getState: () => {
+        const s = workspaceStore.getState();
+        return {
+          workspaces: s.workspaces,
+          activeWorkspaceId: s.activeWorkspaceId,
+        };
+      },
+      getRevision: () => revisionRef.current,
+      setRevision: r => {
+        revisionRef.current = r;
+      },
+      onEvent: (event: SyncEvent) => {
+        if (event.kind === "started") {
+          setIsSaving(true);
+          setSyncError(null);
+        } else if (event.kind === "succeeded") {
+          setIsSaving(false);
+          setLastSyncedAt(event.updatedAt);
+          setHasServerData(true);
+          setConflict(null);
+        } else if (event.kind === "failed") {
+          setIsSaving(false);
+          setSyncError(event.reason);
+        } else if (event.kind === "conflict") {
+          setIsSaving(false);
+          conflictServerRef.current = event.server.workspaces;
+          conflictActiveIdRef.current = event.server.activeWorkspaceId;
+          setConflict({ kind: "conflict", message: "Server has newer data" });
+        }
+      },
+    });
+    engineRef.current = engine;
+    return () => {
+      engine.dispose();
+      if (engineRef.current === engine) engineRef.current = null;
+    };
+  }, [userDataClient, workspaceStore]);
 
   // Auto-sync on workspace state changes.
   useEffect(() => {
@@ -82,11 +95,11 @@ export function useAuthSync(): AuthSyncState {
         state.workspaces !== prev.workspaces ||
         state.activeWorkspaceId !== prev.activeWorkspaceId
       ) {
-        engine.scheduleSync();
+        engineRef.current?.scheduleSync();
       }
     });
     return unsub;
-  }, [kinde.isAuthenticated, kinde.isLoading, workspaceStore, engine]);
+  }, [kinde.isAuthenticated, kinde.isLoading, workspaceStore]);
 
   // On login, check server data — but never auto-load.
   useEffect(() => {
@@ -110,7 +123,7 @@ export function useAuthSync(): AuthSyncState {
 
   const saveNow = async () => {
     if (!kinde.isAuthenticated) return;
-    await engine.syncNow();
+    await engineRef.current?.syncNow();
   };
 
   const loadFromServer = async () => {
@@ -142,27 +155,33 @@ export function useAuthSync(): AuthSyncState {
       activeWorkspaceId: conflictActiveIdRef.current,
     });
     setConflict(null);
-    await engine.syncNow();
+    await engineRef.current?.syncNow();
   };
 
   const resolveConflictKeepLocal = async () => {
     setConflict(null);
-    await engine.syncNow();
+    await engineRef.current?.syncNow();
   };
 
-  // Reset on logout.
-  useEffect(() => {
-    if (!kinde.isAuthenticated) {
-      revisionRef.current = NO_REVISION;
+  // Reset on logout. State is adjusted during render when auth flips (no extra
+  // render pass); the revision ref is reset in an effect.
+  const isAuthenticated = !!kinde.isAuthenticated;
+  const [wasAuthenticated, setWasAuthenticated] = useState(isAuthenticated);
+  if (wasAuthenticated !== isAuthenticated) {
+    setWasAuthenticated(isAuthenticated);
+    if (!isAuthenticated) {
       setLastSyncedAt(null);
       setSyncError(null);
       setHasServerData(false);
       setConflict(null);
     }
+  }
+  useEffect(() => {
+    if (!kinde.isAuthenticated) revisionRef.current = NO_REVISION;
   }, [kinde.isAuthenticated]);
 
   return {
-    isAuthenticated: !!kinde.isAuthenticated,
+    isAuthenticated,
     isAuthLoading: !!kinde.isLoading,
     user: kinde.user
       ? {

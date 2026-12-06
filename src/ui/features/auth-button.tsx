@@ -42,7 +42,10 @@ export function AuthButton({ authSync }: AuthButtonProps) {
         className="glass-button h-12 gap-3 px-4"
         aria-label="Loading authentication"
       >
-        <Loader2 className="h-4 w-4 animate-spin text-slate-400" aria-hidden="true" />
+        <Loader2
+          className="h-4 w-4 animate-spin text-slate-400"
+          aria-hidden="true"
+        />
         <span className="text-sm font-medium text-slate-400">Loading…</span>
       </Button>
     );
@@ -61,7 +64,9 @@ export function AuthButton({ authSync }: AuthButtonProps) {
             <UserCheck className="h-4 w-4 text-green-400" aria-hidden="true" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
-            <div className="truncate text-sm font-medium text-white">{display}</div>
+            <div className="truncate text-sm font-medium text-white">
+              {display}
+            </div>
             <div
               role="status"
               aria-live="polite"
@@ -82,11 +87,16 @@ export function AuthButton({ authSync }: AuthButtonProps) {
             aria-label="Save to cloud"
           >
             {isSaving ? (
-              <Loader2 className="h-4 w-4 animate-spin text-slate-400" aria-hidden="true" />
+              <Loader2
+                className="h-4 w-4 animate-spin text-slate-400"
+                aria-hidden="true"
+              />
             ) : (
               <Save className="h-4 w-4 text-blue-400" aria-hidden="true" />
             )}
-            <span className="hidden text-sm font-medium text-white sm:inline">Save</span>
+            <span className="hidden text-sm font-medium text-white sm:inline">
+              Save
+            </span>
           </Button>
           <Button
             variant="ghost"
@@ -94,21 +104,30 @@ export function AuthButton({ authSync }: AuthButtonProps) {
             onClick={loadFromServer}
             disabled={busy}
             className="glass-button h-12 gap-2 px-3 hover:border-green-400/30 hover:bg-green-500/20"
-            title={hasServerData ? "Load saved data from cloud" : "No saved data in cloud"}
+            title={
+              hasServerData
+                ? "Load saved data from cloud"
+                : "No saved data in cloud"
+            }
             aria-label="Load from cloud"
           >
             {hasServerData && (
               <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-gray-900 bg-green-700" />
             )}
             {isLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin text-slate-400" aria-hidden="true" />
+              <Loader2
+                className="h-4 w-4 animate-spin text-slate-400"
+                aria-hidden="true"
+              />
             ) : (
               <Download
                 className={`h-4 w-4 ${hasServerData ? "text-green-400" : "text-amber-400"}`}
                 aria-hidden="true"
               />
             )}
-            <span className="hidden text-sm font-medium text-white sm:inline">Load</span>
+            <span className="hidden text-sm font-medium text-white sm:inline">
+              Load
+            </span>
           </Button>
           <Button
             variant="ghost"

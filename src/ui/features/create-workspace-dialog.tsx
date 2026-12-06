@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-import { getWorkspaceIcon, WORKSPACE_ICON_LIST } from "./icon-registry";
+import { WORKSPACE_ICON_LIST, WorkspaceGlyph } from "./icon-registry";
 
 interface CreateWorkspaceDialogProps {
   open: boolean;
@@ -34,7 +34,11 @@ interface CreateWorkspaceDialogProps {
   }) => string | null;
 }
 
-export function CreateWorkspaceDialog({ open, onOpenChange, onCreate }: CreateWorkspaceDialogProps) {
+export function CreateWorkspaceDialog({
+  open,
+  onOpenChange,
+  onCreate,
+}: CreateWorkspaceDialogProps) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [color, setColor] = useState<WorkspaceColor>("blue");
@@ -50,7 +54,7 @@ export function CreateWorkspaceDialog({ open, onOpenChange, onCreate }: CreateWo
       icon,
     });
     if (!parsed.success) {
-      setErrors(parsed.error.issues.map((i) => i.message));
+      setErrors(parsed.error.issues.map(i => i.message));
       return;
     }
     setErrors([]);
@@ -75,28 +79,36 @@ export function CreateWorkspaceDialog({ open, onOpenChange, onCreate }: CreateWo
         </DialogHeader>
         <form onSubmit={submit} className="space-y-6" noValidate>
           <div className="space-y-2">
-            <Label htmlFor="workspace-name" className="text-sm font-medium text-slate-300">
+            <Label
+              htmlFor="workspace-name"
+              className="text-sm font-medium text-slate-300"
+            >
               Workspace Name
             </Label>
             <Input
               id="workspace-name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={e => setName(e.target.value)}
               placeholder="e.g., Travel, Family"
               required
               aria-invalid={errors.length > 0}
-              aria-describedby={errors.length > 0 ? "workspace-errors" : undefined}
+              aria-describedby={
+                errors.length > 0 ? "workspace-errors" : undefined
+              }
               className="glass-input text-white placeholder:text-slate-500"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="workspace-description" className="text-sm font-medium text-slate-300">
+            <Label
+              htmlFor="workspace-description"
+              className="text-sm font-medium text-slate-300"
+            >
               Description (Optional)
             </Label>
             <Textarea
               id="workspace-description"
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={e => setDescription(e.target.value)}
               rows={2}
               className="glass-input resize-none text-white placeholder:text-slate-500"
             />
@@ -104,8 +116,12 @@ export function CreateWorkspaceDialog({ open, onOpenChange, onCreate }: CreateWo
           <ColorPicker value={color} onChange={setColor} />
           <IconPicker color={color} value={icon} onChange={setIcon} />
           {errors.length > 0 && (
-            <ul id="workspace-errors" role="alert" className="text-sm text-red-300">
-              {errors.map((e) => (
+            <ul
+              id="workspace-errors"
+              role="alert"
+              className="text-sm text-red-300"
+            >
+              {errors.map(e => (
                 <li key={e}>{e}</li>
               ))}
             </ul>
@@ -143,8 +159,12 @@ function ColorPicker({
   return (
     <div className="space-y-3">
       <Label className="text-sm font-medium text-slate-300">Color Theme</Label>
-      <div role="radiogroup" aria-label="Color theme" className="grid grid-cols-4 gap-2">
-        {WORKSPACE_COLOR_VALUES.map((c) => {
+      <div
+        role="radiogroup"
+        aria-label="Color theme"
+        className="grid grid-cols-4 gap-2"
+      >
+        {WORKSPACE_COLOR_VALUES.map(c => {
           const palette = WORKSPACE_COLOR_PALETTE[c];
           const selected = value === c;
           return (
@@ -159,7 +179,12 @@ function ColorPicker({
               }`}
             >
               <div className="flex items-center justify-center">
-                {selected && <Check className={`h-4 w-4 ${palette.text}`} aria-hidden="true" />}
+                {selected && (
+                  <Check
+                    className={`h-4 w-4 ${palette.text}`}
+                    aria-hidden="true"
+                  />
+                )}
               </div>
             </button>
           );
@@ -187,8 +212,7 @@ function IconPicker({
         aria-label="Icon"
         className="scrollbar-thin grid max-h-32 grid-cols-8 gap-2 overflow-y-auto p-2"
       >
-        {WORKSPACE_ICON_LIST.map((name) => {
-          const Icon = getWorkspaceIcon(name);
+        {WORKSPACE_ICON_LIST.map(name => {
           const selected = value === name;
           return (
             <button
@@ -204,7 +228,8 @@ function IconPicker({
                   : "border-white/10 bg-white/5 hover:bg-white/10"
               }`}
             >
-              <Icon
+              <WorkspaceGlyph
+                name={name}
                 className={`h-4 w-4 ${selected ? palette.text : "text-slate-400"}`}
                 aria-hidden="true"
               />

@@ -26,7 +26,10 @@ interface AddTimezoneDialogProps {
   onAdd: (timezone: TimezoneData) => boolean;
 }
 
-export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialogProps) {
+export function AddTimezoneDialog({
+  existingTimezones,
+  onAdd,
+}: AddTimezoneDialogProps) {
   const { citiesClient, timezoneClient } = useStores();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"cities" | "abbreviations">("cities");
@@ -41,26 +44,24 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
   const isExistingCity = useCallback(
     (city: string, country: string) =>
       existingTimezones.some(
-        (e) =>
+        e =>
           e.city.toLowerCase() === city.toLowerCase() &&
           e.country.toLowerCase() === country.toLowerCase() &&
-          e.id !== "local",
+          e.id !== "local"
       ),
-    [existingTimezones],
+    [existingTimezones]
   );
 
-  // Debounced search
+  // Debounced search. Whether a search is active is derived during render, so
+  // leaving the tab or shortening the query hides stale results without a
+  // state update in the effect.
+  const trimmed = query.trim();
+  const searchActive =
+    tab === "cities" && trimmed.length >= LIMITS.searchMinChars;
+  const shownResults = searchActive ? results : [];
+  const shownError = searchActive ? error : null;
   useEffect(() => {
-    if (tab !== "cities") {
-      setResults([]);
-      return;
-    }
-    const trimmed = query.trim();
-    if (trimmed.length < LIMITS.searchMinChars) {
-      setResults([]);
-      setError(null);
-      return;
-    }
+    if (!searchActive) return;
     inflight.current?.abort();
     const ctl = new AbortController();
     inflight.current = ctl;
@@ -81,30 +82,31 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
       clearTimeout(timer);
       ctl.abort();
     };
-  }, [query, tab, citiesClient]);
+  }, [trimmed, searchActive, citiesClient]);
 
   // Focus on open / tab change
   useEffect(() => {
     if (!open) return;
-    const target = tab === "cities" ? cityInputRef.current : abbrInputRef.current;
+    const target =
+      tab === "cities" ? cityInputRef.current : abbrInputRef.current;
     const t = setTimeout(() => target?.focus(), 100);
     return () => clearTimeout(t);
   }, [open, tab]);
 
   const filteredPopular = POPULAR_CITIES.filter(
-    (city) =>
+    city =>
       !isExistingCity(city.city, city.country) &&
       (city.city.toLowerCase().includes(query.toLowerCase()) ||
-        city.country.toLowerCase().includes(query.toLowerCase())),
+        city.country.toLowerCase().includes(query.toLowerCase()))
   );
 
-  const filteredAbbreviations = TIMEZONE_ABBREVIATIONS.filter((abbr) => {
+  const filteredAbbreviations = TIMEZONE_ABBREVIATIONS.filter(abbr => {
     const matches =
       abbr.abbreviation.toLowerCase().includes(query.toLowerCase()) ||
       abbr.name.toLowerCase().includes(query.toLowerCase()) ||
       abbr.region.toLowerCase().includes(query.toLowerCase());
     const exists = existingTimezones.some(
-      (t) => t.kind === "abbreviation" && t.timezone === abbr.timezone,
+      t => t.kind === "abbreviation" && t.timezone === abbr.timezone
     );
     return matches && !exists;
   });
@@ -142,7 +144,9 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
     }
   };
 
-  const handleAddAbbreviation = (abbr: (typeof TIMEZONE_ABBREVIATIONS)[number]) => {
+  const handleAddAbbreviation = (
+    abbr: (typeof TIMEZONE_ABBREVIATIONS)[number]
+  ) => {
     const tz = buildTimezoneData({
       city: abbr.abbreviation,
       country: abbr.region,
@@ -161,7 +165,12 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {/* Design-system CTA (design-system/components/Fab): the one primary action. */}
-        <button type="button" className="tg-fab tg-fab--cta" aria-label="Add timezone" title="Add timezone">
+        <button
+          type="button"
+          className="tg-fab tg-fab--cta"
+          aria-label="Add timezone"
+          title="Add timezone"
+        >
           <Plus className="tg-icon" aria-hidden="true" />
         </button>
       </DialogTrigger>
@@ -173,7 +182,10 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
           </DialogTitle>
         </DialogHeader>
 
-        <Tabs value={tab} onValueChange={(t) => setTab(t as "cities" | "abbreviations")}>
+        <Tabs
+          value={tab}
+          onValueChange={t => setTab(t as "cities" | "abbreviations")}
+        >
           <TabsList className="grid w-full grid-cols-2 border border-white/10 bg-white/5">
             <TabsTrigger
               value="cities"
@@ -193,8 +205,11 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
 
           <div className="relative mt-4">
             <div className="absolute left-4 top-1/2 -translate-y-1/2">
-              {isSearching && tab === "cities" ? (
-                <Loader2 className="h-4 w-4 animate-spin text-blue-400" aria-hidden="true" />
+              {searchActive && isSearching ? (
+                <Loader2
+                  className="h-4 w-4 animate-spin text-blue-400"
+                  aria-hidden="true"
+                />
               ) : (
                 <Search className="h-4 w-4 text-slate-400" aria-hidden="true" />
               )}
@@ -207,27 +222,29 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
                   : "Search time zones (PST, EST, GMT…)"
               }
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={e => setQuery(e.target.value)}
               className="glass-input h-12 rounded-xl pl-12 text-white placeholder:text-slate-500"
-              aria-label={tab === "cities" ? "Search cities" : "Search time zones"}
+              aria-label={
+                tab === "cities" ? "Search cities" : "Search time zones"
+              }
             />
           </div>
 
-          {error && (
+          {shownError && (
             <div role="alert" className="mt-3 text-sm text-red-300">
-              {error}
+              {shownError}
             </div>
           )}
 
           <TabsContent value="cities" className="mt-4">
             <div className="scrollbar-thin scrollbar-thumb-white/10 h-60 space-y-3 overflow-y-auto sm:h-80">
-              {results.length > 0 && (
+              {shownResults.length > 0 && (
                 <>
                   <div className="mb-3 flex items-center gap-2 text-sm text-slate-400">
                     <MapPin className="h-4 w-4" aria-hidden="true" />
                     <span>Search Results</span>
                   </div>
-                  {results.map((city) => {
+                  {shownResults.map(city => {
                     const taken = isExistingCity(city.city, city.country);
                     return (
                       <button
@@ -243,8 +260,12 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
                       >
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className="font-medium text-white">{city.city}</div>
-                            <div className="text-sm text-slate-400">{city.country}</div>
+                            <div className="font-medium text-white">
+                              {city.city}
+                            </div>
+                            <div className="text-sm text-slate-400">
+                              {city.country}
+                            </div>
                           </div>
                           <div className="rounded-lg bg-white/5 px-2 py-1 text-xs capitalize text-slate-500">
                             {city.placeType}
@@ -255,9 +276,12 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
                   })}
                 </>
               )}
-              {results.length === 0 && filteredPopular.length === 0 && (
+              {shownResults.length === 0 && filteredPopular.length === 0 && (
                 <div className="py-8 text-center">
-                  <Globe className="mx-auto mb-3 h-12 w-12 text-slate-600" aria-hidden="true" />
+                  <Globe
+                    className="mx-auto mb-3 h-12 w-12 text-slate-600"
+                    aria-hidden="true"
+                  />
                   <p className="font-light text-slate-400">
                     {query
                       ? "No cities found. Try a different search term."
@@ -265,8 +289,8 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
                   </p>
                 </div>
               )}
-              {results.length === 0 &&
-                filteredPopular.map((city) => (
+              {shownResults.length === 0 &&
+                filteredPopular.map(city => (
                   <button
                     type="button"
                     key={city.slug}
@@ -275,8 +299,12 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
                   >
                     <div className="flex items-center justify-between">
                       <div>
-                        <div className="font-medium text-white">{city.city}</div>
-                        <div className="text-sm text-slate-400">{city.country}</div>
+                        <div className="font-medium text-white">
+                          {city.city}
+                        </div>
+                        <div className="text-sm text-slate-400">
+                          {city.country}
+                        </div>
                       </div>
                       <div className="rounded-lg bg-white/5 px-2 py-1 font-mono text-xs text-slate-500">
                         {formatOffsetGmt(offsetMinutesAt(city.timezone))}
@@ -291,7 +319,10 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
             <div className="scrollbar-thin scrollbar-thumb-white/10 h-60 space-y-3 overflow-y-auto sm:h-80">
               {filteredAbbreviations.length === 0 ? (
                 <div className="py-8 text-center">
-                  <Clock className="mx-auto mb-3 h-12 w-12 text-slate-600" aria-hidden="true" />
+                  <Clock
+                    className="mx-auto mb-3 h-12 w-12 text-slate-600"
+                    aria-hidden="true"
+                  />
                   <p className="font-light text-slate-400">
                     {query
                       ? "No time zones found. Try PST, EST, GMT…"
@@ -299,7 +330,7 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
                   </p>
                 </div>
               ) : (
-                filteredAbbreviations.map((abbr) => (
+                filteredAbbreviations.map(abbr => (
                   <button
                     type="button"
                     key={abbr.slug}
@@ -318,8 +349,12 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
                             </span>
                           )}
                         </div>
-                        <div className="text-sm font-medium text-white">{abbr.name}</div>
-                        <div className="text-sm text-slate-400">{abbr.region}</div>
+                        <div className="text-sm font-medium text-white">
+                          {abbr.name}
+                        </div>
+                        <div className="text-sm text-slate-400">
+                          {abbr.region}
+                        </div>
                       </div>
                       <div className="rounded-lg bg-white/5 px-2 py-1 font-mono text-xs text-slate-500">
                         {formatOffsetGmt(offsetMinutesAt(abbr.timezone))}

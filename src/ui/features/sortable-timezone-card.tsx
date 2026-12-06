@@ -19,7 +19,14 @@ export function SortableTimezoneCard({
   onRemove,
   onSetAsReference,
 }: SortableTimezoneCardProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
     id: timezone.id,
   });
 
@@ -31,7 +38,12 @@ export function SortableTimezoneCard({
   };
 
   return (
-    <div ref={setNodeRef} style={style} {...attributes} className={isDragging ? "z-50" : "z-0"}>
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      className={isDragging ? "z-50" : "z-0"}
+    >
       {isDragging ? (
         <div className="flex min-h-[200px] items-center justify-center rounded-2xl border-2 border-dashed border-blue-400/60 bg-blue-400/5 backdrop-blur-sm">
           <div className="flex items-center gap-2 text-sm font-medium text-blue-400/60">

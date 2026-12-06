@@ -49,7 +49,9 @@ export function ShareButton({ onShare }: ShareButtonProps) {
           side="left"
           className="glass-card border-white/10 bg-slate-900/90 text-white"
         >
-          <p className="text-sm font-medium">{copied ? "Link copied!" : "Share current view"}</p>
+          <p className="text-sm font-medium">
+            {copied ? "Link copied!" : "Share current view"}
+          </p>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

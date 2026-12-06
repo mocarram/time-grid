@@ -48,7 +48,9 @@ export function TimezoneCard({
   const display = zoneDisplay(timezone.timezone, instant);
   // Offset at the instant being shown, not the one stored when the zone was
   // added: the stored value goes stale across a DST change.
-  const offsetLabel = formatOffsetGmt(offsetMinutesAt(timezone.timezone, instant));
+  const offsetLabel = formatOffsetGmt(
+    offsetMinutesAt(timezone.timezone, instant)
+  );
   const isAbbreviation = timezone.kind === "abbreviation";
 
   return (
@@ -58,7 +60,9 @@ export function TimezoneCard({
       className={`glass-card group flex min-h-[200px] flex-col rounded-2xl p-6 transition-all duration-500 hover:bg-white/[0.04] ${
         isReference ? "glow ring-1 ring-blue-400/30" : ""
       } ${isAbbreviation ? "border-l-4 border-l-orange-400/50" : ""} ${
-        isDragging ? "shadow-2xl shadow-blue-500/30 ring-2 ring-blue-400/50" : ""
+        isDragging
+          ? "shadow-2xl shadow-blue-500/30 ring-2 ring-blue-400/50"
+          : ""
       }`}
     >
       <div className="flex flex-1 flex-col space-y-3">
@@ -85,7 +89,12 @@ export function TimezoneCard({
               )}
             </div>
             {isReference && (
-              <Badges country={timezone.country} display={display} offsetLabel={offsetLabel} labels={labels} />
+              <Badges
+                country={timezone.country}
+                display={display}
+                offsetLabel={offsetLabel}
+                labels={labels}
+              />
             )}
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -107,10 +116,13 @@ export function TimezoneCard({
                     title="Drag to reorder"
                     aria-label={`Drag handle for ${timezone.city}`}
                     {...dragHandleProps}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onTouchStart={(e) => e.preventDefault()}
+                    onMouseDown={e => e.preventDefault()}
+                    onTouchStart={e => e.preventDefault()}
                   >
-                    <GripVertical className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                    <GripVertical
+                      className="h-3.5 w-3.5 text-slate-400"
+                      aria-hidden="true"
+                    />
                   </Button>
                 )}
                 {onSetAsReference && (
@@ -122,7 +134,10 @@ export function TimezoneCard({
                     title="Set as reference timezone"
                     aria-label={`Set ${timezone.city} as reference`}
                   >
-                    <Home className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                    <Home
+                      className="h-3.5 w-3.5 text-slate-400"
+                      aria-hidden="true"
+                    />
                   </Button>
                 )}
                 {onRemove && (
@@ -135,14 +150,21 @@ export function TimezoneCard({
                         title="Remove timezone"
                         aria-label={`Remove ${timezone.city}`}
                       >
-                        <X className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                        <X
+                          className="h-3.5 w-3.5 text-slate-400"
+                          aria-hidden="true"
+                        />
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent className="glass-card border-white/10 text-white">
                       <AlertDialogHeader>
                         <AlertDialogTitle>Remove Timezone</AlertDialogTitle>
                         <AlertDialogDescription className="text-slate-300">
-                          Remove <strong>{timezone.city}, {timezone.country}</strong>?
+                          Remove{" "}
+                          <strong>
+                            {timezone.city}, {timezone.country}
+                          </strong>
+                          ?
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
@@ -164,12 +186,20 @@ export function TimezoneCard({
           </div>
         </div>
 
-        <div className="text-4xl font-thin tracking-tight text-white" aria-live="polite">
+        <div
+          className="text-4xl font-thin tracking-tight text-white"
+          aria-live="polite"
+        >
           {labels.time}
         </div>
 
         {!isReference && (
-          <Badges country={timezone.country} display={display} offsetLabel={offsetLabel} labels={labels} />
+          <Badges
+            country={timezone.country}
+            display={display}
+            offsetLabel={offsetLabel}
+            labels={labels}
+          />
         )}
 
         {isReference && children}

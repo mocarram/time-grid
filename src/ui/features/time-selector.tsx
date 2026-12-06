@@ -8,11 +8,15 @@ import {
 import { formatDateInZone } from "@domain/timezone/format";
 import { wallClockInZone } from "@domain/timezone/offset";
 import { Calendar as CalendarIcon, ChevronDown, Clock } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
 
 interface TimeSelectorProps {
@@ -23,17 +27,18 @@ interface TimeSelectorProps {
   onChange: (instantUtc: string) => void;
 }
 
-export function TimeSelector({ instantUtc, zone, onChange }: TimeSelectorProps) {
-  const [minutes, setMinutes] = useState<number[]>([timeToMinutesInZone(instantUtc, zone)]);
+export function TimeSelector({
+  instantUtc,
+  zone,
+  onChange,
+}: TimeSelectorProps) {
+  // Controlled by the store: the slider shows the instant it is given, so each
+  // move renders once (no local copy re-synced in an effect).
+  const minutes = [timeToMinutesInZone(instantUtc, zone)];
   const [calendarOpen, setCalendarOpen] = useState(false);
-
-  useEffect(() => {
-    setMinutes([timeToMinutesInZone(instantUtc, zone)]);
-  }, [instantUtc, zone]);
 
   const handleSlider = (next: number[]) => {
     const [m = minutes[0] ?? 0] = next;
-    setMinutes([m]);
     onChange(minutesToInstantInZone(instantUtc, zone, m));
   };
 
@@ -45,8 +50,8 @@ export function TimeSelector({ instantUtc, zone, onChange }: TimeSelectorProps) 
         zone,
         date.getFullYear(),
         date.getMonth() + 1,
-        date.getDate(),
-      ),
+        date.getDate()
+      )
     );
     setCalendarOpen(false);
   };
@@ -70,17 +75,26 @@ export function TimeSelector({ instantUtc, zone, onChange }: TimeSelectorProps) 
               title="Change date"
               aria-label={`Date ${dateLabel}, click to change`}
             >
-              <CalendarIcon className="mr-1.5 h-3 w-3 text-blue-400" aria-hidden="true" />
+              <CalendarIcon
+                className="mr-1.5 h-3 w-3 text-blue-400"
+                aria-hidden="true"
+              />
               <span className="text-blue-300">{dateLabel}</span>
-              <ChevronDown className="ml-1.5 h-3 w-3 text-blue-400" aria-hidden="true" />
+              <ChevronDown
+                className="ml-1.5 h-3 w-3 text-blue-400"
+                aria-hidden="true"
+              />
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="glass-card w-auto border-white/10 p-0" align="end">
+          <PopoverContent
+            className="glass-card w-auto border-white/10 p-0"
+            align="end"
+          >
             <Calendar
               mode="single"
               selected={new Date(Date.UTC(wc.year, wc.month - 1, wc.day))}
               onSelect={handleDate}
-              initialFocus
+              autoFocus
               className="text-white"
             />
           </PopoverContent>

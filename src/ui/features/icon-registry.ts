@@ -1,7 +1,7 @@
 // Type-safe Lucide icon registry for workspace icons. Avoids `(LucideIcons as any)`.
 
 import { WORKSPACE_ICON_VALUES, type WorkspaceIcon } from "@config/index";
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon, LucideProps } from "lucide-react";
 import {
   Briefcase,
   Building2,
@@ -21,6 +21,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+import { createElement } from "react";
 
 const REGISTRY: Record<WorkspaceIcon, LucideIcon> = {
   Briefcase,
@@ -50,3 +51,14 @@ export function getWorkspaceIcon(name: string): LucideIcon {
 }
 
 export const WORKSPACE_ICON_LIST = WORKSPACE_ICON_VALUES;
+
+/**
+ * Renders a workspace's icon by name. A module-level component, so picking the
+ * icon is a lookup, not a component created during render.
+ */
+export function WorkspaceGlyph({
+  name,
+  ...props
+}: { name: string } & LucideProps) {
+  return createElement(getWorkspaceIcon(name), props);
+}

@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { CreateWorkspaceDialog } from "./create-workspace-dialog";
-import { getWorkspaceIcon } from "./icon-registry";
+import { WorkspaceGlyph } from "./icon-registry";
 import { ManageWorkspacesDialog } from "./manage-workspaces-dialog";
 
 interface WorkspaceSelectorProps {
@@ -52,7 +52,6 @@ export function WorkspaceSelector({
   if (!activeWorkspace) return null;
 
   const palette = WORKSPACE_COLOR_PALETTE[activeWorkspace.color];
-  const Icon = getWorkspaceIcon(activeWorkspace.icon);
 
   return (
     <>
@@ -63,17 +62,28 @@ export function WorkspaceSelector({
             className="glass-button group h-12 w-full justify-start gap-3 px-4 sm:w-auto sm:min-w-[200px]"
             aria-label={`Switch workspace, currently ${activeWorkspace.name}`}
           >
-            <div className={`rounded-lg p-2 ${palette.bg} ${palette.border} border`}>
-              <Icon className={`h-4 w-4 ${palette.text}`} aria-hidden="true" />
+            <div
+              className={`rounded-lg p-2 ${palette.bg} ${palette.border} border`}
+            >
+              <WorkspaceGlyph
+                name={activeWorkspace.icon}
+                className={`h-4 w-4 ${palette.text}`}
+                aria-hidden="true"
+              />
             </div>
             <div className="flex-1 text-left">
-              <div className="font-medium text-white">{activeWorkspace.name}</div>
+              <div className="font-medium text-white">
+                {activeWorkspace.name}
+              </div>
               <div className="text-xs text-slate-400">
                 {activeWorkspace.timezones.length} timezone
                 {activeWorkspace.timezones.length === 1 ? "" : "s"}
               </div>
             </div>
-            <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <ChevronDown
+              className="h-4 w-4 text-slate-400"
+              aria-hidden="true"
+            />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -84,9 +94,8 @@ export function WorkspaceSelector({
             Switch Workspace
           </DropdownMenuLabel>
           <DropdownMenuSeparator className="bg-white/10" />
-          {workspaces.map((ws) => {
+          {workspaces.map(ws => {
             const p = WORKSPACE_COLOR_PALETTE[ws.color];
-            const I = getWorkspaceIcon(ws.icon);
             const active = ws.id === activeWorkspace.id;
             return (
               <DropdownMenuItem
@@ -97,14 +106,21 @@ export function WorkspaceSelector({
                 }`}
               >
                 <div className={`rounded-lg p-2 ${p.bg} ${p.border} border`}>
-                  <I className={`h-4 w-4 ${p.text}`} aria-hidden="true" />
+                  <WorkspaceGlyph
+                    name={ws.icon}
+                    className={`h-4 w-4 ${p.text}`}
+                    aria-hidden="true"
+                  />
                 </div>
                 <div className="flex-1">
-                  <div className={`font-medium ${active ? "text-blue-300" : "text-white"}`}>
+                  <div
+                    className={`font-medium ${active ? "text-blue-300" : "text-white"}`}
+                  >
                     {ws.name}
                   </div>
                   <div className="text-xs text-slate-400">
-                    {ws.timezones.length} timezone{ws.timezones.length === 1 ? "" : "s"}
+                    {ws.timezones.length} timezone
+                    {ws.timezones.length === 1 ? "" : "s"}
                   </div>
                 </div>
                 {active && (
@@ -139,7 +155,11 @@ export function WorkspaceSelector({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <CreateWorkspaceDialog open={createOpen} onOpenChange={setCreateOpen} onCreate={onCreate} />
+      <CreateWorkspaceDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        onCreate={onCreate}
+      />
       <ManageWorkspacesDialog
         open={manageOpen}
         onOpenChange={setManageOpen}
