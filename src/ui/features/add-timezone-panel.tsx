@@ -338,7 +338,7 @@ function ResultList({
   return (
     <ul
       aria-label={label}
-      className="tg-stack m-0 h-64 list-none overflow-y-auto p-0 sm:h-72"
+      className="tg-stack tg-scroll m-0 h-64 list-none overflow-y-auto p-0 sm:h-72"
     >
       {children}
     </ul>

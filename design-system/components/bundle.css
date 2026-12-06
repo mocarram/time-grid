@@ -66,7 +66,6 @@
     linear-gradient(135deg, var(--bg) 0%, var(--bg-mid) 50%, var(--bg) 100%),
     var(--bg-deep);
   background-attachment: fixed;
-  scrollbar-color: var(--border-raised) transparent;
   -webkit-font-smoothing: antialiased;
 }
 .tg-stage { padding: var(--space-6); }
@@ -650,6 +649,26 @@ select.tg-input { appearance: none; padding-right: var(--space-8); cursor: point
 }
 .tg-footer a { color: var(--accent-text); text-decoration: none; }
 .tg-footer a:hover { color: var(--accent-text-strong); text-decoration: underline; }
+
+/* ---------- Scrollbars --------------------------------------------------- */
+
+/* Thin, themed thumbs on a clear track, everywhere. scrollbar-color is
+   inherited, so setting it on the root reaches every scroll area, and only the
+   root's value styles the page's own scrollbar (body's does not);
+   scrollbar-width is not inherited, so each element gets it. A scroll area
+   marked tg-scroll brightens its thumb while hovered or focused within.
+   Safari before 26.2 has no scrollbar-color: it gets ::-webkit-scrollbar. */
+@supports (scrollbar-color: auto) {
+  :root { scrollbar-color: var(--scrollbar-thumb) transparent; }
+  :root, :root * { scrollbar-width: thin; }
+  .tg-scroll:is(:hover, :focus-within) { scrollbar-color: var(--scrollbar-thumb-hover) transparent; }
+}
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; background-color: transparent; }
+  ::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: var(--radius-pill); background-color: var(--scrollbar-thumb); background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-thumb-hover); }
+  ::-webkit-scrollbar-corner { background-color: transparent; }
+}
 
 /* ---------- Print -------------------------------------------------------- */
 

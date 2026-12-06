@@ -178,7 +178,7 @@ export default function PlannerPanel({
       </p>
 
       {/* The grid is a visual summary; the text above and the list below say the same. */}
-      <div ref={scroller} className="overflow-x-auto pb-2" aria-hidden="true">
+      <div ref={scroller} className="tg-scroll overflow-x-auto pb-2" aria-hidden="true">
         <div
           className="tg-hours min-w-[640px]"
           style={{

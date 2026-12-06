@@ -59,4 +59,26 @@ test.describe("styles are applied", () => {
     );
     expect(bg).not.toBe("nonergba(0, 0, 0, 0)");
   });
+
+  test("scrollbars are thin and themed, on the page and in dialogs", async ({
+    page,
+  }) => {
+    const root = await page.evaluate(() => {
+      const cs = getComputedStyle(document.documentElement);
+      return { color: cs.scrollbarColor, width: cs.scrollbarWidth };
+    });
+    // The root's values are the ones that style the page's own scrollbar.
+    expect(root.width).toBe("thin");
+    expect(root.color).toMatch(/^rgba\(255, 255, 255, 0\.18\) (transparent|rgba\(0, 0, 0, 0\))$/);
+    await page.getByRole("button", { name: "Add timezone" }).click();
+    const list = page.getByRole("list", { name: "Popular cities" });
+    await expect(list).toBeVisible();
+    await list.hover();
+    const hovered = await list.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { color: cs.scrollbarColor, width: cs.scrollbarWidth };
+    });
+    expect(hovered.width).toBe("thin");
+    expect(hovered.color).toMatch(/^rgba\(255, 255, 255, 0\.34\)/);
+  });
 });

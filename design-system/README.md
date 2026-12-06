@@ -210,6 +210,10 @@ npm run ds:previews
 
 `ds:check` runs the lint and the contrast check. `ds:previews` rebuilds the preview pages after a component change.
 
+### Scrollbars
+
+Every scroll area gets a thin thumb in `scrollbar-thumb` on a clear track, set once on the root in `bundle.css` (Scrollbars): `scrollbar-color` is inherited and only the root's value styles the page's own scrollbar, while `scrollbar-width` is set on each element because it is not inherited. Mark a scroll area `tg-scroll` and its thumb brightens to `scrollbar-thumb-hover` while it is hovered or focused within. Per MDN's compatibility data, Chrome and Edge support the standard properties from 121, Firefox from 64, and Safari from 26.2 (`scrollbar-width` from 18.2); older Safari gets the `::-webkit-scrollbar` fallback. Chrome may still draw its own arrow buttons, which the standard properties cannot remove.
+
 ### Rules for code in the app
 
 1. **Change a value in `tokens.json`, never in CSS or a component.** The lint fails on raw colours, font sizes, radii, durations or spacing in `bundle.css`.
