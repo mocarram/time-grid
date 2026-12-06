@@ -64,6 +64,11 @@ const config = [
     },
   },
   {
+    // Command-line tools: printing results is their job.
+    files: ["design-system/scripts/**/*.mjs"],
+    rules: { "no-console": "off" },
+  },
+  {
     files: ["src/data/**/*.{ts,tsx}"],
     rules: {
       "@typescript-eslint/no-explicit-any": "off",

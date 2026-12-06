@@ -3,7 +3,9 @@
   "version": "0.2.0",
   "private": true,
   "scripts": {
+    "predev": "npm run -s ds:tokens",
     "dev": "next dev",
+    "prebuild": "npm run -s ds:tokens",
     "build": "next build",
     "start": "next start -p 3000",
     "lint": "eslint . --max-warnings=0",
@@ -17,7 +19,12 @@
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium",
     "specs:check": "node scripts/check-specs.mjs",
-    "verify": "npm run typecheck && npm run lint && npm run test && npm run specs:check"
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run specs:check && npm run ds:check",
+    "ds:tokens": "node design-system/scripts/build-tokens-css.mjs",
+    "ds:lint": "node design-system/scripts/lint-css.mjs",
+    "ds:contrast": "node design-system/scripts/check-contrast.mjs",
+    "ds:check": "npm run -s ds:lint && npm run -s ds:contrast",
+    "ds:previews": "node design-system/scripts/gen-previews.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

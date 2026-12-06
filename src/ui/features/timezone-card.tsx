@@ -2,7 +2,7 @@
 
 import { zoneDisplay } from "@domain/timezone/abbreviation";
 import { formatCardLabels } from "@domain/timezone/format";
-import { formatOffsetGmt } from "@domain/timezone/offset";
+import { formatOffsetGmt, offsetMinutesAt } from "@domain/timezone/offset";
 import type { TimezoneData } from "@schemas/timezone";
 import { Clock, GripVertical, Home, MapPin, X } from "lucide-react";
 import type { ReactNode } from "react";
@@ -46,14 +46,10 @@ export function TimezoneCard({
   const instant = new Date(instantUtc);
   const labels = formatCardLabels(instant, timezone.timezone);
   const display = zoneDisplay(timezone.timezone, instant);
-  const offsetLabel = formatOffsetGmt(timezone.offsetMinutes);
+  // Offset at the instant being shown, not the one stored when the zone was
+  // added: the stored value goes stale across a DST change.
+  const offsetLabel = formatOffsetGmt(offsetMinutesAt(timezone.timezone, instant));
   const isAbbreviation = timezone.kind === "abbreviation";
-
-  const cityText = isReference
-    ? timezone.city
-    : timezone.city.length > 10
-      ? `${timezone.city.slice(0, 10)}…`
-      : timezone.city;
 
   return (
     <div
@@ -66,21 +62,21 @@ export function TimezoneCard({
       }`}
     >
       <div className="flex flex-1 flex-col space-y-3">
-        <div className="flex items-start justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex min-w-0 items-center gap-2">
               {isAbbreviation ? (
                 <Clock className="h-4 w-4 text-orange-400" aria-hidden="true" />
               ) : (
                 <MapPin className="h-4 w-4 text-slate-400" aria-hidden="true" />
               )}
               <span
-                className={`text-base font-medium text-white ${
+                className={`min-w-0 truncate text-base font-medium text-white ${
                   isAbbreviation ? "font-mono text-orange-300" : ""
                 }`}
                 title={timezone.city}
               >
-                {cityText}
+                {timezone.city}
               </span>
               {isAbbreviation && !isReference && (
                 <span className="rounded-full border border-orange-400/30 bg-orange-500/20 px-2 py-0.5 text-xs font-medium text-orange-300">
@@ -92,7 +88,7 @@ export function TimezoneCard({
               <Badges country={timezone.country} display={display} offsetLabel={offsetLabel} labels={labels} />
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {isReference && (
               <div
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-blue-400/30 bg-blue-500/20 text-blue-300"

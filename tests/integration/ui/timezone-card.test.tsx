@@ -26,7 +26,7 @@ describe("TimezoneCard", () => {
     expect(screen.getByText("Japan")).toBeInTheDocument();
   });
 
-  it("truncates long city names on non-reference cards", () => {
+  it("keeps the full city name and truncates with CSS, not a character count", () => {
     const long = buildTimezoneData({
       id: "long",
       city: "New South Wales Capital",
@@ -34,7 +34,8 @@ describe("TimezoneCard", () => {
       timezone: "Australia/Sydney",
     });
     render(<TimezoneCard timezone={long} instantUtc="2025-07-04T00:00:00.000Z" />);
-    expect(screen.getByText(/New South\s?…/)).toBeInTheDocument();
+    const name = screen.getByText("New South Wales Capital");
+    expect(name).toHaveClass("truncate");
   });
 
   it("calls onSetAsReference when the home button is clicked", async () => {

@@ -1,9 +1,10 @@
-// Design system first (tokens, then component styles), then the app's Tailwind
-// layer, so utilities can still adjust a component. tokens.css is generated
-// from design-system/tokens.json by `npm run ds:tokens` (runs before dev/build).
+// Tokens, then the app's Tailwind (its reset included), then the design-system
+// components, which must come after the reset: Tailwind's [type="button"] rule
+// has the same specificity as a component class. tokens.css is generated from
+// design-system/tokens.json by `npm run ds:tokens` (runs before dev/build).
 import "@/design-system/tokens.css";
-import "@/design-system/components/bundle.css";
 import "./globals.css";
+import "@/design-system/components/bundle.css";
 
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";

@@ -8,6 +8,8 @@ const config = {
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    // The UI lives in src/ since the refactor; without this the build ships unstyled.
+    "./src/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   safelist: [
     // Workspace color classes that might be dynamically generated

@@ -12,7 +12,7 @@
 // did), every tg-* class used in code exists, and design-system/index.ts lists
 // the same tones and hues as bundle.css.
 
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { existsSync,readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -27,7 +27,7 @@ const err = (i, msg) => errors.push(`bundle.css:${lineOf(i)}  ${msg}`);
 
 // Token names, and names this file may declare itself.
 const tokenNames = new Set();
-for (const [key, fam] of Object.entries(tokens)) if (fam && Array.isArray(fam.tokens)) fam.tokens.forEach((t) => tokenNames.add(t.name));
+for (const fam of Object.values(tokens)) if (fam && Array.isArray(fam.tokens)) fam.tokens.forEach((t) => tokenNames.add(t.name));
 const families = Object.keys(tokens.type.families).map((k) => `font-${k}`);
 const declared = new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1].slice(2)));
 const PRIVATE = /^(type|duration|ease|tone|tile)-|^stage-max$/;

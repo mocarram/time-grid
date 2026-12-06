@@ -26,7 +26,8 @@ Scenario: No horizontal scrollbar at any viewport >= 320px
 
 Scenario: Long city name truncates cleanly
   Given a city name 80 chars long
-  Then the card truncates with an ellipsis after 10 chars (non-reference)
+  Then the full name is in the page (for screen readers and search)
+  And the card truncates it with a CSS ellipsis to fit its width, not at a fixed character count
   And the reference card shows the full name
 
 Scenario: Touch device — drag uses long-press, not tap

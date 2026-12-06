@@ -7,7 +7,7 @@
 // Times: computed with Intl for the scenario instant 2026-10-23T08:00:00Z (2:00 PM in Dhaka,
 // two days before the UK clock change), so the DST warning and overlap are real, not typed in.
 // Previews contain markup only: the design-system page supplies tokens.css and bundle.css.
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdirSync,readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 

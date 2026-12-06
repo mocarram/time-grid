@@ -11,7 +11,6 @@ import type { TimezoneData } from "@schemas/timezone";
 import { Clock, Globe, Loader2, MapPin, Plus, Search } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -161,13 +160,10 @@ export function AddTimezoneDialog({ existingTimezones, onAdd }: AddTimezoneDialo
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button
-          className="glass-button hover:glow group h-14 w-14 rounded-full shadow-2xl"
-          aria-label="Add timezone"
-          title="Add timezone"
-        >
-          <Plus className="h-6 w-6 text-blue-300" aria-hidden="true" />
-        </Button>
+        {/* Design-system CTA (design-system/components/Fab): the one primary action. */}
+        <button type="button" className="tg-fab tg-fab--cta" aria-label="Add timezone" title="Add timezone">
+          <Plus className="tg-icon" aria-hidden="true" />
+        </button>
       </DialogTrigger>
       <DialogContent className="glass-card border-white/10 text-white sm:max-w-lg">
         <DialogHeader>

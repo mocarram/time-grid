@@ -20,6 +20,7 @@
 // do not apply. That is deliberate: alphas live in the tokens.
 
 import type { Config } from "tailwindcss";
+
 import tokens from "./tokens.json";
 
 type Token = { name: string; value: unknown };
