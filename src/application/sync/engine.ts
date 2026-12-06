@@ -13,7 +13,9 @@ export type SyncEvent =
   | { kind: "started" }
   | { kind: "succeeded"; revision: number; updatedAt: string }
   | { kind: "failed"; reason: string; willRetry: boolean }
-  | { kind: "conflict"; server: UserDataV2 };
+  | { kind: "conflict"; server: UserDataV2 }
+  /** No connection: the sync runs when it returns. */
+  | { kind: "offline" };
 
 export interface SyncEngineOptions {
   client: UserDataClient;
@@ -29,7 +31,24 @@ export interface SyncEngineOptions {
   debounceMs?: number;
   /** Override timer factory for tests. */
   timers?: TimerFactory;
+  /** Override connectivity for tests. */
+  connectivity?: Connectivity;
 }
+
+export interface Connectivity {
+  isOnline: () => boolean;
+  /** Calls back when the connection returns; returns an unsubscribe. */
+  onOnline: (fn: () => void) => () => void;
+}
+
+const BROWSER_CONNECTIVITY: Connectivity = {
+  isOnline: () => typeof navigator === "undefined" || navigator.onLine !== false,
+  onOnline: (fn) => {
+    if (typeof window === "undefined") return () => {};
+    window.addEventListener("online", fn);
+    return () => window.removeEventListener("online", fn);
+  },
+};
 
 export interface TimerFactory {
   setTimeout: (fn: () => void, ms: number) => unknown;
@@ -59,12 +78,14 @@ export function createSyncEngine(opts: SyncEngineOptions): SyncEngine {
     onEvent,
     debounceMs = LIMITS.syncDebounceMs,
     timers = DEFAULT_TIMERS,
+    connectivity = BROWSER_CONNECTIVITY,
   } = opts;
 
   let pendingTimer: unknown | null = null;
   let inFlight: Promise<void> | null = null;
   let attempt = 0;
   let disposed = false;
+  let waitingForConnection = false;
 
   const emit = (event: SyncEvent) => {
     try {
@@ -85,6 +106,11 @@ export function createSyncEngine(opts: SyncEngineOptions): SyncEngine {
     if (disposed) return;
     if (inFlight) return inFlight;
     cancelPending();
+    if (!connectivity.isOnline()) {
+      waitingForConnection = true;
+      emit({ kind: "offline" });
+      return;
+    }
     emit({ kind: "started" });
     const state = getState();
     const expectedRevision = getRevision();
@@ -118,6 +144,12 @@ export function createSyncEngine(opts: SyncEngineOptions): SyncEngine {
         (error.kind === "network" ||
           error.kind === "timeout" ||
           (error.kind === "http" && error.status >= 500));
+      if (error.kind === "network" && !connectivity.isOnline()) {
+        attempt = 0;
+        waitingForConnection = true;
+        emit({ kind: "offline" });
+        return;
+      }
       if (retryable && attempt < LIMITS.syncRetryMaxAttempts - 1) {
         attempt++;
         const delay = LIMITS.syncRetryBaseMs * 2 ** (attempt - 1);
@@ -137,6 +169,12 @@ export function createSyncEngine(opts: SyncEngineOptions): SyncEngine {
     return inFlight;
   };
 
+  const unsubscribeOnline = connectivity.onOnline(() => {
+    if (!waitingForConnection || disposed) return;
+    waitingForConnection = false;
+    void performSync();
+  });
+
   return {
     scheduleSync() {
       if (disposed) return;
@@ -154,6 +192,7 @@ export function createSyncEngine(opts: SyncEngineOptions): SyncEngine {
     dispose() {
       disposed = true;
       cancelPending();
+      unsubscribeOnline();
     },
   };
 }

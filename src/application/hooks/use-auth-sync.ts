@@ -19,6 +19,8 @@ export interface AuthSyncState {
   hasServerData: boolean;
   lastSyncedAt: string | null;
   syncError: string | null;
+  /** A save is waiting for the connection to return. */
+  isOffline: boolean;
   conflict: { kind: "conflict"; message: string } | null;
   saveNow: () => Promise<void>;
   loadFromServer: () => Promise<void>;
@@ -36,6 +38,7 @@ export function useAuthSync(): AuthSyncState {
   const [hasServerData, setHasServerData] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [isOffline, setIsOffline] = useState(false);
   const [conflict, setConflict] = useState<AuthSyncState["conflict"]>(null);
   const revisionRef = useRef<number>(NO_REVISION);
   const conflictServerRef = useRef<
@@ -61,8 +64,12 @@ export function useAuthSync(): AuthSyncState {
         revisionRef.current = r;
       },
       onEvent: (event: SyncEvent) => {
-        if (event.kind === "started") {
+        if (event.kind === "offline") {
+          setIsSaving(false);
+          setIsOffline(true);
+        } else if (event.kind === "started") {
           setIsSaving(true);
+          setIsOffline(false);
           setSyncError(null);
         } else if (event.kind === "succeeded") {
           setIsSaving(false);
@@ -194,6 +201,7 @@ export function useAuthSync(): AuthSyncState {
     hasServerData,
     lastSyncedAt,
     syncError,
+    isOffline,
     conflict,
     saveNow,
     loadFromServer,

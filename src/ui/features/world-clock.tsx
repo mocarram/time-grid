@@ -1,6 +1,5 @@
 "use client";
 
-import { useAuthSync } from "@app/hooks/use-auth-sync";
 import { useDeviceTimezone } from "@app/hooks/use-device-timezone";
 import { useLiveTick } from "@app/hooks/use-live-tick";
 import { useShareUrl } from "@app/hooks/use-share-url";
@@ -12,8 +11,8 @@ import { useStores } from "@app/stores/store-context";
 import { buildTimezoneData } from "@domain/workspace/operations";
 import type { TimezoneData } from "@schemas/timezone";
 import { Button, EmptyState, FabCluster } from "@ui/ds";
+import { Account } from "@ui/features/account";
 import { AddTimezoneDialog } from "@ui/features/add-timezone-dialog";
-import { AuthButton } from "@ui/features/auth-button";
 import { ShareButton } from "@ui/features/share-button";
 import { WorldClockSkeleton } from "@ui/features/skeleton";
 import { TimeSelector } from "@ui/features/time-selector";
@@ -21,6 +20,7 @@ import { TimezoneCard } from "@ui/features/timezone-card";
 import { TimezoneGrid } from "@ui/features/timezone-grid";
 import { WorkspaceSelector } from "@ui/features/workspace-selector";
 import { Globe, RotateCcw } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useDeferredValue, useEffect, useMemo } from "react";
 
 /** 12-hour clock until the settings store lands (Phase 4). */
@@ -40,7 +40,13 @@ export function WorldClock() {
   const instantUtc = timeStateStore(s => s.instantUtc);
   const isModified = timeStateStore(s => s.isModified);
   const deviceZone = useDeviceTimezone();
-  const authSync = useAuthSync();
+  const router = useRouter();
+  // The installed app's "Add timezone" shortcut opens /?action=add.
+  const openAddOnStart = useSearchParams().get("action") === "add";
+  useEffect(() => {
+    if (openAddOnStart && hydrated)
+      router.replace(window.location.pathname, { scroll: false });
+  }, [openAddOnStart, hydrated, router]);
   const { generate } = useShareUrl();
   useLiveTick();
 
@@ -108,7 +114,7 @@ export function WorldClock() {
             />
           </div>
           <div className="md:shrink-0">
-            <AuthButton authSync={authSync} />
+            <Account />
           </div>
         </div>
       </div>
@@ -166,6 +172,7 @@ export function WorldClock() {
       <FabCluster>
         <ShareButton onShare={() => generate(activeWorkspace)?.url ?? null} />
         <AddTimezoneDialog
+          defaultOpen={openAddOnStart}
           existingTimezones={reference ? [reference, ...timezones] : timezones}
           onAdd={handleAdd}
         />

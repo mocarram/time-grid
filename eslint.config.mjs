@@ -30,8 +30,24 @@ export default defineConfig([
   ...nextVitals,
   prettier,
   {
-    files: ["**/*.mjs"],
+    files: ["**/*.mjs", "**/*.js"],
     plugins: { "@typescript-eslint": tsPlugin },
+  },
+  {
+    // The service worker runs in its own global scope.
+    files: ["public/sw.js"],
+    languageOptions: {
+      sourceType: "script",
+      globals: {
+        self: "readonly",
+        caches: "readonly",
+        fetch: "readonly",
+        Request: "readonly",
+        Response: "readonly",
+        URL: "readonly",
+        setTimeout: "readonly",
+      },
+    },
   },
   {
     plugins: { "simple-import-sort": simpleImportSort },

@@ -2,7 +2,7 @@
 import "./globals.css";
 
 import { Analytics } from "@vercel/analytics/next";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 
 import { Providers } from "./providers";
@@ -12,17 +12,30 @@ import { Providers } from "./providers";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "TimeGrid - Track Time Across Timezones",
+  title: "TimeGrid: time across your team's cities",
   description:
-    "A beautiful world clock app to track time across different timezones with an intuitive interface.",
+    "Compare times across your team's cities, with daylight saving handled for you. Works offline.",
+  applicationName: "TimeGrid",
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/favicon.ico", sizes: "16x16 32x32" },
       { url: "/icon.svg", type: "image/svg+xml" },
     ],
-    apple: [{ url: "/apple-touch-icon.svg", sizes: "180x180" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
   },
-  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    title: "TimeGrid",
+    statusBarStyle: "black-translucent",
+  },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0f172a",
+  colorScheme: "dark",
+  // Lets the layout reach under notches; the FABs pad with safe-area insets.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

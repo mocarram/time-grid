@@ -219,3 +219,106 @@ async function flush() {
   // Drain queued microtasks.
   for (let i = 0; i < 5; i++) await Promise.resolve();
 }
+
+describe("syncEngine - offline", () => {
+  const fakeConnectivity = (online: boolean) => {
+    let listener: (() => void) | null = null;
+    return {
+      online,
+      isOnline() {
+        return this.online;
+      },
+      onOnline(fn: () => void) {
+        listener = fn;
+        return () => {
+          listener = null;
+        };
+      },
+      goOnline() {
+        this.online = true;
+        listener?.();
+      },
+      get subscribed() {
+        return listener !== null;
+      },
+    };
+  };
+
+  const setup = (
+    online: boolean,
+    responses: FakeClientOptions["responses"]
+  ) => {
+    const connectivity = fakeConnectivity(online);
+    const hooks: { beforeSave?: () => void } = {};
+    const base = makeFakeClient({ responses });
+    const client: UserDataClient = {
+      ...base,
+      save: (...args: Parameters<UserDataClient["save"]>) => {
+        hooks.beforeSave?.();
+        return base.save(...args);
+      },
+    };
+    const events: SyncEvent[] = [];
+    const ws = createDefaultWorkspace();
+    const engine = createSyncEngine({
+      client,
+      getState: () => ({ workspaces: [ws], activeWorkspaceId: ws.id }),
+      getRevision: () => 0,
+      setRevision: () => {},
+      onEvent: e => events.push(e),
+      timers: new FakeTimers(),
+      connectivity,
+    });
+    return {
+      connectivity,
+      hooks,
+      events,
+      engine,
+      save: vi.spyOn(client, "save"),
+    };
+  };
+
+  it("does not call the server while offline, then syncs when the connection returns", async () => {
+    const { connectivity, events, engine, save } = setup(false, [
+      { kind: "ok", revision: 1 },
+    ]);
+    await engine.syncNow();
+    expect(save).not.toHaveBeenCalled();
+    expect(events).toEqual([{ kind: "offline" }]);
+    connectivity.goOnline();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(save).toHaveBeenCalledOnce();
+    expect(events.at(-1)).toMatchObject({ kind: "succeeded", revision: 1 });
+  });
+
+  it("waits for the connection when a request fails because it dropped (edge)", async () => {
+    const { connectivity, hooks, events, engine, save } = setup(true, [
+      { kind: "network" },
+      { kind: "ok", revision: 2 },
+    ]);
+    // The connection drops while the first request is in flight.
+    hooks.beforeSave = () => {
+      connectivity.online = false;
+      hooks.beforeSave = undefined;
+    };
+    await engine.syncNow();
+    expect(events).toEqual([{ kind: "started" }, { kind: "offline" }]);
+    connectivity.goOnline();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(events.at(-1)).toMatchObject({ kind: "succeeded", revision: 2 });
+  });
+
+  it("does nothing on reconnect when nothing is waiting (no-op)", async () => {
+    const { connectivity, engine, save } = setup(true, [
+      { kind: "ok", revision: 1 },
+    ]);
+    connectivity.goOnline();
+    await Promise.resolve();
+    expect(save).not.toHaveBeenCalled();
+    engine.dispose();
+    expect(connectivity.subscribed).toBe(false);
+  });
+});

@@ -29,6 +29,7 @@ export function AuthButton({ authSync }: AuthButtonProps) {
     isSaving,
     isLoading,
     syncError,
+    isOffline,
     hasServerData,
     lastSyncedAt,
     conflict,
@@ -66,15 +67,17 @@ export function AuthButton({ authSync }: AuthButtonProps) {
 
   const name = user.given_name || user.email?.split("@")[0] || "Signed in";
   const busy = isSaving || isLoading;
-  const status = syncError
-    ? `Sync failed: ${syncError}`
-    : isSaving
-      ? "Saving…"
-      : isLoading
-        ? "Loading…"
-        : lastSyncedAt
-          ? `Synced ${formatRelativeTime(lastSyncedAt)}`
-          : "Not synced yet";
+  const status = isOffline
+    ? "Offline: changes sync when you're back"
+    : syncError
+      ? `Sync failed: ${syncError}`
+      : isSaving
+        ? "Saving…"
+        : isLoading
+          ? "Loading…"
+          : lastSyncedAt
+            ? `Synced ${formatRelativeTime(lastSyncedAt)}`
+            : "Not synced yet";
   const spinner = (
     <Loader2 className="tg-icon animate-spin" aria-hidden="true" />
   );
@@ -102,6 +105,7 @@ export function AuthButton({ authSync }: AuthButtonProps) {
         label="Save to cloud"
         size="lg"
         tone="accent"
+        className="relative"
         onClick={() => void saveNow()}
         disabled={busy}
       >
@@ -110,6 +114,7 @@ export function AuthButton({ authSync }: AuthButtonProps) {
         ) : (
           <CloudUpload className="tg-icon" aria-hidden="true" />
         )}
+        {isOffline && <StatusDot state="pending" />}
       </IconButton>
       <IconButton
         label={

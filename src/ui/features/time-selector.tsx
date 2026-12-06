@@ -25,7 +25,7 @@ const Calendar = dynamic(loadCalendar, {
   ssr: false,
   loading: () => <div className="h-[296px] w-[248px]" aria-busy="true" />,
 });
-const preloadCalendar = () => void loadCalendar();
+export const preloadCalendar = () => void loadCalendar();
 
 const DAY_MINUTES = 1440;
 const MAX_MINUTE = DAY_MINUTES - 1;

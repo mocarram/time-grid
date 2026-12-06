@@ -15,17 +15,21 @@ const AddTimezonePanel = dynamic(loadPanel, {
 });
 // Hovering or focusing Add also starts the place list download.
 const preloadPanel = () => void loadPanel().then(m => m.preloadPlaces());
+export const preloadAddPanel = preloadPanel;
 
 interface AddTimezoneDialogProps {
   existingTimezones: TimezoneData[];
   onAdd: (timezone: TimezoneData) => boolean;
+  /** Open on mount (the installed app's "Add timezone" shortcut). */
+  defaultOpen?: boolean;
 }
 
 export function AddTimezoneDialog({
   existingTimezones,
   onAdd,
+  defaultOpen = false,
 }: AddTimezoneDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

@@ -1,19 +1,28 @@
 # Logos
 
-The TimeGrid mark: a clock face with hour and minute hands and four hour dots, in a rounded square.
+The TimeGrid mark: a clock face (ring, hour and minute hands at 12 and 3, four
+hour dots) on a navy tile. One hour dot is aqua, the colour of the app's one
+primary action.
 
-`timegrid-mark.svg` is `public/icon.svg` from the repository, unchanged. In the repository no second copy is kept: use `public/icon.svg`. The same drawing is in `public/icon-192.svg`, `icon-512.svg` and `apple-touch-icon.svg` at other sizes.
+| File | Use |
+| --- | --- |
+| `mark.svg` | The mark on its rounded tile: favicon (`public/icon.svg`), the 192 and 512 px "any" icons |
+| `mark-maskable.svg` | Full-bleed ground with the clock inside the central 80% safe zone: the maskable icon and iOS `apple-touch-icon` (iOS applies its own mask) |
 
-## Known mismatch
+Colours are midnight tokens: `bg` #0f172a (ground), `accent-text` #60a5fa
+(ring), `accent-text-strong` #93c5fd (minute hand, dots), `text` #ffffff (hour
+hand, hub), `cta` #67e8f9 (the 12 o'clock dot).
 
-The mark is drawn in black (`#000000`), dark grey (`#1a1a1a`, `#333333`) and white, while the app is navy and blue. In the header the app does not use these files; it draws a Lucide `Clock` icon in an accent tile instead (see the BrandHeader component). On a phone home screen, the black square will look unrelated to the app it opens.
+## Build
 
-## For the PWA (planned)
+```bash
+npm run icons
+```
 
-Redraw the mark in the system's colours before shipping install support:
+`scripts/build-icons.mjs` renders the PNGs in `public/icons/`, `public/favicon.ico`
+(16 and 32 px) and copies `mark.svg` to `public/icon.svg`, using Playwright's
+Chromium (set `PW_CHROMIUM_PATH` to use an installed one). Edit the SVGs here,
+never the generated files.
 
-- Background `bg` (#0f172a), clock ring and hands in `accent-text` or `text`, optionally one aqua (`cta`) hour dot.
-- Export PNGs at 192 and 512 px, a 512 px maskable version with the clock inside the central 80% safe zone, and a 180 px `apple-touch-icon.png`. iOS does not use SVG for home-screen icons.
-- Keep the SVG for the favicon.
-
-Until then, use the current file as is. Do not recolour it ad hoc in a component.
+The header does not use these files: it draws a Lucide `Clock` in an accent
+tile (BrandHeader).
