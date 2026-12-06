@@ -3,40 +3,12 @@ import designSystem from "./design-system/tailwind-preset";
 
 const config = {
   presets: [designSystem],
-  darkMode: ["class"],
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     // The UI lives in src/ since the refactor; without this the build ships unstyled.
     "./src/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
-  safelist: [
-    // Workspace color classes that might be dynamically generated
-    "bg-purple-500/20",
-    "border-purple-400/30",
-    "text-purple-300",
-    "bg-pink-500/20",
-    "border-pink-400/30",
-    "text-pink-300",
-    "bg-cyan-500/20",
-    "border-cyan-400/30",
-    "text-cyan-300",
-    "bg-blue-500/20",
-    "border-blue-400/30",
-    "text-blue-300",
-    "bg-green-500/20",
-    "border-green-400/30",
-    "text-green-300",
-    "bg-orange-500/20",
-    "border-orange-400/30",
-    "text-orange-300",
-    "bg-yellow-500/20",
-    "border-yellow-400/30",
-    "text-yellow-300",
-    "bg-red-500/20",
-    "border-red-400/30",
-    "text-red-300",
   ],
   theme: {
     extend: {
@@ -116,7 +88,8 @@ const config = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  // Animations come from tw-animate-css, imported in app/globals.css.
+  plugins: [],
 } satisfies Config;
 
 export default config;

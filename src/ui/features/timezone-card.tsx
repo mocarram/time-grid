@@ -57,7 +57,7 @@ export function TimezoneCard({
     <div
       role={isReference ? "region" : "listitem"}
       aria-label={`${timezone.city} ${labels.time}`}
-      className={`glass-card group flex min-h-[200px] flex-col rounded-2xl p-6 transition-all duration-500 hover:bg-white/[0.04] ${
+      className={`glass-card group flex min-h-[200px] flex-col rounded-2xl p-6 transition-all duration-500 hover:bg-white/4 ${
         isReference ? "glow ring-1 ring-blue-400/30" : ""
       } ${isAbbreviation ? "border-l-4 border-l-orange-400/50" : ""} ${
         isDragging
@@ -221,19 +221,19 @@ function Badges({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="rounded-full border border-white/[0.06] bg-white/[0.03] px-3 py-1 text-xs font-medium text-slate-400 backdrop-blur-sm">
+      <span className="rounded-full border border-white/6 bg-white/3 px-3 py-1 text-xs font-medium text-slate-400 backdrop-blur-xs">
         {country}
       </span>
       <span
-        className="cursor-help rounded-full border border-white/[0.06] bg-white/[0.03] px-3 py-1 font-mono text-xs font-medium text-blue-400/70 backdrop-blur-sm"
+        className="cursor-help rounded-full border border-white/6 bg-white/3 px-3 py-1 font-mono text-xs font-medium text-blue-400/70 backdrop-blur-xs"
         title={`${display.description} (${offsetLabel})`}
       >
         {display.abbreviation}
       </span>
-      <span className="rounded-full border border-white/[0.06] bg-white/[0.03] px-3 py-1 text-xs font-medium text-slate-400 backdrop-blur-sm">
+      <span className="rounded-full border border-white/6 bg-white/3 px-3 py-1 text-xs font-medium text-slate-400 backdrop-blur-xs">
         {labels.date}
       </span>
-      <span className="rounded-full border border-white/[0.06] bg-white/[0.03] px-3 py-1 text-xs font-medium text-slate-400 backdrop-blur-sm">
+      <span className="rounded-full border border-white/6 bg-white/3 px-3 py-1 text-xs font-medium text-slate-400 backdrop-blur-xs">
         {labels.day}
       </span>
     </div>

@@ -23,8 +23,6 @@ export default defineConfig([
     "test-results/**",
     "coverage/**",
     "components/ui/**",
-    "next.config.js",
-    "postcss.config.js",
     "postcss.config.mjs",
     "tailwind.config.ts",
     "scripts/**",

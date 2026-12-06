@@ -14,6 +14,8 @@ export default defineConfig({
     baseURL,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
+    // Use a preinstalled Chromium when the bundled one is not downloaded.
+    launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },

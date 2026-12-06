@@ -96,7 +96,7 @@ function WorldClockContent() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-blue-900/20 to-slate-900" aria-hidden="true" />
+      <div className="absolute inset-0 bg-linear-to-br from-slate-900 via-blue-900/20 to-slate-900" aria-hidden="true" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.1),transparent_50%)]" aria-hidden="true" />
       <main className="relative z-10 flex flex-1 flex-col">
         <div className="container mx-auto max-w-5xl flex-1 px-6 py-12">
@@ -115,7 +115,7 @@ function WorldClockContent() {
                   onDelete={(id) => void workspaceStore.getState().deleteWorkspace(id)}
                 />
               </div>
-              <div className="lg:flex-shrink-0">
+              <div className="lg:shrink-0">
                 <AuthButton authSync={authSync} />
               </div>
             </div>
@@ -124,7 +124,7 @@ function WorldClockContent() {
           {reference && (
             <div className="mb-8">
               <TimezoneCard timezone={reference} instantUtc={instantUtc} isReference>
-                <div className="mt-6 space-y-6">
+                <div className="space-y-6">
                   <TimeSelector
                     instantUtc={instantUtc}
                     zone={reference.timezone}

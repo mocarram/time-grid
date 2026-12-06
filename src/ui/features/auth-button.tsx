@@ -60,7 +60,7 @@ export function AuthButton({ authSync }: AuthButtonProps) {
     return (
       <div className="flex items-center justify-between gap-2">
         <div className="glass-button flex h-12 min-w-0 items-center gap-3 px-4">
-          <div className="flex-shrink-0 rounded-lg border border-green-500/30 bg-green-500/20 p-2">
+          <div className="shrink-0 rounded-lg border border-green-500/30 bg-green-500/20 p-2">
             <UserCheck className="h-4 w-4 text-green-400" aria-hidden="true" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col">

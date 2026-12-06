@@ -45,7 +45,7 @@ export function SortableTimezoneCard({
       className={isDragging ? "z-50" : "z-0"}
     >
       {isDragging ? (
-        <div className="flex min-h-[200px] items-center justify-center rounded-2xl border-2 border-dashed border-blue-400/60 bg-blue-400/5 backdrop-blur-sm">
+        <div className="flex min-h-[200px] items-center justify-center rounded-2xl border-2 border-dashed border-blue-400/60 bg-blue-400/5 backdrop-blur-xs">
           <div className="flex items-center gap-2 text-sm font-medium text-blue-400/60">
             <div className="h-2 w-2 animate-pulse rounded-full bg-blue-400/60" />
             Moving {timezone.city}…

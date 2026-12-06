@@ -1,6 +1,93 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+  Design system (design-system/). Cascade layers put each piece in its place:
+  theme < base (Tailwind's reset, shadcn variables) < components < utilities.
+  - Tokens sit in the theme layer, so the font bridge below (in base) can
+    point --font-sans at next/font's Inter.
+  - Component classes sit in the components layer: they beat the reset, and
+    a Tailwind utility can still adjust one.
+  tokens.css is generated from design-system/tokens.json (npm run ds:tokens).
+*/
+@import "../design-system/tokens.css" layer(theme);
+@import "../design-system/components/bundle.css" layer(components);
+
+@config '../tailwind.config.ts';
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility glass {
+  @apply border border-white/10 bg-white/5 backdrop-blur-xl;
+}
+
+@utility glass-card {
+  @apply border border-white/8 bg-white/2 shadow-2xl backdrop-blur-2xl;
+}
+
+@utility glass-button {
+  @apply rounded-lg border border-white/20 bg-white/10 backdrop-blur-md transition-all duration-300 hover:bg-white/20;
+}
+
+@utility glass-input {
+  @apply border border-white/10 bg-white/5 backdrop-blur-md transition-all duration-300 focus:border-white/30;
+}
+
+@utility glow {
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+}
+
+@utility text-glow {
+  text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+}
+
+@utility scrollbar-thin {
+  /* Custom Scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+  }
+
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
 
 @layer base {
   :root {
@@ -49,63 +136,6 @@
 }
 
 @layer utilities {
-  .glass {
-    @apply border border-white/10 bg-white/5 backdrop-blur-xl;
-  }
-
-  .glass-card {
-    @apply border border-white/[0.08] bg-white/[0.02] shadow-2xl backdrop-blur-2xl;
-  }
-
-  .glass-button {
-    @apply rounded-lg border border-white/20 bg-white/10 backdrop-blur-md transition-all duration-300 hover:bg-white/20;
-  }
-
-
-  .glass-input {
-    @apply border border-white/10 bg-white/5 backdrop-blur-md transition-all duration-300 focus:border-white/30;
-  }
-
-  .glow {
-    box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
-  }
-
-  .text-glow {
-    text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
-  }
-
-  /* Custom Scrollbar */
-  .scrollbar-thin {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
-  }
-
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  .scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
-    border-radius: 10px;
-  }
-
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    backdrop-filter: blur(10px);
-    transition: all 0.3s ease;
-  }
-
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
-    box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
-  }
-
-  .scrollbar-thin::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-
   /* Global scrollbar for the entire page */
   ::-webkit-scrollbar {
     width: 8px;

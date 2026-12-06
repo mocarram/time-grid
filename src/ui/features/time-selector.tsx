@@ -107,7 +107,7 @@ export function TimeSelector({
           max={1439}
           min={0}
           step={15}
-          className="w-full [&_[role=slider]]:border-blue-400 [&_[role=slider]]:bg-blue-500"
+          className="w-full **:[[role=slider]]:border-blue-400 **:[[role=slider]]:bg-blue-500"
           aria-label="Time of day"
         />
         <div className="flex justify-between px-1 text-xs text-slate-500">

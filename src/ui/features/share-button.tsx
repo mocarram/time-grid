@@ -3,7 +3,6 @@
 import { Check, Share2 } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
@@ -32,18 +31,19 @@ export function ShareButton({ onShare }: ShareButtonProps) {
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button
+          {/* Design-system FAB (design-system/components/Fab): share is green. */}
+          <button
+            type="button"
             onClick={handle}
-            className="glass-button hover:glow group h-14 w-14 rounded-full shadow-2xl"
+            className="tg-fab tg-fab--share"
             aria-label="Share current view"
-            title="Share current view"
           >
             {copied ? (
-              <Check className="h-6 w-6 text-green-300" aria-hidden="true" />
+              <Check className="tg-icon" aria-hidden="true" />
             ) : (
-              <Share2 className="h-6 w-6 text-green-300" aria-hidden="true" />
+              <Share2 className="tg-icon" aria-hidden="true" />
             )}
-          </Button>
+          </button>
         </TooltipTrigger>
         <TooltipContent
           side="left"
