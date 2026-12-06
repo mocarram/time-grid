@@ -38,6 +38,7 @@ export interface WorkspaceFormValues {
 const MESSAGES: Record<string, string> = {
   "name required": "Give the workspace a name.",
   "name too long": `Keep the name to ${LIMITS.workspaceNameMax} characters.`,
+  "name has invisible characters": "Remove hidden or direction-changing characters from the name.",
   "description too long": `Keep the description to ${LIMITS.workspaceDescriptionMax} characters.`,
 };
 

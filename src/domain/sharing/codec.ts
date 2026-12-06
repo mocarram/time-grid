@@ -119,6 +119,16 @@ function decodeV2(params: URLSearchParams): ShareSnapshotV2 | null {
 }
 
 function decodeV1(params: URLSearchParams): ShareSnapshotV2 | null {
+  // Legacy links double-encode values; a stray "%" makes decodeURIComponent
+  // throw, and a crafted link must never break the page.
+  try {
+    return decodeV1Unsafe(params);
+  } catch {
+    return null;
+  }
+}
+
+function decodeV1Unsafe(params: URLSearchParams): ShareSnapshotV2 | null {
   const ref = params.get("ref");
   const time = params.get("time");
   const zones = params.get("zones");

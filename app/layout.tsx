@@ -52,7 +52,8 @@ export default function RootLayout({
       </head>
       <body className="tg-page">
         <Providers>{children}</Providers>
-        <Analytics />
+        {/* Only Vercel serves the analytics script; elsewhere it would 404. */}
+        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   );

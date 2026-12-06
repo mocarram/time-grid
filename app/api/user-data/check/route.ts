@@ -1,3 +1,4 @@
+import { rateLimit } from "@infra/http/guard";
 import { logger } from "@infra/logger/index";
 import { getRedis } from "@infra/redis/client";
 import { createUserDataRepo } from "@infra/redis/user-data-repo";
@@ -8,24 +9,26 @@ export const dynamic = "force-dynamic";
 
 const log = logger.scoped("api.user-data.check");
 
+const json = (body: unknown, status = 200, headers?: HeadersInit) =>
+  NextResponse.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
+
 export async function GET() {
   const { getUser, isAuthenticated } = getKindeServerSession();
-  if (!(await isAuthenticated())) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
+  if (!(await isAuthenticated())) return json({ error: "unauthorized" }, 401);
   const user = await getUser();
-  if (!user?.id) return NextResponse.json({ error: "user_not_found" }, { status: 404 });
+  if (!user?.id) return json({ error: "unauthorized" }, 401);
+  const limited = await rateLimit(getRedis(), `user-data:check:${user.id}`, 120, 60);
+  if (!limited.ok) return json({ error: "rate_limited" }, 429, { "Retry-After": String(limited.retryAfter) });
 
   try {
-    const repo = createUserDataRepo(getRedis());
-    const data = await repo.get(user.id);
-    return NextResponse.json({
+    const data = await createUserDataRepo(getRedis()).get(user.id);
+    return json({
       hasData: data !== null,
       lastSynced: data?.updatedAt ?? null,
       revision: data?.revision ?? null,
     });
   } catch (e) {
     log.error("check failed", { error: String(e) });
-    return NextResponse.json({ error: "internal" }, { status: 500 });
+    return json({ error: "internal" }, 500);
   }
 }

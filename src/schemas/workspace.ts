@@ -5,6 +5,7 @@ import {
 } from "@config/index";
 import { z } from "zod";
 
+import { isSafeText } from "./text";
 import { TimezoneDataSchema } from "./timezone";
 
 export const WorkspaceColorSchema = z.enum(WORKSPACE_COLOR_VALUES);
@@ -14,14 +15,16 @@ const TrimmedName = z
   .string()
   .transform((s) => s.trim())
   .refine((s) => s.length >= LIMITS.workspaceNameMin, { message: "name required" })
-  .refine((s) => s.length <= LIMITS.workspaceNameMax, { message: "name too long" });
+  .refine((s) => s.length <= LIMITS.workspaceNameMax, { message: "name too long" })
+  .refine(isSafeText, { message: "name has invisible characters" });
 
 const TrimmedDescription = z
   .string()
   .transform((s) => s.trim())
   .refine((s) => s.length <= LIMITS.workspaceDescriptionMax, {
     message: "description too long",
-  });
+  })
+  .refine((s) => isSafeText(s.replace(/\n/g, " ")), { message: "description has invisible characters" });
 
 export const WorkspaceSchema = z
   .object({

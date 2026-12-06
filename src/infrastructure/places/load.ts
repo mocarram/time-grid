@@ -7,9 +7,10 @@ import {
   type PlaceIndex,
   type PlacesFile,
 } from "@domain/places/search";
+import { isSafeText } from "@schemas/text";
 import { z } from "zod";
 
-const Name = z.string().max(80);
+const Name = z.string().max(80).refine(isSafeText);
 const PlacesFileSchema = z.object({
   v: z.literal(1),
   source: z.string().max(200),

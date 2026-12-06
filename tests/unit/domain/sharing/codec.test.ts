@@ -209,3 +209,15 @@ describe("property: random valid snapshots round-trip", () => {
     );
   });
 });
+
+describe("hostile share links", () => {
+  it("ignores a legacy link with a stray percent sign instead of throwing (tamper)", () => {
+    expect(() => decodeShareParams(new URLSearchParams("ref=Lon%25zz,UK,Europe/London"))).not.toThrow();
+    expect(decodeShareParams(new URLSearchParams("ref=Lon%25zz,UK,Europe/London"))).toBeNull();
+  });
+
+  it("refuses names with bidirectional overrides (tamper)", () => {
+    const params = new URLSearchParams(`ref=${encodeURIComponent(encodeURIComponent("Lon‮don"))},UK,Europe%2FLondon`);
+    expect(decodeShareParams(params)).toBeNull();
+  });
+});

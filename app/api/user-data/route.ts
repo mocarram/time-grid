@@ -1,3 +1,4 @@
+import { isSameOrigin, rateLimit, readJson } from "@infra/http/guard";
 import { logger } from "@infra/logger/index";
 import { getRedis } from "@infra/redis/client";
 import { createUserDataRepo } from "@infra/redis/user-data-repo";
@@ -10,80 +11,68 @@ export const dynamic = "force-dynamic";
 const log = logger.scoped("api.user-data");
 
 const MAX_BODY_BYTES = 1_000_000;
+/** Requests per user per minute. Auto-sync is debounced to one save per 2 s. */
+const LIMITS = { GET: 120, POST: 60, DELETE: 10 } as const;
 
-async function authedUserId(): Promise<{ ok: true; userId: string } | { ok: false; status: 401 | 404 }> {
+const json = (body: unknown, status = 200, headers?: HeadersInit) =>
+  NextResponse.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
+
+async function guard(request: Request, method: keyof typeof LIMITS): Promise<{ ok: true; userId: string } | { ok: false; response: Response }> {
+  if (method !== "GET" && !isSameOrigin(request)) return { ok: false, response: json({ error: "forbidden" }, 403) };
   const { getUser, isAuthenticated } = getKindeServerSession();
-  if (!(await isAuthenticated())) return { ok: false, status: 401 };
+  if (!(await isAuthenticated())) return { ok: false, response: json({ error: "unauthorized" }, 401) };
   const user = await getUser();
-  if (!user?.id) return { ok: false, status: 404 };
+  if (!user?.id) return { ok: false, response: json({ error: "unauthorized" }, 401) };
+  const limited = await rateLimit(getRedis(), `user-data:${method}:${user.id}`, LIMITS[method], 60);
+  if (!limited.ok) return { ok: false, response: json({ error: "rate_limited" }, 429, { "Retry-After": String(limited.retryAfter) }) };
   return { ok: true, userId: user.id };
 }
 
-export async function GET() {
-  const auth = await authedUserId();
-  if (!auth.ok) return NextResponse.json({ error: "unauthorized" }, { status: auth.status });
+export async function GET(request: Request) {
+  const auth = await guard(request, "GET");
+  if (!auth.ok) return auth.response;
   try {
-    const repo = createUserDataRepo(getRedis());
-    const data = await repo.get(auth.userId);
-    return NextResponse.json({ success: true, data });
+    const data = await createUserDataRepo(getRedis()).get(auth.userId);
+    return json({ success: true, data });
   } catch (e) {
     log.error("get failed", { error: String(e) });
-    return NextResponse.json({ error: "internal" }, { status: 500 });
+    return json({ error: "internal" }, 500);
   }
 }
 
 export async function POST(request: Request) {
-  const auth = await authedUserId();
-  if (!auth.ok) return NextResponse.json({ error: "unauthorized" }, { status: auth.status });
+  const auth = await guard(request, "POST");
+  if (!auth.ok) return auth.response;
+  const body = await readJson(request, MAX_BODY_BYTES);
+  if (!body.ok) return json({ error: body.error }, body.status);
+  const parsed = SyncPostBodySchema.safeParse(body.value);
+  if (!parsed.success) {
+    return json({ error: "invalid_body", issues: parsed.error.issues.slice(0, 10).map((i) => i.message) }, 400);
+  }
   try {
-    const contentLength = Number(request.headers.get("content-length") ?? 0);
-    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-      return NextResponse.json({ error: "payload_too_large" }, { status: 413 });
-    }
-    const json = await request.json();
-    const parsed = SyncPostBodySchema.safeParse(json);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "invalid_body", issues: parsed.error.issues.map((i) => i.message) },
-        { status: 400 },
-      );
-    }
-    const repo = createUserDataRepo(getRedis());
-    const result = await repo.save({
+    const result = await createUserDataRepo(getRedis()).save({
       userId: auth.userId,
       workspaces: parsed.data.workspaces,
       activeWorkspaceId: parsed.data.activeWorkspaceId,
       expectedRevision: parsed.data.expectedRevision,
     });
-    if (result.kind === "unavailable") {
-      return NextResponse.json({ error: "service_unavailable" }, { status: 503 });
-    }
-    if (result.kind === "conflict") {
-      return NextResponse.json(
-        { success: false, error: "revision_conflict", server: result.server },
-        { status: 409 },
-      );
-    }
-    return NextResponse.json({
-      success: true,
-      revision: result.data.revision,
-      updatedAt: result.data.updatedAt,
-    });
+    if (result.kind === "unavailable") return json({ error: "service_unavailable" }, 503);
+    if (result.kind === "conflict") return json({ success: false, error: "revision_conflict", server: result.server }, 409);
+    return json({ success: true, revision: result.data.revision, updatedAt: result.data.updatedAt });
   } catch (e) {
     log.error("post failed", { error: String(e) });
-    return NextResponse.json({ error: "internal" }, { status: 500 });
+    return json({ error: "internal" }, 500);
   }
 }
 
-export async function DELETE() {
-  const auth = await authedUserId();
-  if (!auth.ok) return NextResponse.json({ error: "unauthorized" }, { status: auth.status });
+export async function DELETE(request: Request) {
+  const auth = await guard(request, "DELETE");
+  if (!auth.ok) return auth.response;
   try {
-    const repo = createUserDataRepo(getRedis());
-    await repo.delete(auth.userId);
-    return NextResponse.json({ success: true });
+    await createUserDataRepo(getRedis()).delete(auth.userId);
+    return json({ success: true });
   } catch (e) {
     log.error("delete failed", { error: String(e) });
-    return NextResponse.json({ error: "internal" }, { status: 500 });
+    return json({ error: "internal" }, 500);
   }
 }

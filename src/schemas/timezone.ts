@@ -2,12 +2,15 @@ import { LIMITS } from "@config/index";
 import { isValidIanaZone } from "@domain/timezone/iana";
 import { z } from "zod";
 
+import { isSafeText } from "./text";
+
 const TrimmedString = (max: number, label: string) =>
   z
     .string()
     .transform((s) => s.trim())
     .refine((s) => s.length > 0, { message: `${label} required` })
-    .refine((s) => s.length <= max, { message: `${label} too long` });
+    .refine((s) => s.length <= max, { message: `${label} too long` })
+    .refine(isSafeText, { message: `${label} has invisible characters` });
 
 export const IanaZoneSchema = z
   .string()
@@ -16,10 +19,6 @@ export const IanaZoneSchema = z
   .refine(isValidIanaZone, { message: "invalid timezone" });
 
 export const TimezoneKindSchema = z.enum(["city", "abbreviation"]);
-
-/** Bidirectional overrides and control characters could make a name lie about itself. */
- 
-const UNSAFE_TEXT = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/;
 
 /**
  * Who sits in this zone and when they work (meeting planner). All optional:
@@ -31,7 +30,7 @@ export const TimezoneDetailsSchema = z
       .string()
       .transform((s) => s.trim())
       .refine((s) => s.length <= 40, { message: "name too long" })
-      .refine((s) => !UNSAFE_TEXT.test(s), { message: "name has invisible characters" })
+      .refine(isSafeText, { message: "name has invisible characters" })
       .optional(),
     workStart: z.number().int().min(0).max(23 * 60).optional(),
     workEnd: z.number().int().min(60).max(24 * 60).optional(),
