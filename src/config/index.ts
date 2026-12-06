@@ -15,11 +15,7 @@ export const LIMITS = {
   syncRetryMaxAttempts: 5,
   syncRetryBaseMs: 1000,
   syncRequestTimeoutMs: 8000,
-  searchDebounceMs: 300,
-  searchMinChars: 2,
-  searchUpstreamTimeoutMs: 8000,
-  searchResultsCap: 12,
-  ipDetectionTimeoutMs: 5000,
+  searchResultsCap: 40,
   storageQuarantinePrefix: "tg:quarantine:",
 } as const;
 

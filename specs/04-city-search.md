@@ -2,131 +2,101 @@
 
 ## Purpose
 
-Users add timezones either by searching for cities (Nominatim/OpenStreetMap)
-or by picking common timezone abbreviations (PST, EST, GMT, ...).
+Users add timezones by searching places (city, country, region or IANA zone)
+or by picking a common abbreviation (PST, CET, IST). Search runs on the device
+over a bundled GeoNames list, so it works offline and nothing the user types
+leaves the browser.
 
-## Endpoints
+## Data
 
-- `GET /api/cities?q=<query>` — proxies Nominatim with sane defaults, returns
-  `CitySearchResult[]` validated against `CitySearchResultSchema`.
-- `GET /api/timezone?lat=<>&lng=<>` — resolves coordinates to an IANA zone
-  using BigDataCloud → Nominatim reverse → coordinate fallback.
+`public/data/places.<hash>.json`, built by `scripts/build-places.mjs` from
+GeoNames (CC BY 4.0): places of 100,000 people or more, plus capitals and
+first-level seats. Loaded when the Add dialog opens (or on hover or focus of
+the Add button) and validated with Zod before use.
 
 ## Invariants
 
-- I1. The Nominatim request always includes a custom `User-Agent` and `accept-language` header (server-to-server, never from the browser).
-- I2. Search query under 2 chars returns an empty array (no upstream call).
-- I3. Search query is debounced 300ms in the dialog.
-- I4. The dialog cancels the in-flight request on a new keystroke.
-- I5. Results are sorted by importance and capped at 12.
-- I6. The dialog filters out items that already exist in the workspace
-  (case-insensitive on `city + country`).
-- I7. The dialog is keyboard-accessible: Tab cycles cities → tabs → input;
-  Esc closes; Enter on a result adds it.
+- I1. No search makes a network request; the list downloads once per page
+  and is cached immutably by its content hash.
+- I2. Matching ignores case, accents and punctuation ("sao paulo" finds São Paulo).
+- I3. Results rank exact name, then name prefix, then word prefix, then
+  substring; ties go to the more populous place. At most 40 results.
+- I4. A query containing "/" searches IANA zone ids only.
+- I5. An entry already in the workspace shows "Added" and cannot be added again
+  (case-insensitive city + country + kind, as the store checks).
+- I6. A zone the browser does not know by its current name is added under a
+  legacy name it does know (Europe/Kyiv -> Europe/Kiev); if neither works the
+  add is refused with an explanation.
+- I7. The list is validated: names are 1 to 80 characters with no control or
+  bidirectional-override characters, and every zone is valid.
 
 ## Acceptance scenarios
 
 ### Happy path
 
 ```gherkin
-Scenario: User searches "Tokyo" and adds the first result
-  Given the dialog is open on the cities tab
+Scenario: Search a city and add it
+  Given the Add dialog is open on the Cities tab
   When the user types "Tokyo"
-  And waits 300ms
-  Then a request is sent to /api/cities?q=Tokyo
-  And the response shows at least one result
-  When the user clicks the first result
-  Then a /api/timezone?lat=...&lng=... request is sent
-  And on success the timezone is added to the workspace and the dialog closes
+  Then "Tokyo, Japan" is the first result, with its GMT offset
+  When the user selects it
+  Then Tokyo is added and the dialog closes
 
 Scenario: Pick a popular city without searching
-  Given the dialog is open and the input is empty
-  Then up to 12 popular cities are shown
-  When the user clicks "London"
-  Then "London" is added and the dialog closes
+  Given the input is empty
+  Then the popular cities are listed
+  When the user selects "London"
+  Then London is added
+
+Scenario: Narrow a city by country or region
+  When the user types "portland oregon"
+  Then the first result is Portland, Oregon, United States
+
+Scenario: List a country's cities
+  When the user types "japan"
+  Then Tokyo is the first result
+
+Scenario: Find a zone by its IANA id
+  When the user types "Europe/Berlin"
+  Then the zone Europe/Berlin is offered as "Berlin, Germany"
+
+Scenario: Add an abbreviation
+  Given the Abbreviations tab
+  When the user selects "PST"
+  Then a card of kind "abbreviation" named PST is added
 ```
 
-### Edge cases — input
+### Edge cases
 
 ```gherkin
-Scenario: Query too short
-  Given the input value is "T"
-  Then no network request is made
+Scenario: Accents and punctuation are ignored (edge)
+  When the user types "lodz"
+  Then "Łódź, Poland" is offered
 
-Scenario: Query whitespace-only
-  Given the input value is "   "
-  Then no network request is made
+Scenario: An abbreviation typed in the Cities tab points to the right tab (edge)
+  When the user types "IST" on the Cities tab
+  Then a button offers to show abbreviations
 
-Scenario: Non-Latin query
-  Given the input value is "東京"
-  Then the request is URL-encoded correctly
-  And results render the original Latin name when present
+Scenario: No match shows guidance, not an error (negative)
+  When the user types "zzqxv"
+  Then the empty state suggests a larger city, the country or a zone id
 
-Scenario: Query with special characters
-  Given the input value is "São Paulo"
-  Then the request URL contains "S%C3%A3o%20Paulo"
+Scenario: The list fails to load (negative)
+  Given the place list request fails
+  When the user types a query
+  Then "The place list didn't load" is shown with Try again
+  And Try again downloads it again
 
-Scenario: Hostile query is escaped
-  Given the input value is "<script>"
-  Then the request URL is "%3Cscript%3E"
-  And no script element appears in the DOM
+Scenario: A malformed or tampered list is rejected (negative)
+  Given the served list fails schema validation
+  Then no place from it is shown and the load counts as failed
 
-Scenario: Rapid typing cancels previous in-flight requests
-  Given the user types "Tok", then "Toky", then "Tokyo" within 200ms
-  Then only the request for "Tokyo" completes; earlier ones are aborted
-```
+Scenario: Duplicate entries cannot be added (duplicate)
+  Given "Tokyo, Japan" is in the workspace
+  Then the Tokyo result shows "Added" and is not a button
 
-### Edge cases — network
-
-```gherkin
-Scenario: Nominatim returns 500
-  Given the upstream returns HTTP 500
-  Then the dialog shows an inline error
-  And does not crash
-
-Scenario: Nominatim returns malformed JSON
-  Given the upstream returns "<html>down</html>"
-  Then no results are rendered
-  And the dialog shows a "couldn't fetch" inline error
-
-Scenario: Network timeout (>8s)
-  Given the request takes longer than 8s
-  Then the request is aborted
-  And the dialog shows an inline timeout message
-
-Scenario: Result missing fields are filtered out
-  Given a Nominatim result with no lat/lon
-  Then it is excluded from the displayed list
-
-Scenario: Result with out-of-range coordinates is filtered
-  Given a result with lat=120
-  Then it is excluded
-```
-
-### Abbreviations tab
-
-```gherkin
-Scenario: Filter by abbreviation
-  Given the abbreviations tab is active
-  When the user types "PS"
-  Then results include "PST" and "PDT"
-
-Scenario: Abbreviation already added is hidden
-  Given a workspace with PST already added
-  Then PST does not appear in the list
-
-Scenario: DST badge appears on DST variants
-  Then PDT, EDT, BST, etc. are tagged with a "DST" badge
-```
-
-### API route negative tests
-
-```gherkin
-Scenario: GET /api/cities without query returns []
-Scenario: GET /api/cities?q=a returns []
-Scenario: GET /api/timezone without lat/lng returns 400
-Scenario: GET /api/timezone with non-numeric lat returns 400
-Scenario: GET /api/timezone with lat=91 returns 400 (out of range)
-Scenario: GET /api/timezone when BigDataCloud fails falls back to Nominatim
-Scenario: GET /api/timezone when both upstreams fail falls back to longitude-based estimation
+Scenario: The browser does not know the zone (fallback)
+  Given an older browser that only knows "Europe/Kiev"
+  When the user adds Kyiv
+  Then it is saved with zone "Europe/Kiev"
 ```

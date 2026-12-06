@@ -6,14 +6,15 @@ import { Globe, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 
-// The dialog body (search, tabs, city and abbreviation data) loads when the
-// dialog first opens; hovering or focusing the Add button starts it early.
+// The dialog body (search, tabs, abbreviation data) loads when the dialog
+// first opens, and the place list with it.
 const loadPanel = () => import("./add-timezone-panel");
 const AddTimezonePanel = dynamic(loadPanel, {
   ssr: false,
   loading: () => <div className="h-[436px] sm:h-[468px]" aria-busy="true" />,
 });
-const preloadPanel = () => void loadPanel();
+// Hovering or focusing Add also starts the place list download.
+const preloadPanel = () => void loadPanel().then(m => m.preloadPlaces());
 
 interface AddTimezoneDialogProps {
   existingTimezones: TimezoneData[];

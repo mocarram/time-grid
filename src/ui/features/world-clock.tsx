@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuthSync } from "@app/hooks/use-auth-sync";
-import { useIpTimezone } from "@app/hooks/use-ip-timezone";
+import { useDeviceTimezone } from "@app/hooks/use-device-timezone";
 import { useLiveTick } from "@app/hooks/use-live-tick";
 import { useShareUrl } from "@app/hooks/use-share-url";
 import {
@@ -39,7 +39,7 @@ export function WorldClock() {
   const { timeStateStore } = useStores();
   const instantUtc = timeStateStore(s => s.instantUtc);
   const isModified = timeStateStore(s => s.isModified);
-  const { data: ipData } = useIpTimezone();
+  const deviceZone = useDeviceTimezone();
   const authSync = useAuthSync();
   const { generate } = useShareUrl();
   useLiveTick();
@@ -64,19 +64,15 @@ export function WorldClock() {
     [workspaceStore]
   );
 
-  // Auto-detect reference timezone for workspaces that don't have one yet.
+  // A workspace without a reference starts from the device's own zone (UTC
+  // when the browser will not say). Never overrides one the user chose.
   useEffect(() => {
-    if (!activeWorkspace) return;
-    if (activeWorkspace.referenceTimezone) return;
-    if (!ipData || ipData.timezone === "UTC") return;
-    const detected = buildTimezoneData({
-      id: "local",
-      city: ipData.city,
-      country: ipData.country,
-      timezone: ipData.timezone,
-    });
-    workspaceStore.getState().setReferenceTimezone(detected);
-  }, [activeWorkspace, ipData, workspaceStore]);
+    if (!activeWorkspace || activeWorkspace.referenceTimezone || !deviceZone)
+      return;
+    workspaceStore
+      .getState()
+      .setReferenceTimezone(buildTimezoneData({ id: "local", ...deviceZone }));
+  }, [activeWorkspace, deviceZone, workspaceStore]);
 
   const reference = activeWorkspace?.referenceTimezone ?? null;
   const timezones = useMemo(
