@@ -8,12 +8,17 @@ import { SyncPostBodySchema } from "@schemas/sync";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
+// A sync request takes well under a second; never let one run up the bill.
+export const maxDuration = 10;
 
 const log = logger.scoped("api.user-data");
 
 const MAX_BODY_BYTES = 1_000_000;
-/** Requests per user per minute. Auto-sync is debounced to one save per 2 s. */
-const LIMITS = { GET: 120, POST: 60, DELETE: 10 } as const;
+/**
+ * Requests per user per minute. Saves are debounced to one per 2 s per tab;
+ * loads happen only when the user asks, and a load can be up to 1 MB.
+ */
+const LIMITS = { GET: 20, POST: 60, DELETE: 5 } as const;
 
 const json = (body: unknown, status = 200, headers?: HeadersInit) =>
   NextResponse.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });

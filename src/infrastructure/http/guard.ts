@@ -57,17 +57,23 @@ export async function readJson(request: Request, maxBytes: number): Promise<Json
 export type RateLimit = { ok: true } | { ok: false; retryAfter: number };
 
 /**
- * Fixed-window limit per key in Redis. Fails open when Redis is down: the
- * routes that need Redis report that themselves.
+ * Sliding-window limit per key in Redis: this window's count plus the share of
+ * the last window still inside the past `windowSeconds`, so a burst across a
+ * window boundary cannot double the limit. Counting and expiry go in one
+ * transaction, so no counter outlives its window. Fails open when Redis is
+ * down: the routes that need Redis report that themselves.
  */
 export async function rateLimit(redis: Redis | null, key: string, limit: number, windowSeconds: number): Promise<RateLimit> {
   if (!redis) return { ok: true };
-  const window = Math.floor(Date.now() / 1000 / windowSeconds);
-  const k = `tg:rl:${key}:${window}`;
+  const now = Date.now() / 1000;
+  const window = Math.floor(now / windowSeconds);
+  const elapsed = (now % windowSeconds) / windowSeconds;
+  const current = `tg:rl:${key}:${window}`;
   try {
-    const count = await redis.incr(k);
-    if (count === 1) await redis.expire(k, windowSeconds);
-    if (count > limit) return { ok: false, retryAfter: windowSeconds - (Math.floor(Date.now() / 1000) % windowSeconds) };
+    const replies = await redis.multi().incr(current).expire(current, windowSeconds * 2).get(`tg:rl:${key}:${window - 1}`).exec();
+    const count = Number(replies?.[0]?.[1] ?? 0);
+    const previous = Number(replies?.[2]?.[1] ?? 0);
+    if (count + previous * (1 - elapsed) > limit) return { ok: false, retryAfter: Math.ceil(windowSeconds * (1 - elapsed)) };
     return { ok: true };
   } catch (e) {
     log.warn("rate limit unavailable", { error: String(e) });

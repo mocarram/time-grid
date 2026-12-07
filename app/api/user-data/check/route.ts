@@ -7,6 +7,8 @@ import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
+// A sync request takes well under a second; never let one run up the bill.
+export const maxDuration = 10;
 
 const log = logger.scoped("api.user-data.check");
 
@@ -19,7 +21,7 @@ export async function GET() {
   if (!(await isAuthenticated())) return json({ error: "unauthorized" }, 401);
   const user = await getUser();
   if (!user?.id) return json({ error: "unauthorized" }, 401);
-  const limited = await rateLimit(getRedis(), `user-data:check:${user.id}`, 120, 60);
+  const limited = await rateLimit(getRedis(), `user-data:check:${user.id}`, 30, 60);
   if (!limited.ok) return json({ error: "rate_limited" }, 429, { "Retry-After": String(limited.retryAfter) });
 
   try {

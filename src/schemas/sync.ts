@@ -1,5 +1,7 @@
+import { LIMITS } from "@config/index";
 import { z } from "zod";
 
+import { IsoDateTime } from "./text";
 import { WorkspaceSchema } from "./workspace";
 
 export const UserDataV2Schema = z
@@ -8,7 +10,7 @@ export const UserDataV2Schema = z
     workspaces: z.array(WorkspaceSchema),
     activeWorkspaceId: z.string().uuid().nullable(),
     revision: z.number().int().nonnegative(),
-    updatedAt: z.string().datetime(),
+    updatedAt: IsoDateTime,
     userId: z.string().min(1),
   })
   .strict();
@@ -17,7 +19,7 @@ export type UserDataV2 = z.infer<typeof UserDataV2Schema>;
 
 export const SyncPostBodySchema = z
   .object({
-    workspaces: z.array(WorkspaceSchema),
+    workspaces: z.array(WorkspaceSchema).max(LIMITS.workspacesPerUserMax),
     activeWorkspaceId: z.string().uuid().nullable(),
     expectedRevision: z.number().int().nonnegative().optional(),
   })
@@ -28,7 +30,7 @@ export type SyncPostBody = z.infer<typeof SyncPostBodySchema>;
 export const SyncCheckResponseSchema = z
   .object({
     hasData: z.boolean(),
-    lastSynced: z.string().datetime().nullable(),
+    lastSynced: IsoDateTime.nullable(),
     revision: z.number().int().nonnegative().nullable(),
   })
   .strict();
@@ -44,7 +46,7 @@ export const SyncPostResponseSchema = z
   .object({
     success: z.literal(true),
     revision: z.number().int().nonnegative(),
-    updatedAt: z.string().datetime(),
+    updatedAt: IsoDateTime,
   })
   .strict();
 

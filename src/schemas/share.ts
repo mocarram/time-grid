@@ -1,7 +1,7 @@
 import { LIMITS } from "@config/index";
 import { z } from "zod";
 
-import { isSafeText } from "./text";
+import { IsoDateTime, isSafeText } from "./text";
 import { IanaZoneSchema, ImportableTimezoneSchema } from "./timezone";
 import { WorkspaceColorSchema, WorkspaceIconSchema } from "./workspace";
 
@@ -16,7 +16,7 @@ export const ShareSnapshotV2Schema = z
       })
       .strict(),
     zones: z.array(ImportableTimezoneSchema).max(200),
-    instantUtc: z.string().datetime(),
+    instantUtc: IsoDateTime,
     isModified: z.boolean(),
     workspace: z
       .object({

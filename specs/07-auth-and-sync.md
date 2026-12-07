@@ -145,4 +145,8 @@ Scenario: POST with body that fails schema → 400 with error code
 Scenario: POST with userId that doesn't match session → 403
 Scenario: GET another user's data → 401 (Kinde middleware)
 Scenario: Request body > 1MB → 413
+Scenario: More than 50 workspaces, a timezone id over 128 characters or a date padded with digits → 400 (limit)
+Scenario: Two saves at once with the same revision → one succeeds, the other gets 409 (conflict)
+Scenario: A burst across a minute boundary cannot double the rate limit (limit)
+Scenario: Redis slow or down → the request fails within seconds, not at the function timeout (timeout)
 ```

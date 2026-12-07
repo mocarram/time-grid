@@ -5,7 +5,7 @@ import {
 } from "@config/index";
 import { z } from "zod";
 
-import { isSafeText } from "./text";
+import { IsoDateTime, isSafeText } from "./text";
 import { TimezoneDataSchema } from "./timezone";
 
 export const WorkspaceColorSchema = z.enum(WORKSPACE_COLOR_VALUES);
@@ -35,8 +35,8 @@ export const WorkspaceSchema = z
     icon: WorkspaceIconSchema,
     timezones: z.array(TimezoneDataSchema).max(LIMITS.timezonesPerWorkspaceMax),
     referenceTimezone: TimezoneDataSchema.optional(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime(),
+    createdAt: IsoDateTime,
+    updatedAt: IsoDateTime,
   })
   .strict();
 

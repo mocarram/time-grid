@@ -42,7 +42,7 @@ export type TimezoneDetails = z.infer<typeof TimezoneDetailsSchema>;
 
 export const TimezoneDataSchema = z
   .object({
-    id: z.string().min(1),
+    id: z.string().min(1).max(128),
     city: TrimmedString(LIMITS.cityNameMax, "city"),
     country: TrimmedString(LIMITS.countryNameMax, "country"),
     timezone: IanaZoneSchema,

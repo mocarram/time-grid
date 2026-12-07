@@ -1,6 +1,7 @@
 import { LIMITS } from "@config/index";
 import { z } from "zod";
 
+import { IsoDateTime } from "./text";
 import { ImportableTimezoneSchema } from "./timezone";
 import {
   WorkspaceColorSchema,
@@ -33,7 +34,7 @@ export const BackupFileSchema = z
     app: z.literal("TimeGrid"),
     kind: z.literal("workspaces"),
     v: z.literal(1),
-    exportedAt: z.string().datetime(),
+    exportedAt: IsoDateTime,
     workspaces: z
       .array(BackupWorkspaceSchema)
       .min(1)

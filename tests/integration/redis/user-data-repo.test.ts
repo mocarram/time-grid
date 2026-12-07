@@ -50,6 +50,18 @@ describe("UserDataRepo.save / get", () => {
     if (r2.kind === "ok") expect(r2.data.revision).toBe(2);
   });
 
+  it("lets only one of two simultaneous saves win; the other gets a conflict (conflict)", async () => {
+    const { repo } = build();
+    const ws = createDefaultWorkspace();
+    await repo.save({ userId: USER, workspaces: [ws], activeWorkspaceId: ws.id });
+    const both = await Promise.all([
+      repo.save({ userId: USER, workspaces: [ws], activeWorkspaceId: ws.id, expectedRevision: 1 }),
+      repo.save({ userId: USER, workspaces: [ws], activeWorkspaceId: ws.id, expectedRevision: 1 }),
+    ]);
+    expect(both.map(r => r.kind).sort()).toEqual(["conflict", "ok"]);
+    expect((await repo.get(USER))?.revision).toBe(2);
+  });
+
   it("returns conflict when expectedRevision is stale", async () => {
     const { repo } = build();
     const ws = createDefaultWorkspace();

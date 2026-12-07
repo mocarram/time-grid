@@ -34,7 +34,16 @@ interface RedisLike {
   setex?(key: string, ttl: number, value: string): Promise<unknown>;
   del(...keys: string[]): Promise<number>;
   exists(key: string): Promise<number>;
+  eval(script: string, keys: number, ...args: (string | number)[]): Promise<unknown>;
 }
+
+// Compare-and-set: write only if the key still holds what the server read, so
+// two saves at once cannot both pass the revision check and overwrite each other.
+const SAVE_IF_UNCHANGED = `
+local current = redis.call("GET", KEYS[1])
+if (current or "") ~= ARGV[1] then return 0 end
+redis.call("SET", KEYS[1], ARGV[2], "EX", ARGV[3])
+return 1`;
 
 export function createUserDataRepo(redis: RedisLike | null): UserDataRepo {
   return {
@@ -63,7 +72,8 @@ export function createUserDataRepo(redis: RedisLike | null): UserDataRepo {
 
     async save(input) {
       if (!redis) return { kind: "unavailable" };
-      const existingRaw = await redis.get(REDIS_KEYS.userV2(input.userId));
+      const key = REDIS_KEYS.userV2(input.userId);
+      const existingRaw = await redis.get(key);
       const existing = existingRaw ? parseV2(existingRaw, input.userId) : null;
       const currentRevision = existing?.revision ?? 0;
       if (input.expectedRevision !== undefined && input.expectedRevision !== currentRevision) {
@@ -81,8 +91,12 @@ export function createUserDataRepo(redis: RedisLike | null): UserDataRepo {
         updatedAt: new Date().toISOString(),
         userId: input.userId,
       };
-      await writeV2(redis, payload);
-      return { kind: "ok", data: payload };
+      const written = await redis.eval(SAVE_IF_UNCHANGED, 1, key, existingRaw ?? "", JSON.stringify(payload), TTL_SECONDS);
+      if (Number(written) === 1) return { kind: "ok", data: payload };
+      // Another save landed in between: hand back what is there now.
+      const now = await redis.get(key);
+      const server = now ? parseV2(now, input.userId) : null;
+      return server ? { kind: "conflict", server } : { kind: "unavailable" };
     },
 
     async delete(userId) {

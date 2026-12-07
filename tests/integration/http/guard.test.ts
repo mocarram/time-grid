@@ -1,6 +1,6 @@
 import { isSameOrigin, rateLimit, readJson } from "@infra/http/guard";
 import RedisMock from "ioredis-mock";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const req = (headers: Record<string, string>, body?: BodyInit) =>
   new Request("https://timegrid.app/api/user-data", { method: "POST", headers, body, ...(body instanceof ReadableStream ? { duplex: "half" } : {}) } as RequestInit);
@@ -54,5 +54,29 @@ describe("rateLimit", () => {
 
   it("fails open without Redis (fallback)", async () => {
     await expect(rateLimit(null, "k", 1, 60)).resolves.toEqual({ ok: true });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("does not reset at a window boundary, so a burst cannot double the limit (limit)", async () => {
+    const redis = new RedisMock();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-07T10:00:59Z"));
+    for (let i = 0; i < 3; i++) expect(await rateLimit(redis as never, "burst", 3, 60)).toEqual({ ok: true });
+    vi.setSystemTime(new Date("2026-12-07T10:01:01Z"));
+    expect((await rateLimit(redis as never, "burst", 3, 60)).ok).toBe(false);
+    // A full window later the earlier burst no longer counts.
+    vi.setSystemTime(new Date("2026-12-07T10:02:30Z"));
+    expect(await rateLimit(redis as never, "burst", 3, 60)).toEqual({ ok: true });
+  });
+
+  it("gives every counter an expiry (edge)", async () => {
+    const redis = new RedisMock();
+    await rateLimit(redis as never, "ttl", 3, 60);
+    const keys = await redis.keys("tg:rl:ttl:*");
+    expect(keys).toHaveLength(1);
+    expect(await redis.ttl(keys[0]!)).toBeGreaterThan(0);
   });
 });

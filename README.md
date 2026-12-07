@@ -94,7 +94,7 @@ Coverage floors (CI-blocking), measured December 2026. They only go up:
 | Overall | 55% | 52% |
 
 The UI and the application hooks are covered mainly by the Playwright suite
-(72 tests across desktop and mobile Chromium), which these numbers do not include.
+(80 tests across desktop and mobile Chromium), which these numbers do not include.
 
 ## Privacy and security
 
@@ -104,7 +104,17 @@ The UI and the application hooks are covered mainly by the Playwright suite
   allows only this origin (scripts need `'unsafe-inline'` for Next's inline page
   data; a nonce would make every page server-rendered).
 - The sync API checks the session, refuses cross-site writes, caps bodies at
-  1 MB while streaming, validates with Zod and rate-limits per user.
+  1 MB while streaming and validates with Zod against the app's own limits
+  (50 workspaces of 50 timezones, bounded strings and dates). Signed-out
+  requests never reach Redis.
+- Each user is rate-limited per minute with a sliding window (20 loads, 60
+  saves, 5 deletes, 30 sync checks), counted and expired in one Redis
+  transaction. Saves are compare-and-set, so two at once cannot overwrite each
+  other. Redis calls time out after 3 s and each sync request after 10 s, so a
+  slow Redis or a flood cannot hold functions open.
+- What the code cannot do: limit how many accounts sign up (Kinde's settings),
+  stop Redis evicting data when full (use `noeviction`) or rate-limit
+  signed-out traffic by IP (the host's firewall).
 - Text from links, files and the server is refused if it holds control or
   bidirectional-override characters.
 
