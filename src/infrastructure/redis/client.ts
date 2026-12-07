@@ -28,8 +28,13 @@ export function getRedis(): RedisClient | null {
   try {
     const client = new Redis(url, {
       lazyConnect: false,
-      enableOfflineQueue: false,
+      // Commands sent while a new (cold-start) connection is still opening
+      // wait for it instead of failing with "Stream isn't writeable". The
+      // timeouts below bound that wait, so a slow or unreachable Redis fails
+      // the request in seconds instead of keeping the function running.
       maxRetriesPerRequest: 2,
+      connectTimeout: 5_000,
+      commandTimeout: 3_000,
     });
     client.on("error", (err) => log.error("redis error", { error: String(err) }));
     cached = client;
