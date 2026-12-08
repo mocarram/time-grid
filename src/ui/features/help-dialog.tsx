@@ -28,6 +28,10 @@ const KEYS: [string, string][] = [
     "Space on a card's handle, then arrows",
     "Reorder cards; Space drops, Escape cancels",
   ],
+  [
+    "← → on the chosen meeting time",
+    "Move it 15 minutes; with Shift, an hour",
+  ],
   ["Escape", "Close a dialog or menu"],
 ];
 
@@ -48,13 +52,42 @@ export function HelpDialog({ open, onOpenChange }: HelpDialogProps) {
               time brings the clocks back to now.
             </p>
           </Section>
+          <Section title="Adding places">
+            <p className="m-0">
+              Search by city, old name (Bombay) or common short form (NYC), in
+              English or the local script, or by zone (Europe/Berlin), UTC or an
+              offset such as GMT+5. Abbreviations like PST and CET have their own
+              tab.
+            </p>
+          </Section>
           <Section title="What the pills mean">
             <p className="m-0">
               <strong>+3h</strong> is how far a city is ahead of or behind the
               reference. <strong>Tomorrow</strong> or <strong>Yesterday</strong>{" "}
-              means its calendar day differs. <strong>Clocks go back</strong> or{" "}
-              <strong>forward</strong> warns that the city changes for daylight
-              saving within a week, so a weekly meeting will move for someone.
+              means its calendar day differs. <strong>Off hours</strong>,{" "}
+              <strong>Night</strong> and <strong>Day off</strong> say the time
+              falls outside that city&apos;s working hours.{" "}
+              <strong>Clocks go back</strong> or <strong>forward</strong> warns
+              that the city changes for daylight saving within a week, so a
+              weekly meeting will move for someone.
+            </p>
+          </Section>
+          <Section title="People and working hours">
+            <p className="m-0">
+              Edit a card (the pencil) to name who works there and set their
+              hours and working days. Without them, a card uses the default
+              hours from Settings, where you also choose a 12 or 24-hour clock,
+              the first day of the week and the theme.
+            </p>
+          </Section>
+          <Section title="Finding a meeting time">
+            <p className="m-0">
+              Find a meeting time, under the reference card, lays everyone&apos;s
+              day side by side. Drag across the hours to choose a time, drag the
+              band to move it or its edges to resize it. Each row says whether
+              that time is early, late, a day off or night for them, and the best
+              times are listed. Send the time to Google Calendar or Outlook,
+              download a calendar file, or copy each person&apos;s local time.
             </p>
           </Section>
           <Section title="Workspaces, sharing and backups">
