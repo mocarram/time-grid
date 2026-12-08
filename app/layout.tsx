@@ -1,6 +1,12 @@
 // globals.css brings in Tailwind and the design system in cascade-layer order.
 import "./globals.css";
 
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from "@config/site";
 import { THEME_SCRIPT } from "@ui/theme/theme";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
@@ -13,9 +19,22 @@ import { Providers } from "./providers";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "TimeGrid: time across your team's cities",
-  description:
-    "Compare times across your team's cities, with daylight saving handled for you. Works offline.",
+  metadataBase: SITE_URL,
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
   applicationName: "TimeGrid",
   icons: {
     icon: [
@@ -46,7 +65,12 @@ export default function RootLayout({
 }) {
   return (
     // The theme script may change data-theme before React hydrates.
-    <html lang="en" data-theme="midnight" className={inter.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme="midnight"
+      className={inter.variable}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
