@@ -34,6 +34,25 @@ export default defineConfig([
     plugins: { "@typescript-eslint": tsPlugin },
   },
   {
+    // Zod must be configured before any schema exists (see src/schemas/zod.ts).
+    files: ["**/*.ts", "**/*.tsx"],
+    ignores: ["src/schemas/zod.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "zod",
+              importNames: ["z"],
+              message: "Import z from @schemas/zod: it turns off Zod's eval probe, which the CSP reports.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // The service worker runs in its own global scope.
     files: ["public/sw.js"],
     languageOptions: {

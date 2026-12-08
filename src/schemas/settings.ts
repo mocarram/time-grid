@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@schemas/zod";
 
 /** localStorage key. The inline theme script in app/layout.tsx reads it too. */
 export const SETTINGS_KEY = "tg:settings:v1";

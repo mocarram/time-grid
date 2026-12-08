@@ -7,7 +7,7 @@ import {
   type UserDataV2,
 } from "@schemas/sync";
 import type { Workspace } from "@schemas/workspace";
-import { z } from "zod";
+import { z } from "@schemas/zod";
 
 import { type ApiError,apiFetch, type ApiResult } from "./fetch";
 

@@ -1,6 +1,6 @@
 import { LIMITS } from "@config/index";
 import { isValidIanaZone } from "@domain/timezone/iana";
-import { z } from "zod";
+import { z } from "@schemas/zod";
 
 import { isSafeText } from "./text";
 

@@ -3,7 +3,7 @@ import {
   WORKSPACE_COLOR_VALUES,
   WORKSPACE_ICON_VALUES,
 } from "@config/index";
-import { z } from "zod";
+import { z } from "@schemas/zod";
 
 import { IsoDateTime, isSafeText } from "./text";
 import { TimezoneDataSchema } from "./timezone";

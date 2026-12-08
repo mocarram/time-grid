@@ -1,5 +1,5 @@
 import { LIMITS } from "@config/index";
-import { z } from "zod";
+import { z } from "@schemas/zod";
 
 import { IsoDateTime, isSafeText } from "./text";
 import { IanaZoneSchema, ImportableTimezoneSchema } from "./timezone";

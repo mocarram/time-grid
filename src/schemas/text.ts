@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@schemas/zod";
 
 /**
  * Control characters, zero-width characters and bidirectional overrides. A

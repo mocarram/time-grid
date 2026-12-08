@@ -23,6 +23,15 @@ test.describe("security", () => {
         /Content Security Policy/.test(m.text()) &&
         violations.push(m.text())
     );
+    // Some blocks (an eval probe that the page catches) never reach the
+    // console: the violation event still fires, so report it there too.
+    await page.addInitScript(() =>
+      document.addEventListener("securitypolicyviolation", e =>
+        console.error(
+          `Content Security Policy violation: ${e.violatedDirective} ${e.blockedURI} at ${e.sourceFile}:${e.lineNumber}`
+        )
+      )
+    );
     await page.goto("/");
     await page.getByRole("button", { name: "Add timezone" }).click();
     await page.getByRole("searchbox", { name: "Search cities" }).fill("tokyo");

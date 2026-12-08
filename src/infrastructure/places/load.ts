@@ -8,7 +8,7 @@ import {
   type PlacesFile,
 } from "@domain/places/search";
 import { isSafeText } from "@schemas/text";
-import { z } from "zod";
+import { z } from "@schemas/zod";
 
 const Name = z.string().max(80).refine(isSafeText);
 const PlacesFileSchema = z.object({
