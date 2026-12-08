@@ -6,6 +6,7 @@ import {
   type SyncEngine,
   type SyncEvent,
 } from "@app/sync/engine";
+import { STORAGE_KEYS } from "@config/index";
 import { ensureValidActiveWorkspace } from "@domain/workspace/operations";
 import { useKindeBrowserClient } from "@kinde-oss/kinde-auth-nextjs";
 import { useEffect, useRef, useState } from "react";
@@ -30,6 +31,28 @@ export interface AuthSyncState {
 
 const NO_REVISION = -1;
 
+// Tabs share the revision the server last confirmed, so a save from one tab
+// (whose data the others already have, through storage) is not a conflict
+// for them.
+const revision = {
+  get(): number {
+    try {
+      const v = Number(localStorage.getItem(STORAGE_KEYS.syncRevision));
+      return Number.isInteger(v) && v >= 0 ? v : NO_REVISION;
+    } catch {
+      return NO_REVISION;
+    }
+  },
+  set(r: number) {
+    try {
+      if (r === NO_REVISION) localStorage.removeItem(STORAGE_KEYS.syncRevision);
+      else localStorage.setItem(STORAGE_KEYS.syncRevision, String(r));
+    } catch {
+      // Storage blocked: this tab still syncs, conflicts may be reported.
+    }
+  },
+};
+
 export function useAuthSync(): AuthSyncState {
   const { workspaceStore, userDataClient } = useStores();
   const kinde = useKindeBrowserClient();
@@ -40,7 +63,6 @@ export function useAuthSync(): AuthSyncState {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [isOffline, setIsOffline] = useState(false);
   const [conflict, setConflict] = useState<AuthSyncState["conflict"]>(null);
-  const revisionRef = useRef<number>(NO_REVISION);
   const conflictServerRef = useRef<
     ReturnType<typeof workspaceStore.getState>["workspaces"] | null
   >(null);
@@ -59,10 +81,8 @@ export function useAuthSync(): AuthSyncState {
           activeWorkspaceId: s.activeWorkspaceId,
         };
       },
-      getRevision: () => revisionRef.current,
-      setRevision: r => {
-        revisionRef.current = r;
-      },
+      getRevision: revision.get,
+      setRevision: revision.set,
       onEvent: (event: SyncEvent) => {
         if (event.kind === "offline") {
           setIsSaving(false);
@@ -98,6 +118,8 @@ export function useAuthSync(): AuthSyncState {
   useEffect(() => {
     if (!kinde.isAuthenticated || kinde.isLoading) return;
     const unsub = workspaceStore.subscribe((state, prev) => {
+      // Another tab made this change and syncs it itself.
+      if (state.changedElsewhere) return;
       if (
         state.workspaces !== prev.workspaces ||
         state.activeWorkspaceId !== prev.activeWorkspaceId
@@ -119,7 +141,7 @@ export function useAuthSync(): AuthSyncState {
         setHasServerData(result.value.hasData);
         setLastSyncedAt(result.value.lastSynced);
         if (typeof result.value.revision === "number") {
-          revisionRef.current = result.value.revision;
+          revision.set(result.value.revision);
         }
       }
     })();
@@ -145,7 +167,7 @@ export function useAuthSync(): AuthSyncState {
           activeWorkspaceId: result.value.activeWorkspaceId,
         });
         workspaceStore.getState().replaceState(fixed);
-        revisionRef.current = result.value.revision;
+        revision.set(result.value.revision);
         setHasServerData(true);
         setLastSyncedAt(result.value.updatedAt);
         setConflict(null);
@@ -184,7 +206,7 @@ export function useAuthSync(): AuthSyncState {
     }
   }
   useEffect(() => {
-    if (!kinde.isAuthenticated) revisionRef.current = NO_REVISION;
+    if (!kinde.isAuthenticated) revision.set(NO_REVISION);
   }, [kinde.isAuthenticated]);
 
   return {

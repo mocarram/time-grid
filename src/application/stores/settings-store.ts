@@ -75,7 +75,7 @@ export function createSettingsStore(
       // Storage full or blocked: the change still applies for this visit.
     }
   };
-  return create<SettingsStore>((set, get) => ({
+  const store = create<SettingsStore>((set, get) => ({
     ...read(storage, defaults),
     update: patch => {
       const next = SettingsSchema.safeParse({ ...pick(get()), ...patch, v: 1 });
@@ -93,4 +93,10 @@ export function createSettingsStore(
       }
     },
   }));
+  // A change made in another tab (theme, clock) applies here too.
+  if (typeof window !== "undefined" && storage === window.localStorage)
+    window.addEventListener("storage", e => {
+      if (e.key === SETTINGS_KEY) store.setState(read(storage, defaults));
+    });
+  return store;
 }

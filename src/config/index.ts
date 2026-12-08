@@ -24,6 +24,7 @@ export const STORAGE_KEYS = {
   legacyWorkspaces: "world-clock-workspaces",
   legacyActiveWorkspace: "world-clock-active-workspace",
   deviceId: "tg:device-id",
+  syncRevision: "tg:sync:revision",
 } as const;
 
 export const REDIS_KEYS = {

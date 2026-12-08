@@ -34,6 +34,8 @@ import { devtools } from "zustand/middleware";
 
 export interface WorkspaceStoreState extends WorkspaceState {
   hydrated: boolean;
+  /** The last change came from another tab (already saved there). */
+  changedElsewhere: boolean;
   hydrate: () => void;
   // Workspace ops
   createWorkspace: (input: WorkspaceCreateInput) => string | null;
@@ -71,7 +73,7 @@ export function createWorkspaceStore(opts: CreateWorkspaceStoreOptions) {
     next: WorkspaceState,
   ): Partial<WorkspaceStoreState> => {
     persist(next);
-    return next;
+    return { ...next, changedElsewhere: false };
   };
 
   return create<WorkspaceStoreState>()(
@@ -80,11 +82,18 @@ export function createWorkspaceStore(opts: CreateWorkspaceStoreOptions) {
         workspaces: [],
         activeWorkspaceId: null,
         hydrated: false,
+        changedElsewhere: false,
 
         hydrate: () => {
           if (get().hydrated) return;
           const loaded = storage.load();
           set({ ...loaded, hydrated: true }, false, "hydrate");
+          // Another tab saved: take its state as it is. It is already stored,
+          // so nothing is saved here, and cloud sync knows not to upload it
+          // again. Without this, the next edit here would overwrite that tab.
+          storage.subscribe((next) =>
+            set({ ...next, changedElsewhere: true }, false, "changedInAnotherTab"),
+          );
         },
 
         createWorkspace: (input) => {
@@ -166,7 +175,7 @@ export function createWorkspaceStore(opts: CreateWorkspaceStoreOptions) {
 
         replaceState: (state) => {
           const fixed = ensureValidActiveWorkspace(state);
-          set({ ...fixed }, false, "replaceState");
+          set({ ...fixed, changedElsewhere: false }, false, "replaceState");
           persist(fixed);
         },
       }),
@@ -200,7 +209,7 @@ function updateActive(
   const workspaces = [...state.workspaces];
   workspaces[idx] = result.value;
   const next = { workspaces, activeWorkspaceId: state.activeWorkspaceId };
-  set(next, false, action);
+  set({ ...next, changedElsewhere: false }, false, action);
   persist(next);
   return true;
 }
