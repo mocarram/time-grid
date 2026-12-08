@@ -1,14 +1,20 @@
 // Offline place search over the bundled GeoNames list (public/data/places.*.json,
 // built by scripts/build-places.mjs). Pure: no I/O, no host-zone dependence.
 
+import { offsetMinutesAt } from "@domain/timezone/offset";
+
 /** The file as stored: compact tuples, most populous place first. */
 export interface PlacesFile {
-  v: 1;
+  v: 2;
   source: string;
   countries: Record<string, string>;
   zones: string[];
   regions: string[];
-  /** [name, ascii name or "", country code, region index or -1, zone index] */
+  /**
+   * [name, other names joined by "|" or "", country code, region index or -1,
+   * zone index]. Other names: ASCII spelling, local-script names, old names
+   * and short forms (Calcutta, 東京, NYC). They are matched, never shown.
+   */
   places: [string, string, string, number, number][];
 }
 
@@ -23,7 +29,7 @@ export interface Place {
 
 interface Keys {
   name: string;
-  alt: string;
+  alts: string[];
   country: string;
   region: string;
 }
@@ -103,7 +109,7 @@ export function buildIndex(
     if (f === undefined) folded.set(s, (f = fold(s)));
     return f;
   };
-  for (const [name, ascii, cc, regionIndex, zoneIndex] of file.places) {
+  for (const [name, others, cc, regionIndex, zoneIndex] of file.places) {
     const zone = file.zones[zoneIndex];
     const country = file.countries[cc];
     if (!zone || !country) continue; // a malformed row is skipped, never shown
@@ -111,7 +117,7 @@ export function buildIndex(
     places.push({ name, country, countryCode: cc, region, zone });
     keys.push({
       name: fold(name),
-      alt: ascii ? fold(ascii) : "",
+      alts: others ? others.split("|").map(fold).filter(Boolean) : [],
       country: foldOnce(country),
       region: foldOnce(region),
     });
@@ -137,11 +143,102 @@ function nameScore(key: string, q: string): number | null {
   return null;
 }
 
-const bestName = (k: Keys, q: string) => {
-  const a = nameScore(k.name, q);
-  const b = nameScore(k.alt, q);
-  return a === null ? b : b === null ? a : Math.min(a, b);
+function bestName(k: Keys, q: string): number | null {
+  // A short exact name ("San", a town in Mali) ranks with prefixes, so bigger
+  // places that start with it come first; a chosen short form ("NYC") does not.
+  const own = nameScore(k.name, q);
+  let best = own === 0 && q.length < 4 ? 1 : own;
+  for (const alt of k.alts) {
+    const s = nameScore(alt, q);
+    if (s !== null && (best === null || s < best)) best = s;
+  }
+  return best;
+}
+
+/** Edits (insert, delete, change, swap) between two short strings, or more than `max`. */
+function distance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev2: number[] = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(prev[j]! + 1, row[j - 1]! + 1, prev[j - 1]! + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        v = Math.min(v, prev2[j - 2]! + 1);
+      row.push(v);
+      rowMin = Math.min(rowMin, v);
+    }
+    if (rowMin > max) return max + 1;
+    prev2 = prev;
+    prev = row;
+  }
+  return prev[b.length]!;
+}
+
+/** "londn" -> London: the closest names within one or two typos. */
+function typoScore(k: Keys, q: string): number | null {
+  const max = q.length <= 5 ? 1 : 2;
+  let best = max + 1;
+  for (const key of [k.name, ...k.alts]) {
+    if (!key || key.charCodeAt(0) > 0x7f) continue; // other scripts: no typos to fix
+    // The whole name, or as much of it as was typed ("manchestr" -> Manchester).
+    best = Math.min(best, distance(q, key, max), distance(q, key.slice(0, q.length), max));
+    if (best === 1) break;
+  }
+  return best <= max ? 10 + best : null;
+}
+
+const OFFSET = /^\s*(?:utc|gmt)?\s*([+\-\u2212])\s*(\d{1,2})(?::?(\d{2}))?\s*$/i;
+const UTC_ONLY = /^\s*(?:utc|gmt|z|zulu|coordinated universal time)\s*$/i;
+
+/** "UTC", "GMT+5", "+5:30", "utc -3": minutes east of UTC, or null. */
+export function parseOffset(query: string): number | null {
+  if (UTC_ONLY.test(query)) return 0;
+  const m = OFFSET.exec(query);
+  if (!m) return null;
+  const hours = Number(m[2]);
+  const minutes = m[3] ? Number(m[3]) : 0;
+  if (minutes % 15 !== 0 || minutes >= 60) return null;
+  const total = (m[1] === "+" ? 1 : -1) * (hours * 60 + minutes);
+  return total >= -12 * 60 && total <= 14 * 60 ? total : null;
+}
+
+const offsetLabel = (minutes: number) => {
+  if (minutes === 0) return "UTC";
+  const a = Math.abs(minutes);
+  const mm = a % 60 ? `:${String(a % 60).padStart(2, "0")}` : "";
+  return `UTC${minutes > 0 ? "+" : "−"}${Math.floor(a / 60)}${mm}`;
 };
+
+/**
+ * An offset query: the fixed-offset zone (whole hours only: Etc/GMT zones),
+ * then the largest places on that offset at `now`.
+ */
+function offsetHits(index: PlaceIndex, minutes: number, now: Date, limit: number): SearchHit[] {
+  const hits: SearchHit[] = [];
+  if (minutes % 60 === 0) {
+    const h = Math.abs(minutes / 60);
+    // Etc/GMT signs are inverted: Etc/GMT-5 is five hours east of UTC.
+    const zone = minutes === 0 ? "Etc/UTC" : `Etc/GMT${minutes > 0 ? "-" : "+"}${h}`;
+    hits.push({
+      kind: "zone",
+      zone,
+      city: offsetLabel(minutes),
+      country: minutes === 0 ? "Coordinated Universal Time" : "Fixed offset",
+    });
+  }
+  const onOffset = new Set(
+    index.zones.filter(z => offsetMinutesAt(z.zone, now) === minutes).map(z => z.zone)
+  );
+  for (const place of index.places) {
+    if (hits.length >= limit) break;
+    if (onOffset.has(place.zone)) hits.push({ kind: "place", place });
+  }
+  return hits;
+}
 
 /** Does the qualifier ("france", "fr", "oregon", "uk") fit this place? */
 function qualifies(k: Keys, place: Place, q: string): boolean {
@@ -161,8 +258,11 @@ function qualifies(k: Keys, place: Place, q: string): boolean {
 export function searchPlaces(
   index: PlaceIndex,
   query: string,
-  limit = 40
+  limit = 40,
+  now: Date = new Date()
 ): SearchHit[] {
+  const offset = parseOffset(query);
+  if (offset !== null) return offsetHits(index, offset, now, limit);
   const q = fold(query);
   if (!q) return [];
   const tokens = q.split(" ");
@@ -206,6 +306,14 @@ export function searchPlaces(
     if (score === null && aliasCode === place.countryCode) score = 4;
     if (score !== null)
       scored.push({ score, rank: i, hit: { kind: "place", place } });
+  }
+  // Nothing (or next to nothing) matched as typed: try one or two typos.
+  if (scored.length < 3 && q.length >= 4 && !q.includes(" ")) {
+    for (let i = 0; i < index.places.length; i++) {
+      const s = typoScore(index.keys[i]!, q);
+      if (s !== null && !scored.some(x => x.rank === i))
+        scored.push({ score: s, rank: i, hit: { kind: "place", place: index.places[i]! } });
+    }
   }
   scored.sort((a, b) => a.score - b.score || a.rank - b.rank);
   return scored.slice(0, limit).map(s => s.hit);

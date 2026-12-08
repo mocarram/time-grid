@@ -11,8 +11,10 @@ import { isSafeText } from "@schemas/text";
 import { z } from "@schemas/zod";
 
 const Name = z.string().max(80).refine(isSafeText);
+/** Other names joined by "|": a few, each at most 40 characters. */
+const OtherNames = z.string().max(400).refine(isSafeText);
 const PlacesFileSchema = z.object({
-  v: z.literal(1),
+  v: z.literal(2),
   source: z.string().max(200),
   countries: z.record(z.string().regex(/^[A-Z]{2}$/), Name),
   zones: z.array(z.string().max(80)).max(1000),
@@ -21,7 +23,7 @@ const PlacesFileSchema = z.object({
     .array(
       z.tuple([
         Name.min(1),
-        Name,
+        OtherNames,
         z.string().length(2),
         z.number().int(),
         z.number().int(),

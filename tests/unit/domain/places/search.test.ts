@@ -118,3 +118,66 @@ describe("the places file", () => {
     expect(data.source).toMatch(/GeoNames.*CC BY 4\.0/);
   });
 });
+
+describe("finding a place however it is written", () => {
+  it.each([
+    ["東京", "Tokyo"],
+    ["Москва", "Moscow"],
+    ["القاهرة", "Cairo"],
+    ["NYC", "New York City"],
+    ["la", "Los Angeles"],
+    ["calcutta", "Kolkata"],
+    ["bombay", "Mumbai"],
+    ["wien", "Vienna"],
+    ["cologne", "Köln"],
+  ])("%s finds %s (non-latin, edge)", (q, name) => {
+    expect(first(q)?.startsWith(`${name},`)).toBe(true);
+  });
+
+  it.each([
+    ["londn", "London"],
+    ["tokio", "Tokyo"],
+    ["manchestr", "Manchester"],
+  ])("%s, a typo, still finds %s (edge)", (q, name) => {
+    expect(first(q)?.startsWith(`${name},`)).toBe(true);
+  });
+
+  it("puts big cities before a tiny exact match for a short query (edge)", () => {
+    const top = searchPlaces(index, "san", 5).map(h => (h.kind === "place" ? h.place.name : h.city));
+    expect(top).not.toContain("San");
+    expect(top[0]).toMatch(/^San/);
+  });
+
+  it("keeps an exact match first once the query is a real name", () => {
+    expect(first("lima")?.startsWith("Lima,")).toBe(true);
+  });
+});
+
+describe("UTC and offsets", () => {
+  // Mid-January: no daylight saving north of the equator.
+  const now = new Date("2026-01-15T12:00:00Z");
+  const hits = (q: string) => searchPlaces(index, q, 5, now);
+
+  it("UTC is a zone of its own", () => {
+    expect(hits("UTC")[0]).toMatchObject({ kind: "zone", zone: "Etc/UTC", city: "UTC" });
+    expect(hits("gmt")[0]).toMatchObject({ zone: "Etc/UTC" });
+  });
+
+  it("GMT+5 offers the fixed offset, then places on it", () => {
+    const [fixed, ...places] = hits("GMT+5");
+    // Etc/GMT signs are inverted.
+    expect(fixed).toMatchObject({ kind: "zone", zone: "Etc/GMT-5", city: "UTC+5" });
+    expect(places.length).toBeGreaterThan(0);
+    for (const p of places) expect(p.kind === "place" && p.place.zone).toBeTruthy();
+  });
+
+  it("a half-hour offset lists places, as no fixed zone exists (edge)", () => {
+    const [top] = hits("UTC+5:30");
+    expect(top?.kind).toBe("place");
+    expect(top?.kind === "place" && top.place.countryCode).toBe("IN");
+  });
+
+  it.each(["UTC+15", "GMT+5:20", "+99"])("refuses %s, which is no real offset (invalid)", q => {
+    expect(hits(q).some(h => h.kind === "zone" && h.zone.startsWith("Etc/"))).toBe(false);
+  });
+});

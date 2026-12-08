@@ -73,6 +73,31 @@ Scenario: Accents and punctuation are ignored (edge)
   When the user types "lodz"
   Then "Łódź, Poland" is offered
 
+Scenario: Local scripts, old names and short forms (non-latin)
+  When the user types "東京", "Москва", "Calcutta", "Wien" or "NYC"
+  Then Tokyo, Moscow, Kolkata, Vienna or New York City comes first
+
+Scenario: A typo still finds the city (edge)
+  When the user types "londn" or "tokio"
+  Then London or Tokyo is offered
+
+Scenario: UTC and offsets
+  When the user types "UTC"
+  Then UTC (Etc/UTC) is offered
+  When the user types "GMT+5"
+  Then the fixed offset UTC+5 (Etc/GMT-5) comes first, then places on UTC+5 now
+  When the user types "UTC+5:30"
+  Then places on that offset are offered, as no fixed zone exists for it
+
+Scenario: A short query prefers big cities to a tiny exact match (edge)
+  When the user types "san"
+  Then Santiago, San Antonio and the like come before San, Mali
+
+Scenario: A full workspace says so (limit)
+  Given the workspace holds 50 timezones
+  When the user opens Add
+  Then the dialog says the workspace is full and results cannot be chosen
+
 Scenario: An abbreviation typed in the Cities tab points to the right tab (edge)
   When the user types "IST" on the Cities tab
   Then a button offers to show abbreviations
