@@ -19,6 +19,7 @@ export const preloadAddPanel = preloadPanel;
 
 interface AddTimezoneDialogProps {
   existingTimezones: TimezoneData[];
+  full?: boolean;
   onAdd: (timezone: TimezoneData) => boolean;
   /** Open on mount (the installed app's "Add timezone" shortcut). */
   defaultOpen?: boolean;
@@ -26,6 +27,7 @@ interface AddTimezoneDialogProps {
 
 export function AddTimezoneDialog({
   existingTimezones,
+  full = false,
   onAdd,
   defaultOpen = false,
 }: AddTimezoneDialogProps) {
@@ -50,6 +52,7 @@ export function AddTimezoneDialog({
       >
         <AddTimezonePanel
           existingTimezones={existingTimezones}
+          full={full}
           onAdd={onAdd}
           onDone={() => setOpen(false)}
         />

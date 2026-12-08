@@ -562,10 +562,10 @@
   text-align: left; cursor: pointer;
   transition: background-color var(--duration-quick) var(--ease-out);
 }
-.tg-row-item:not([aria-disabled="true"]):hover .tg-row-item__title { color: var(--accent-text-strong); }
+.tg-row-item:not([aria-disabled="true"], :disabled):hover .tg-row-item__title { color: var(--accent-text-strong); }
 /* Already added: still readable (no opacity), just quieter and inert. */
-.tg-row-item[aria-disabled="true"] { cursor: default; }
-.tg-row-item[aria-disabled="true"] .tg-row-item__title { color: var(--text-muted); }
+.tg-row-item:is([aria-disabled="true"], :disabled) { cursor: default; }
+.tg-row-item:is([aria-disabled="true"], :disabled) .tg-row-item__title { color: var(--text-muted); }
 .tg-row-item__title { font: var(--type-body-strong); transition: color var(--duration-quick) var(--ease-out); }
 .tg-row-item__sub { color: var(--text-muted); font: var(--type-body-sm); }
 .tg-row-item__code { color: var(--abbr-text); font: var(--type-code-lg); }
@@ -661,7 +661,7 @@ select.tg-input { appearance: none; padding-right: var(--space-8); cursor: point
 .tg-toast__desc { color: var(--text-muted); font: var(--type-body-sm); }
 /* Where toasts stack: bottom left, clear of the FAB cluster (above it on phones). */
 .tg-toaster {
-  position: fixed; z-index: var(--z-overlay);
+  position: fixed; z-index: var(--z-toast);
   left: calc(var(--space-4) + env(safe-area-inset-left, 0px)); right: var(--space-4);
   bottom: calc(var(--space-8) + var(--size-fab) + var(--space-4) + env(safe-area-inset-bottom, 0px));
   display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);

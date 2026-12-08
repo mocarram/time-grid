@@ -166,7 +166,7 @@ Under `prefers-reduced-motion: reduce`, the base and slow durations become 0, sc
 - Content is centred, at most 1024px wide (`size-container`, Tailwind `max-w-5xl` today) with 24px side padding.
 - The reference card sits above the grid at full width. Other cards: one column below 1024px, two from 1024px (`lg`), three from 1280px (`xl`), with a 24px gap. This matches `app/page.tsx:655`.
 - The FAB cluster sits bottom-right, inset by `env(safe-area-inset-*)`, and the page has bottom padding equal to the cluster so it never covers the footer or the last card. Today it does on small screens.
-- Layers: content 10, light scrim 40, FABs 50, overlays 60.
+- Layers: content 10, light scrim 40, FABs 50, overlays 60, toasts 70 (above dialogs, so a message about what a dialog did is seen).
 
 ### Iconography
 

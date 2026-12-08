@@ -39,6 +39,8 @@ export { preloadPlaces } from "@infra/places/load";
 
 export interface AddTimezonePanelProps {
   existingTimezones: TimezoneData[];
+  /** The workspace holds as many timezones as it can: say so, add nothing. */
+  full?: boolean;
   onAdd: (timezone: TimezoneData) => boolean;
   /** Called after a timezone was added; the dialog closes. */
   onDone: () => void;
@@ -59,6 +61,7 @@ const gmt = (zone: string) => formatOffsetGmt(offsetMinutesAt(zone));
  */
 export default function AddTimezonePanel({
   existingTimezones,
+  full = false,
   onAdd,
   onDone,
 }: AddTimezonePanelProps) {
@@ -188,6 +191,13 @@ export default function AddTimezonePanel({
         />
       </div>
 
+      {full && (
+        <p className="tg-field__error m-0">
+          This workspace has {LIMITS.timezonesPerWorkspaceMax} timezones, the
+          most it can hold. Remove one, or create another workspace, to add
+          more.
+        </p>
+      )}
       {error && (
         <p role="alert" className="tg-field__error m-0">
           {error}
@@ -214,6 +224,7 @@ export default function AddTimezonePanel({
                 key={city.slug}
                 title={city.city}
                 sub={`${city.country} · ${city.timezone}`}
+                disabled={full}
                 added={hasCity(city.city, city.country)}
                 aside={<Pill mono>{gmt(city.timezone)}</Pill>}
                 onSelect={() =>
@@ -255,7 +266,8 @@ export default function AddTimezonePanel({
                   key={`p|${hit.place.name}|${hit.place.countryCode}|${hit.place.region}`}
                   title={hit.place.name}
                   sub={`${hit.place.region ? `${hit.place.region}, ` : ""}${hit.place.country} · ${hit.place.zone}`}
-                  added={hasCity(hit.place.name, hit.place.country)}
+                  disabled={full}
+                added={hasCity(hit.place.name, hit.place.country)}
                   aside={<Pill mono>{gmt(hit.place.zone)}</Pill>}
                   onSelect={() => addHit(hit)}
                 />
@@ -264,7 +276,8 @@ export default function AddTimezonePanel({
                   key={`z|${hit.zone}`}
                   title={hit.city}
                   sub={`${hit.country} · ${hit.zone}`}
-                  added={hasCity(hit.city, hit.country)}
+                  disabled={full}
+                added={hasCity(hit.city, hit.country)}
                   aside={<Pill mono>{gmt(hit.zone)}</Pill>}
                   onSelect={() => addHit(hit)}
                 />
@@ -301,7 +314,8 @@ export default function AddTimezonePanel({
               code={abbr.abbreviation}
               title={abbr.name}
               sub={`${abbr.region} · ${abbr.timezone}`}
-              added={hasAbbreviation(abbr)}
+              disabled={full}
+                added={hasAbbreviation(abbr)}
               aside={<Pill mono>{gmt(abbr.timezone)}</Pill>}
               onSelect={() =>
                 add({
@@ -352,6 +366,7 @@ function ResultRow({
   code,
   aside,
   added,
+  disabled = false,
   onSelect,
 }: {
   title: string;
@@ -359,6 +374,7 @@ function ResultRow({
   code?: string;
   aside: ReactNode;
   added: boolean;
+  disabled?: boolean;
   onSelect: () => void;
 }) {
   const body = (
@@ -391,7 +407,12 @@ function ResultRow({
           {body}
         </div>
       ) : (
-        <button type="button" className="tg-row-item" onClick={onSelect}>
+        <button
+          type="button"
+          className="tg-row-item"
+          disabled={disabled}
+          onClick={onSelect}
+        >
           {body}
         </button>
       )}

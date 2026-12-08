@@ -8,6 +8,7 @@ import {
   useWorkspaceStore,
 } from "@app/hooks/use-workspace";
 import { useStores } from "@app/stores/store-context";
+import { LIMITS } from "@config/index";
 import { buildTimezoneData } from "@domain/workspace/operations";
 import type { TimezoneData } from "@schemas/timezone";
 import { Button, EmptyState, FabCluster, notify } from "@ui/ds";
@@ -294,6 +295,7 @@ export function WorldClock({ signIn }: { signIn: boolean }) {
         <AddTimezoneDialog
           defaultOpen={openAddOnStart}
           existingTimezones={reference ? [reference, ...timezones] : timezones}
+          full={timezones.length >= LIMITS.timezonesPerWorkspaceMax}
           onAdd={handleAdd}
         />
       </FabCluster>
