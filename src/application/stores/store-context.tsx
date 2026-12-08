@@ -36,7 +36,13 @@ export function StoresProvider({
 }) {
   // Created once for the page's life: a later onError is not picked up.
   const [value] = useState<StoresContextValue>(() => ({
-    workspaceStore: createWorkspaceStore({ storage: createStorageAdapter(), onError }),
+    workspaceStore: createWorkspaceStore({
+      storage: createStorageAdapter({
+        // The UI says so and offers the kept copy (message = its key).
+        onUnreadable: key => onError?.("unreadable", key ?? undefined),
+      }),
+      onError,
+    }),
     timeStateStore: createTimeStateStore(),
     settingsStore: createSettingsStore(),
     userDataClient: createUserDataClient(),

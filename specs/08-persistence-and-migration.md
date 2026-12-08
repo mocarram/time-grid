@@ -57,8 +57,9 @@ Scenario: v1 legacy keys migrate to v2 on first read
 Scenario: Corrupt JSON quarantines and resets
   Given tg:state:v2 contains "{ broken"
   When the adapter loads
-  Then the bad value moves to tg:quarantine:<timestamp>
+  Then the bad value moves, whole, to tg:quarantine:<timestamp>
   And the adapter returns the default state
+  And the user is told, with an action that downloads the kept copy
 
 Scenario: Schema-mismatched JSON quarantines and resets
   Given a v2 blob missing the workspaces array
@@ -93,9 +94,14 @@ Scenario: Private/incognito with denied storage
   Then writes are no-ops
   And reads are in-memory only
 
-Scenario: Multi-tab update
+Scenario: Multi-tab update (conflict)
   Given two tabs open
   When tab 1 writes the state
-  Then tab 2 receives a storage event
-  And merges by latest updatedAt
+  Then tab 2 receives a storage event and takes tab 1's state
+  And a later edit in tab 2 keeps tab 1's change instead of overwriting it
+  And tab 2 does not upload tab 1's change to the cloud a second time
+
+Scenario: Settings follow other tabs (edge)
+  When the theme or clock changes in one tab
+  Then other open tabs apply it
 ```

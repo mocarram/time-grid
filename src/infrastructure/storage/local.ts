@@ -24,6 +24,8 @@ export interface StorageAdapterOptions {
   deviceIdProvider?: () => string;
   /** Override for the current ISO timestamp (testing). */
   now?: () => string;
+  /** Saved data could not be read: called with the key of the kept copy (or null). */
+  onUnreadable?: (copyKey: string | null) => void;
 }
 
 function safeGetStorage(provided?: LocalStorageLike): LocalStorageLike | null {
@@ -56,14 +58,21 @@ function fallbackUuid(): string {
   return `00000000-0000-4000-8000-${Date.now().toString(16).padStart(12, "0")}`;
 }
 
-function quarantine(storage: LocalStorageLike, raw: string, reason: string) {
+/**
+ * Keep unreadable saved data, whole, before starting fresh. Returns the key of
+ * the copy, or null when the browser would not store it (it was already
+ * there, so this only fails when storage is nearly full).
+ */
+function quarantine(storage: LocalStorageLike, raw: string, reason: string): string | null {
   const key = `${LIMITS.storageQuarantinePrefix}${Date.now()}`;
   try {
-    storage.setItem(key, JSON.stringify({ reason, raw }).slice(0, 64_000));
+    storage.setItem(key, JSON.stringify({ reason, raw }));
+    log.warn("quarantined corrupt storage entry", { key, reason });
+    return key;
   } catch {
-    /* drop on the floor — at least log */
+    log.warn("could not keep a copy of corrupt storage entry", { reason });
+    return null;
   }
-  log.warn("quarantined corrupt storage entry", { key, reason });
 }
 
 export interface StorageAdapter {
@@ -103,7 +112,8 @@ export function createStorageAdapter(opts: StorageAdapterOptions = {}): StorageA
       try {
         parsed = JSON.parse(raw);
       } catch {
-        quarantine(storage, raw, "json_parse");
+        const copy = quarantine(storage, raw, "json_parse");
+        opts.onUnreadable?.(copy);
         return FALLBACK_STATE();
       }
       const result = StorageStateV2Schema.safeParse(parsed);
@@ -112,7 +122,8 @@ export function createStorageAdapter(opts: StorageAdapterOptions = {}): StorageA
         // the whole state.
         const recovered = recoverFromPartial(parsed);
         if (recovered) return ensureValidActiveWorkspace(recovered);
-        quarantine(storage, raw, `schema:${result.error.issues[0]?.message ?? "unknown"}`);
+        const copy = quarantine(storage, raw, `schema:${result.error.issues[0]?.message ?? "unknown"}`);
+        opts.onUnreadable?.(copy);
         return FALLBACK_STATE();
       }
       return ensureValidActiveWorkspace({

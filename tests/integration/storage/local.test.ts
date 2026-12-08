@@ -54,6 +54,16 @@ describe("createStorageAdapter — load", () => {
     expect(found).toBe(true);
   });
 
+  it("keeps a large unreadable entry whole and reports its copy (corrupt)", () => {
+    const storage = new InMemoryStorage();
+    const raw = `{ broken ${"x".repeat(200_000)}`;
+    storage.setItem(STORAGE_KEYS.v2, raw);
+    const reported: (string | null)[] = [];
+    createStorageAdapter({ storage, onUnreadable: key => reported.push(key) }).load();
+    expect(reported).toHaveLength(1);
+    expect(JSON.parse(storage.getItem(reported[0]!)!).raw).toBe(raw);
+  });
+
   it("recovers when one workspace fails schema (drops bad, keeps good)", () => {
     const storage = new InMemoryStorage();
     const goodWs = createDefaultWorkspace();

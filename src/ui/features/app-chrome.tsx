@@ -39,8 +39,38 @@ export function AppChrome() {
   return <Toaster />;
 }
 
+/** Saved data that could not be read, kept under `key`: offer it as a file. */
+function downloadKeptCopy(key: string) {
+  const kept = localStorage.getItem(key);
+  if (!kept) return;
+  const url = URL.createObjectURL(new Blob([kept], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "timegrid-unreadable-data.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 /** Store failures in words. */
 export function reportStoreError(error: string, message?: string): void {
+  if (error === "unreadable") {
+    notify({
+      tone: "warning",
+      title: "Your saved workspaces couldn't be read",
+      description: message
+        ? "TimeGrid started fresh and kept a copy of the old data on this device."
+        : "TimeGrid started fresh. The browser had no room to keep a copy.",
+      ...(message
+        ? {
+            action: {
+              label: "Download the copy",
+              onSelect: () => downloadKeptCopy(message),
+            },
+          }
+        : {}),
+    });
+    return;
+  }
   const text: Record<string, [string, string?]> = {
     duplicate: ["Already in this workspace", message],
     duplicate_of_reference: ["That's your reference timezone", message],
