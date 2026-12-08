@@ -32,7 +32,7 @@ export function SpeedDial({
   return (
     <>
       {open && <div className="tg-scrim-light" aria-hidden="true" />}
-      <MenuPrimitive.Root open={open} onOpenChange={setOpen}>
+      <MenuPrimitive.Root open={open} onOpenChange={setOpen} modal={false}>
         <MenuPrimitive.Trigger asChild>
           <Fab label={open ? "Close actions" : label} variant="menu">
             {open ? (
@@ -48,7 +48,10 @@ export function SpeedDial({
             align="end"
             sideOffset={16}
             loop
-            aria-label={label}
+            // Named "Actions", not after the trigger, whose name changes to
+            // "Close actions" while the menu is open.
+            aria-label="Actions"
+            aria-labelledby={undefined}
             className="tg-speed-dial z-tg-overlay outline-none"
           >
             {actions.map((a, i) => (

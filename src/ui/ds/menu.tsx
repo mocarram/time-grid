@@ -6,8 +6,14 @@ import type { ComponentProps } from "react";
 import type { Tone } from "@/design-system";
 import { cn } from "@/lib/utils";
 
-/** Design-system menu (design-system/components/WorkspaceSwitcher) on Radix. */
-export const Menu = MenuPrimitive.Root;
+/**
+ * Design-system menu (design-system/components/WorkspaceSwitcher) on Radix.
+ * Not modal: a modal menu hides the page from assistive tech while it stays
+ * focusable. Arrow keys, Escape and clicking outside work the same.
+ */
+export function Menu(props: ComponentProps<typeof MenuPrimitive.Root>) {
+  return <MenuPrimitive.Root modal={false} {...props} />;
+}
 export const MenuTrigger = MenuPrimitive.Trigger;
 
 export function MenuContent({

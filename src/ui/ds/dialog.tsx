@@ -48,6 +48,9 @@ export function DialogContent({
       <DialogPrimitive.Content
         data-tone={tone}
         className={cn(PANEL, wide ? "max-w-2xl" : "max-w-lg", className)}
+        // Without a description, say so: a hidden copy of the title would be
+        // read twice by screen readers.
+        {...(description ? {} : { "aria-describedby": undefined })}
         {...props}
       >
         <div className="flex items-start justify-between gap-3">
@@ -61,13 +64,9 @@ export function DialogContent({
             </IconButton>
           </DialogPrimitive.Close>
         </div>
-        {description ? (
+        {description && (
           <DialogPrimitive.Description className="tg-dialog__body">
             {description}
-          </DialogPrimitive.Description>
-        ) : (
-          <DialogPrimitive.Description className="sr-only">
-            {title}
           </DialogPrimitive.Description>
         )}
         <div className="mt-4">{children}</div>

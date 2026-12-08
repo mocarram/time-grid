@@ -58,7 +58,6 @@ export function WorkspaceSelector({
           <button
             type="button"
             className="tg-glass-control tg-trigger w-full sm:w-auto sm:min-w-[200px]"
-            aria-label={`Workspace: ${activeWorkspace.name}. Switch workspace`}
           >
             <IconTile accent={activeWorkspace.color}>
               <WorkspaceGlyph
@@ -73,6 +72,7 @@ export function WorkspaceSelector({
                 {count(activeWorkspace.timezones.length)}
               </span>
             </span>
+            <span className="sr-only">, switch workspace</span>
             <ChevronDown className="tg-icon" aria-hidden="true" />
           </button>
         </MenuTrigger>

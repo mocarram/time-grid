@@ -114,7 +114,7 @@ export function TimeSelector({
               <ChevronDown className="tg-icon" aria-hidden="true" />
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end">
+          <PopoverContent align="end" aria-label="Choose a date">
             <Calendar
               mode="single"
               // A local date with the zone's calendar day: the picker reads

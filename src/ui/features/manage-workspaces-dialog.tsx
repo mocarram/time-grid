@@ -9,7 +9,7 @@ import {
   IconTile,
   Pill,
 } from "@ui/ds";
-import { Pencil, Settings, Star, Trash2 } from "lucide-react";
+import { CircleCheck, Pencil, Settings, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { WorkspaceGlyph } from "./icon-registry";
@@ -116,7 +116,7 @@ export function ManageWorkspacesDialog({
                           tone="accent"
                           onClick={() => onSetActive(ws.id)}
                         >
-                          <Star className="tg-icon" aria-hidden="true" />
+                          <CircleCheck className="tg-icon" aria-hidden="true" />
                         </IconButton>
                       )}
                       <IconButton
