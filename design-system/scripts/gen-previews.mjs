@@ -404,7 +404,7 @@ write("BrandHeader", doc("Brand header", `<!-- @dsCard group="Navigation" height
   <header class="tg-brand">
     <div class="tg-brand__lockup">
       <span class="tg-glass-raised tg-brand__mark">${I("clock", "tg-icon tg-icon--lg")}</span>
-      <h1 class="tg-brand__word">TimeGrid<span class="tg-pill tg-pill--micro tg-brand__version">v0.1.0</span></h1>
+      <span class="tg-brand__title"><h1 class="tg-brand__word">TimeGrid</h1><span class="tg-pill tg-pill--micro tg-brand__version">v0.1.0</span></span>
     </div>
     <p class="tg-brand__tagline">Synchronize time across the globe</p>
   </header>

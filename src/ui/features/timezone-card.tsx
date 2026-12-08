@@ -84,7 +84,7 @@ export function TimezoneCard({
       )}
     >
       <div className="tg-tz-card__head">
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="tg-tz-card__title">
           <div className="tg-tz-card__place">
             {isAbbreviation ? (
               <Clock className="tg-icon" aria-hidden="true" />
@@ -215,9 +215,9 @@ function Meta({
   return (
     <div className="tg-tz-card__meta">
       {timezone.label && (
-        <Pill>
+        <Pill title={timezone.label}>
           <UserRound className="tg-icon" aria-hidden="true" />
-          {timezone.label}
+          <span className="tg-pill__text">{timezone.label}</span>
         </Pill>
       )}
       {hours !== "work" && (

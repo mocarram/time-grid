@@ -294,6 +294,8 @@
 .tg-pill[data-tone] { background-color: var(--tone-tint); border-color: var(--tone-border); color: var(--tone-text); }
 .tg-pill--mono { font: var(--type-code-sm); color: var(--accent-text); }
 .tg-pill--sm { padding: 2px var(--space-2); }
+.tg-pill { max-width: 100%; min-width: 0; }
+.tg-pill__text { overflow: hidden; text-overflow: ellipsis; }
 .tg-pill--micro { padding: var(--space-1) var(--space-2); font: var(--type-micro); }
 
 /* ---------- Icon tile ------------------------------------------------- */
@@ -447,7 +449,10 @@
   box-shadow: var(--shadow-drag), 0 0 0 2px var(--accent-tint-border);
   -webkit-backdrop-filter: blur(var(--blur-drag)); backdrop-filter: blur(var(--blur-drag));
 }
-.tg-tz-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+/* The buttons drop below the name when both do not fit (small phones),
+   instead of squeezing the name to nothing. */
+.tg-tz-card__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.tg-tz-card__title { display: flex; flex: 1 1 7rem; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .tg-tz-card__place { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .tg-tz-card__place .tg-icon { color: var(--text-muted); }
 .tg-tz-card__name {
@@ -685,9 +690,12 @@ select.tg-input { appearance: none; padding-right: var(--space-8); cursor: point
 .tg-brand { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); text-align: center; }
 .tg-brand__lockup { display: flex; align-items: center; gap: var(--space-4); }
 .tg-brand__mark { padding: var(--space-3); color: var(--accent-text); }
-.tg-brand__word { position: relative; margin: 0; color: var(--text); font: var(--type-display-brand); letter-spacing: -0.025em; text-shadow: var(--shadow-text-glow); }
+.tg-brand__title { position: relative; }
+.tg-brand__word { margin: 0; color: var(--text); font: var(--type-display-brand); letter-spacing: -0.025em; text-shadow: var(--shadow-text-glow); }
 /* Sits just past the last letter, whatever the version string's length. */
 .tg-brand__version { position: absolute; left: 100%; top: 0; margin-left: var(--space-2); }
+/* Too narrow to sit beside the wordmark without being cut off. */
+@media (max-width: 399px) { .tg-brand__version { display: none; } }
 .tg-brand__tagline { margin: 0; color: var(--text-muted); font: var(--type-lead); }
 
 /* ---------- Footer ------------------------------------------------------- */

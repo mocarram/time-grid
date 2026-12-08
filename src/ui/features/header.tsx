@@ -10,12 +10,12 @@ export function Header() {
         <span className="tg-glass-raised tg-brand__mark">
           <Clock className="tg-icon tg-icon--lg" aria-hidden="true" />
         </span>
-        <h1 className="tg-brand__word">
-          TimeGrid
+        <span className="tg-brand__title">
+          <h1 className="tg-brand__word">TimeGrid</h1>
           <Pill size="micro" className="tg-brand__version">
             <span className="sr-only">version </span>v{APP_VERSION}
           </Pill>
-        </h1>
+        </span>
       </div>
       <p className="tg-brand__tagline">Synchronize time across the globe</p>
     </header>
