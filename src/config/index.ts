@@ -25,6 +25,8 @@ export const STORAGE_KEYS = {
   legacyActiveWorkspace: "world-clock-active-workspace",
   deviceId: "tg:device-id",
   syncRevision: "tg:sync:revision",
+  /** Set when signing in from this device, so later visits check the session. */
+  signedInHint: "tg:auth:hint",
 } as const;
 
 export const REDIS_KEYS = {

@@ -1,6 +1,7 @@
 "use client";
 
 import type { AuthSyncState } from "@app/hooks/use-auth-sync";
+import { STORAGE_KEYS } from "@config/index";
 import { LoginLink, LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
 import { ConfirmDialog, IconButton, IconTile, StatusDot } from "@ui/ds";
 import {
@@ -18,6 +19,31 @@ import { formatRelativeTime } from "./relative-time";
 
 interface AuthButtonProps {
   authSync: AuthSyncState;
+}
+
+/** The signed-out state: a plain link, no session check needed to show it. */
+export function SignInLink() {
+  return (
+    <LoginLink
+      className="tg-glass-control tg-trigger w-full no-underline sm:w-auto"
+      onClick={() => {
+        try {
+          localStorage.setItem(STORAGE_KEYS.signedInHint, "1");
+        } catch {
+          // Storage blocked: the next visit shows this link until signed in.
+        }
+      }}
+    >
+      <IconTile tone="accent">
+        <User className="tg-icon" aria-hidden="true" />
+      </IconTile>
+      <span className="tg-trigger__text">
+        <span className="tg-trigger__title">Sign In</span>
+        <span className="tg-trigger__sub">Sync across devices</span>
+      </span>
+      <ChevronRight className="tg-icon" aria-hidden="true" />
+    </LoginLink>
+  );
 }
 
 /** Design-system AccountButton (design-system/components/AccountButton). */
@@ -50,20 +76,7 @@ export function AuthButton({ authSync }: AuthButtonProps) {
     );
   }
 
-  if (!isAuthenticated || !user) {
-    return (
-      <LoginLink className="tg-glass-control tg-trigger w-full no-underline sm:w-auto">
-        <IconTile tone="accent">
-          <User className="tg-icon" aria-hidden="true" />
-        </IconTile>
-        <span className="tg-trigger__text">
-          <span className="tg-trigger__title">Sign In</span>
-          <span className="tg-trigger__sub">Sync across devices</span>
-        </span>
-        <ChevronRight className="tg-icon" aria-hidden="true" />
-      </LoginLink>
-    );
-  }
+  if (!isAuthenticated || !user) return <SignInLink />;
 
   const name = user.given_name || user.email?.split("@")[0] || "Signed in";
   const busy = isSaving || isLoading;
